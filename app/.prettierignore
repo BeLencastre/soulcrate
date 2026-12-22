@@ -1,4 +1,4 @@
-# fixtures: bytes exatos como o baixar-lista.ps1 grava
+# fixtures: bytes exatos como o motor do lote grava
 tests/fixtures/
 node_modules/
 out/

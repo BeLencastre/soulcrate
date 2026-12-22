@@ -461,7 +461,7 @@ Use o Soulbeet para faixas avulsas ou quando quiser escolher o arquivo na mão. 
 
 O `baixar-lista.bat` lê uma lista de faixas, busca cada uma no slskd, escolhe o melhor arquivo, baixa em paralelo e importa no beets. No app, a tela **Baixar lista** roda o mesmo motor, com editor, opções e painel ao vivo; o que está abaixo vale para os dois.
 
-O motor do lote é o `baixar-lista.mjs`, escrito em TypeScript ([ADR 0009](docs/adr/0009-motor-do-lote-em-typescript.md)). O `.bat` o roda com o próprio app, se instalado, ou com o Node.js 24 ou mais novo; sem nenhum dos dois, usa o script `baixar-lista.ps1`, que continua na pasta com as mesmas opções e os mesmos arquivos. No app, se o motor novo der problema, troque em **Configurações → Aplicativo → Motor do download em lote** (Modo Dev).
+O motor do lote é o `baixar-lista.mjs`, escrito em TypeScript ([ADR 0009](docs/adr/README.md)). O `.bat` o roda com o próprio app, se instalado, ou com o Node.js 24 ou mais novo: **sem o app e sem esse Node, o lote não roda**.
 
 ### Escrevendo a lista
 
@@ -521,8 +521,7 @@ Cloudy - Yeah (Cloudy Remix)
   baixar-lista.bat minhas.txt -Paralelo 8 -AceitarAacAiff
   ```
 - **No app:** tela **Baixar lista** → escolha ou cole a lista → **Ajustes** → iniciar.
-- **Linux/macOS:** `node ./baixar-lista.mjs -Lista lista.txt` (Node.js 24 ou mais novo) ou `pwsh ./baixar-lista.ps1 -Lista lista.txt`.
-- **Pelo script PowerShell**, se o motor novo der problema no Windows: `powershell -ExecutionPolicy Bypass -File baixar-lista.ps1 -Lista lista.txt`.
+- **Linux/macOS:** `node ./baixar-lista.mjs -Lista lista.txt` (Node.js 24 ou mais novo).
 
 O Docker precisa estar no ar (o `.bat` avisa se não estiver). Pode **fechar a janela no meio**: ao rodar de novo a mesma lista, ele continua de onde parou. Downloads já enfileirados no slskd continuam por lá. Enquanto roda, o PC não entra em suspensão.
 
@@ -767,7 +766,6 @@ soulcrate/                      # repositório (código)
 ├── status.bat                  # saúde dos contêineres e plugins
 ├── baixar-lista.bat            # download em lote
 ├── baixar-lista.mjs            # motor do lote (gerado de app/src/motor)
-├── baixar-lista.ps1 / .lib.ps1 # motor anterior, em PowerShell (a volta)
 ├── lista.exemplo.txt           # modelo da lista (copiado para lista.txt na 1ª vez)
 ├── slskd/slskd.example.yml     # modelo (o slskd.yml fica na instalação)
 ├── soulbeet/
@@ -814,7 +812,7 @@ Para desenvolver ou rodar os testes, veja o [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Download em lote a fundo
 
-Esta parte detalha o que o `baixar-lista.ps1` faz por baixo do `baixar-lista.bat`: a ordem das buscas, os filtros de cada arquivo, como ler a tela, os relatórios, o diagnóstico das faixas que não vieram e todas as opções. Para o uso básico, veja [Download em lote](#download-em-lote).
+Esta parte detalha o que o `baixar-lista.mjs` faz por baixo do `baixar-lista.bat`: a ordem das buscas, os filtros de cada arquivo, como ler a tela, os relatórios, o diagnóstico das faixas que não vieram e todas as opções. Para o uso básico, veja [Download em lote](#download-em-lote).
 
 ### Como o script escolhe o arquivo
 
@@ -1168,7 +1166,7 @@ Plugins do beets ativos (`soulbeet/config/config.yaml`): `musicbrainz`, `mbtwopa
 | -------------- | --------------- | --------------------------------------------------------------------- |
 | Docker Engine  | `29.8.2`        | Docker Desktop com Compose v2 (`docker compose`, sem hífen)           |
 | Docker Compose | `5.5.1`         | v2 ou mais novo (o que vem no Docker Desktop)                         |
-| PowerShell     | `5.1` (Windows) | 5.1 no Windows (mantém o PC acordado durante o lote), ou `pwsh` 7+ para o `baixar-lista.ps1` |
+| PowerShell     | `5.1` (Windows) | 5.1 no Windows (o `subir.bat` confere a configuração e o lote não deixa o PC dormir)  |
 | Node.js        | `24.15`         | 24+ para rodar o `baixar-lista.mjs` sem o app; e para desenvolver (`app/.nvmrc`) |
 | Electron       | `44.x`          | O app (`app/package.json`), com React 19 e TypeScript; já vem no instalador |
 | App Soulcrate  | `1.4.0`         | Versão própria, independente da `VERSION` da stack (`app/package.json`) |

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery } from '@tanstack/react-query';
-import type { AppSettings, MotorDoLote, OndeAbrirWebUi, TemaPreferido } from '@shared/ipc';
+import type { AppSettings, OndeAbrirWebUi, TemaPreferido } from '@shared/ipc';
 import { msg } from '@shared/mensagens';
 import type { ResultadoPacoteSuporte } from '@shared/sobre';
 import { erroInesperado, type AppError } from '@shared/erros';
@@ -13,7 +13,6 @@ import { api } from '../../lib/api';
 import { textoDaAtualizacao, useArquivosDaStack, useEstadoAtualizacao } from '../../lib/atualizacao';
 import { useStackStatus } from '../../lib/estado';
 import { formatarBytes } from '../../lib/historico';
-import { useModo } from '../../lib/modo';
 import { useMudarSettings, useSettings } from '../../lib/preferencias';
 import { CartaoErro } from '../CartaoErro';
 import { ErroDeLeitura } from '../estados';
@@ -67,7 +66,6 @@ function GrupoDeOpcoes<T extends string>({
 export function SecaoAplicativo() {
   const { data, isError, refetch } = useSettings();
   const mudar = useMudarSettings();
-  const dev = useModo() === 'dev';
   const t = msg.aplicativo;
   const gravar = (parcial: Partial<AppSettings>) => seguro(mudar(parcial));
 
@@ -133,22 +131,6 @@ export function SecaoAplicativo() {
           { valor: 'sistema', rotulo: t.tema.sistema },
         ]}
       />
-      {dev ? (
-        <div className="flex flex-col gap-2">
-          <GrupoDeOpcoes<MotorDoLote>
-            legenda={t.motor.grupo}
-            nome="motor-do-lote"
-            valor={data?.motorDoLote}
-            desabilitado={desabilitado}
-            aoMudar={(v) => gravar({ motorDoLote: v })}
-            opcoes={[
-              { valor: 'typescript', rotulo: t.motor.typescript },
-              { valor: 'powershell', rotulo: t.motor.powershell },
-            ]}
-          />
-          <p className="hint m-0">{t.motor.dica}</p>
-        </div>
-      ) : null}
     </div>
   );
 }

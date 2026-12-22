@@ -49,7 +49,7 @@ export const PREFIXO_BEET: readonly string[] = [
   '-l',
   '/music/.beets_library.db',
 ];
-/** Onde o baixar-lista.ps1 roda o beets dentro do contêiner. */
+/** Onde o baixar-lista.mjs roda o beets dentro do contêiner. */
 export const PASTA_DE_TRABALHO = '/data';
 
 /** Os únicos subcomandos do beets que o app pede (`version` só lê, para a tela Sobre). */

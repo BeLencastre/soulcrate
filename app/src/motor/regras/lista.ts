@@ -1,4 +1,5 @@
-// A lista (.txt ou .csv), lida como o baixar-lista.ps1 lê (Get-Content e Import-Csv do Windows PowerShell 5.1).
+// A lista (.txt ou .csv), lida como o Get-Content e o Import-Csv do Windows PowerShell 5.1 leem: é o formato
+// que as listas de sempre têm.
 import { duracaoDaLinha, limparLinha } from './linha';
 import { aparar, arredondar, ESPACO, FIM_DE_PALAVRA, INICIO_DE_PALAVRA } from './texto';
 

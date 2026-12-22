@@ -1,6 +1,5 @@
-// A pré-visualização da lista usa o baixar-lista.ps1 de verdade (-SoAnalisar, P5): o parsing não é duplicado em TS.
-// Aqui o script real analisa listas num diretório temporário, pelo ListasService, como o app faz.
-import { spawnSync } from 'node:child_process';
+// A pré-visualização da lista usa o motor do lote de verdade (-SoAnalisar): o parsing não é duplicado no app. Aqui o
+// baixar-lista.mjs da raiz analisa listas num diretório temporário, pelo ListasService, como o app faz.
 import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,19 +9,22 @@ import { ListasService } from '../../src/main/services/listas-service';
 import { PROCESSO_REAL, removerPasta } from './ajudantes';
 
 const REPO = join(import.meta.dirname, '..', '..', '..');
-const temPowerShell =
-  process.platform === 'win32' && spawnSync('powershell', ['-NoProfile', '-Command', '1']).status === 0;
 
 let dir: string;
 let svc: ListasService;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'sc analise '));
-  for (const f of ['baixar-lista.ps1', 'baixar-lista.lib.ps1']) copyFileSync(join(REPO, f), join(dir, f));
-  svc = new ListasService({ executor: new ExecutorReal(), agora: Date.now, motor: () => 'powershell', node: '' });
+  for (const f of ['baixar-lista.mjs', 'VERSION']) copyFileSync(join(REPO, f), join(dir, f));
+  svc = new ListasService({
+    executor: new ExecutorReal(),
+    agora: Date.now,
+    node: process.execPath,
+    motorDoApp: null,
+  });
 });
 afterEach(() => removerPasta(dir));
 
-describe.skipIf(!temPowerShell)('análise da lista pelo baixar-lista.ps1 de verdade', PROCESSO_REAL, () => {
+describe('análise da lista pelo baixar-lista.mjs de verdade', PROCESSO_REAL, () => {
   it('limpa, separa artista/título/mix e marca duplicadas e linhas com problema', async () => {
     svc.salvar(
       dir,
@@ -94,7 +96,7 @@ describe.skipIf(!temPowerShell)('análise da lista pelo baixar-lista.ps1 de verd
     expect(analise.lines.map((l) => l.artist)).toEqual(['Azyr', 'Creeds']);
   });
 
-  it('CSV sem as colunas conhecidas: a análise volta com o erro do script', async () => {
+  it('CSV sem as colunas conhecidas: a análise volta com o erro do motor', async () => {
     writeFileSync(join(dir, 'ruim.csv'), 'a,b\n1,2\n');
     const { analise } = await svc.analisar(dir, 'ruim.csv', { biblioteca: false, retentar: false });
     expect(analise.ok).toBe(false);

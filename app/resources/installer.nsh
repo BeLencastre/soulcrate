@@ -7,7 +7,7 @@
 ; --delete-app-data (um recurso do próprio electron-builder).
 ; Quando o instalador novo troca a versão antiga (atualização), o desinstalador roda com --updated: não pergunta nada.
 
-; O motor do download em lote roda no próprio Soulcrate.exe (docs/adr/0009), e o electron-builder encerra todo processo
+; O motor do download em lote roda no próprio Soulcrate.exe (ADR 0009), e o electron-builder encerra todo processo
 ; da pasta do app ao instalar ou desinstalar. Se houver um lote rodando, avisa antes. Em modo silencioso (atualização
 ; automática, que já espera o lote) segue sem perguntar. Só o lote conta: o app aberto não gera aviso.
 !macro soulcrateAvisarLote

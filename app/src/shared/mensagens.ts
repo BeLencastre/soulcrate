@@ -1896,12 +1896,6 @@ export const msg = {
       claro: 'Claro',
       sistema: 'Igual ao Windows',
     },
-    motor: {
-      grupo: 'Motor do download em lote',
-      typescript: 'Motor novo (padrão)',
-      powershell: 'Script PowerShell',
-      dica: 'Vale a partir do próximo lote e da próxima análise de lista. Troque para o script se o motor novo der problema.',
-    },
     carregando: 'Lendo as preferências…',
   },
 

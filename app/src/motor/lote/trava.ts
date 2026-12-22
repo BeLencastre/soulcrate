@@ -1,4 +1,5 @@
-// Uma execução por lista: `lotes/estado-<lista>.lock` vale entre os dois motores (o script e este).
+// Uma execução por lista: `lotes/estado-<lista>.lock` vale também contra o antigo script PowerShell, que pode estar
+// rodando numa pasta ainda não atualizada.
 import { BOM } from '@shared/texto';
 import { CODIGO, ErroDoLote } from '../ambiente';
 import { carimboSemFuso } from '../datas';
@@ -16,8 +17,8 @@ export interface Trava {
 }
 
 /**
- * Formato: `PID<TAB>início<TAB>id[<TAB>processo]`. O script não escreve a 4ª coluna: o processo dele é sempre um
- * PowerShell. Um PID reaproveitado por outro programa não segura a lista.
+ * Formato: `PID<TAB>início<TAB>id[<TAB>processo]`. O antigo script não escrevia a 4ª coluna: o processo dele é sempre
+ * um PowerShell. Um PID reaproveitado por outro programa não segura a lista.
  */
 export function entrarNaTrava(
   d: { disco: Disco; relogio: Relogio; nomeDoProcesso: (pid: number) => string | null },

@@ -6,7 +6,7 @@ Em caso de conflito, a ordem é: segurança e correção, depois este arquivo, d
 
 ## O projeto
 
-O Soulcrate é um app desktop para Windows (Electron, React e TypeScript, em `app/`). Ele instala e opera uma stack Docker com slskd, Soulbeet (beets) e Navidrome para baixar, organizar e ouvir música. Na raiz ficam os scripts PowerShell (`baixar-lista.ps1`, `validar-config.ps1`) e os arquivos da stack. Tudo no projeto é em português: nomes do domínio, mensagens, documentação e commits.
+O Soulcrate é um app desktop para Windows (Electron, React e TypeScript, em `app/`). Ele instala e opera uma stack Docker com slskd, Soulbeet (beets) e Navidrome para baixar, organizar e ouvir música. Na raiz ficam o motor do lote gerado (`baixar-lista.mjs`, com o `baixar-lista.bat`), o `validar-config.ps1` e os arquivos da stack. Tudo no projeto é em português: nomes do domínio, mensagens, documentação e commits.
 
 | Onde | O quê |
 | --- | --- |
@@ -16,7 +16,7 @@ O Soulcrate é um app desktop para Windows (Electron, React e TypeScript, em `ap
 | `app/src/main/infra/` | Adaptadores sem regra de negócio: processos, parsers do Docker, segurança e filtro de segredos, log, .zip |
 | `app/src/preload/` | `window.soulcrate`, a única API que o renderer enxerga |
 | `app/src/renderer/` | Interface: `paginas/`, `components/`, `lib/` |
-| `tests/`, `app/tests/` | Pester, Vitest, Playwright, dublês e fixtures. A pasta de teste espelha `src/`. |
+| `tests/`, `app/tests/` | Pester (scripts), Vitest, Playwright, dublês e fixtures. A pasta de teste espelha `src/`. |
 | `docs/` | Distribuição, protocolo de eventos, validação da configuração, rotas do Navidrome e do Soulbeet, roteiro de teste manual, [ADRs](docs/adr/README.md), [mapa de dependências](docs/dependencias.md) |
 
 ## Comandos
@@ -57,7 +57,7 @@ python -m unittest discover -s tests/soulbeet -v              # regras dos plugi
 - Sem código morto. TODO sem dono vira issue.
 - Siga o padrão do arquivo vizinho antes de inventar outro.
 - Lint, formatação e tipos não se desligam para passar. Corrija a causa. `eslint-disable` só pontual e com justificativa.
-- PowerShell precisa rodar no Windows PowerShell 5.1 e no PowerShell 7 (o CI roda os dois). Lógica sem rede fica em `baixar-lista.lib.ps1`, testável no Pester.
+- PowerShell precisa rodar no Windows PowerShell 5.1 e no PowerShell 7 (o CI roda os dois). Lógica nova não vai para script: vai para o TypeScript, testável no Vitest.
 
 ## Testes
 

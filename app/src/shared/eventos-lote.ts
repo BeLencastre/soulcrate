@@ -1,10 +1,10 @@
-// Protocolo do download em lote (baixar-lista.ps1 -Eventos), versão 1.
+// Protocolo do download em lote (baixar-lista.mjs -Eventos), versão 1.
 // Referência: docs/eventos-lote.md. Fixtures reais: tests/fixtures/lote/ (geradas por tests/Gerar-Fixtures.ps1).
 import { semBom } from './texto.js';
 
 export const VERSAO_EVENTOS = 1;
 
-/** Código de saída do baixar-lista.ps1 → motivo no evento run.end. */
+/** Código de saída do baixar-lista.mjs → motivo no evento run.end. */
 export const CODIGOS_SAIDA = {
   0: 'completed',
   1: 'error',
@@ -70,7 +70,7 @@ export interface RunStart extends Base<'run.start'> {
   files: ArquivosExecucao;
   /** vazio quando quem rodou foi o motor em TypeScript */
   powershell: string;
-  /** o motor em TypeScript diz quem é; ausente no script PowerShell (docs/adr/0009) */
+  /** o motor em TypeScript diz quem é; ausente nos eventos do antigo script PowerShell, anteriores à stack 1.7.0 (docs/adr/0009) */
   engine?: { name: 'typescript'; version: string; node: string };
 }
 

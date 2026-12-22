@@ -1,14 +1,12 @@
 <#
   Roda os testes do PowerShell (Pester 5+).
 
-    powershell -File tests\Invoke-Testes.ps1                 # todos (integracao precisa do Node.js)
-    powershell -File tests\Invoke-Testes.ps1 -SemIntegracao  # so os rapidos
+    powershell -File tests\Invoke-Testes.ps1                 # todos
     pwsh -File tests/Invoke-Testes.ps1 -CI                   # saida detalhada + resultado em NUnit XML
 
   Sai com o numero de testes que falharam (0 = tudo certo).
 #>
 param(
-  [switch]$SemIntegracao,
   [switch]$CI
 )
 $ErrorActionPreference = 'Stop'
@@ -18,7 +16,6 @@ $c = New-PesterConfiguration
 $c.Run.Path = $PSScriptRoot
 $c.Run.PassThru = $true
 $c.Output.Verbosity = $(if ($CI) { 'Detailed' } else { 'Normal' })
-if ($SemIntegracao) { $c.Filter.ExcludeTag = 'Integracao' }
 if ($CI) {
   $c.TestResult.Enabled = $true
   $c.TestResult.OutputFormat = 'NUnitXml'

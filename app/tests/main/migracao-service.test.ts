@@ -42,11 +42,11 @@ describe('MigracaoService', PROCESSO_REAL, () => {
   });
 
   it('sem git, aponta os arquivos que diferem do app, sem contar a documentação', async () => {
-    gravar(dir, 'baixar-lista.ps1', 'meu script');
+    gravar(dir, 'baixar-lista.mjs', 'meu script');
     gravar(dir, 'README.md', 'meu readme');
     gravar(dir, 'VERSION', '9.9.9\n');
     const r = await new MigracaoService({ executor: new ExecutorReal(), origemStack: origem }).analisar(dir);
-    expect(r.diferentesDoApp).toEqual(['baixar-lista.ps1']);
+    expect(r.diferentesDoApp).toEqual(['baixar-lista.mjs']);
     expect(r.clone).toBe(false);
   });
 
@@ -64,13 +64,13 @@ describe('MigracaoService', PROCESSO_REAL, () => {
   it.skipIf(!temGit)(
     'num clone sem alterações locais, não avisa de nada (mesmo com versão diferente do app)',
     async () => {
-      gravar(dir, 'baixar-lista.ps1', 'versão mais nova do clone');
+      gravar(dir, 'baixar-lista.mjs', 'versão mais nova do clone');
       git('init', '-q');
       git('add', '-A');
       git('commit', '-q', '-m', 'base');
       const r = await new MigracaoService({ executor: new ExecutorReal(), origemStack: origem }).analisar(dir);
       expect(r.alteracoesLocais).toEqual([]);
-      expect(r.diferentesDoApp).toEqual(['baixar-lista.ps1']);
+      expect(r.diferentesDoApp).toEqual(['baixar-lista.mjs']);
     },
   );
 

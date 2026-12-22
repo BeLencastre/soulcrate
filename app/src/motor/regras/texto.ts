@@ -1,7 +1,7 @@
-// Texto e comparação, como no baixar-lista.lib.ps1. O motor precisa decidir igual ao script (a chave de uma faixa é a
+// Texto e comparação. O motor precisa decidir como o antigo script PowerShell decidia (a chave de uma faixa é a
 // linha normalizada: um caractere diferente faria o lote esquecer o que já baixou), então as diferenças entre o .NET e
 // o JavaScript ficam resolvidas aqui, de propósito. Por isso não se usa o `normalizar` de @shared/texto, que guarda
-// letras de outros alfabetos; o script só guarda a-z e 0-9.
+// letras de outros alfabetos; a chave só guarda a-z e 0-9.
 
 /** Palavras que não contam na comparação. */
 const PALAVRAS_VAZIAS: ReadonlySet<string> = new Set(['feat', 'ft', 'featuring', 'and', 'the', 'vs', 'x', 'e']);

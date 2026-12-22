@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Lancador, OpcoesDestacado, OpcoesLancamento, ResultadoLancamento } from '../../src/main/infra/processos';
+import type { Lancador, OpcoesDestacado } from '../../src/main/infra/processos';
 import {
   horaLocal,
   LoteService,
@@ -10,7 +10,7 @@ import {
   notificacaoDoFim,
   type NotificacaoLote,
 } from '../../src/main/services/lote-service';
-import type { MainEvent, MotorDoLote } from '../../src/shared/ipc';
+import type { MainEvent } from '../../src/shared/ipc';
 import { novasOpcoes } from '../../src/shared/opcoes-lote';
 import { ate, removerPasta } from './ajudantes';
 
@@ -38,16 +38,6 @@ const runEnd = (extra: object = {}) =>
   });
 
 class LancadorFalso implements Lancador {
-  readonly chamadas: { comando: string; args: string[]; opcoes: OpcoesLancamento }[] = [];
-  resultado: ResultadoLancamento = { codigo: 0, tempoEsgotado: false, erroSpawn: null };
-  /** o que "o script" faz quando o lançador roda (ex.: gravar o run.start) */
-  aoLancar: (args: string[]) => void = () => undefined;
-  lancar(comando: string, args: readonly string[], opcoes: OpcoesLancamento): Promise<ResultadoLancamento> {
-    this.chamadas.push({ comando, args: [...args], opcoes });
-    this.aoLancar([...args]);
-    return Promise.resolve(this.resultado);
-  }
-
   readonly destacados: { comando: string; args: string[]; opcoes: OpcoesDestacado }[] = [];
   erroAoDestacar: NodeJS.ErrnoException | null = null;
   destacar(comando: string, args: readonly string[], opcoes: OpcoesDestacado) {
@@ -65,7 +55,6 @@ let erros: unknown[];
 let slskdNoAr: boolean;
 let svc: LoteService;
 let projetoDir: string | null;
-let motor: MotorDoLote;
 
 const lotes = () => join(dir, 'lotes');
 const eventosDe = (id: string) => join(lotes(), `eventos-${id}.jsonl`);
@@ -76,8 +65,8 @@ const emitidosDo = <T extends MainEvent['type']>(tipo: T) =>
 function criarServico(extra: { intervaloMs?: number; semSinalMs?: number } = {}): LoteService {
   return new LoteService({
     lancador,
-    motor: () => motor,
     node: 'soulcrate.exe',
+    motorDoApp: join(dir, 'recursos-do-app'),
     projeto: () => ({ dir: projetoDir, origem: projetoDir ? 'configurada' : null }),
     slskdNoAr: () => slskdNoAr,
     emitir: (e) => emitidos.push(e),
@@ -93,7 +82,7 @@ function criarServico(extra: { intervaloMs?: number; semSinalMs?: number } = {})
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'sc-lote-'));
   projetoDir = dir;
-  writeFileSync(join(dir, 'baixar-lista.ps1'), '# script');
+  writeFileSync(join(dir, 'baixar-lista.mjs'), '// motor');
   writeFileSync(join(dir, 'set.txt'), 'A - B\nC - D\n');
   lancador = new LancadorFalso();
   emitidos = [];
@@ -101,7 +90,6 @@ beforeEach(() => {
   vivos = new Set();
   erros = [];
   slskdNoAr = true;
-  motor = 'powershell';
   svc = criarServico();
 });
 afterEach(async () => {
@@ -116,28 +104,28 @@ describe('iniciar', () => {
     projetoDir = null;
     const r = await iniciar();
     expect(r).toMatchObject({ ok: false, erro: { codigo: 'projeto.ausente' } });
-    expect(lancador.chamadas).toEqual([]);
+    expect(lancador.destacados).toEqual([]);
   });
 
   it('lista inexistente ou script ausente: "não consegui iniciar", com o motivo nos detalhes', async () => {
     const r1 = await iniciar('nada.txt');
     expect(r1).toMatchObject({ ok: false, erro: { codigo: 'lote.nao-iniciou' } });
     expect(r1.ok ? '' : r1.erro.detalhes).toContain('nada.txt');
-    rmSync(join(dir, 'baixar-lista.ps1'));
+    rmSync(join(dir, 'baixar-lista.mjs'));
     const r2 = await iniciar();
-    expect(r2.ok ? '' : r2.erro.detalhes).toContain('baixar-lista.ps1');
-    expect(lancador.chamadas).toEqual([]);
+    expect(r2.ok ? '' : r2.erro.detalhes).toContain('baixar-lista.mjs');
+    expect(lancador.destacados).toEqual([]);
   });
 
   it('nome de lista inválido é recusado (o renderer não é confiável)', async () => {
     await expect(iniciar('..\\..\\Windows\\win.ini')).rejects.toThrow(/inválido/);
-    expect(lancador.chamadas).toEqual([]);
+    expect(lancador.destacados).toEqual([]);
   });
 
   it('stack fora do ar: erro "lote.stack-fora", sem rodar nada', async () => {
     slskdNoAr = false;
     expect(await iniciar()).toMatchObject({ ok: false, erro: { codigo: 'lote.stack-fora' } });
-    expect(lancador.chamadas).toEqual([]);
+    expect(lancador.destacados).toEqual([]);
   });
 
   it('a mesma lista já rodando (trava com processo vivo): recusa com mensagem clara', async () => {
@@ -148,7 +136,7 @@ describe('iniciar', () => {
     expect(r).toMatchObject({ ok: false, erro: { codigo: 'lote.lista-rodando' } });
     expect(r.ok ? '' : r.erro.titulo).toBe('set.txt já está rodando');
     expect(r.ok ? '' : r.erro.mensagem).toContain('2026-10-07T16:00:00');
-    expect(lancador.chamadas).toEqual([]);
+    expect(lancador.destacados).toEqual([]);
   });
 
   it('trava de um processo que já morreu não impede (o script a ignora também)', async () => {
@@ -165,70 +153,42 @@ describe('iniciar', () => {
     expect(await iniciar('set de sábado.txt')).toMatchObject({ ok: false, erro: { codigo: 'lote.lista-rodando' } });
   });
 
-  it('com o motor novo, inicia o baixar-lista.mjs direto, destacado, com os mesmos parâmetros', async () => {
-    motor = 'typescript';
-    writeFileSync(join(dir, 'baixar-lista.mjs'), '// motor');
+  it('inicia o baixar-lista.mjs destacado, na pasta do Soulcrate, com os parâmetros do lote', async () => {
     const r = await iniciar('set.txt', { ...novasOpcoes(), Paralelo: 8 });
     const id = r.ok ? r.runId : '';
-    expect(lancador.chamadas).toEqual([]);
     const c = lancador.destacados[0];
     expect(c?.comando).toBe('soulcrate.exe');
     expect(c?.args.slice(0, 5)).toEqual([join(dir, 'baixar-lista.mjs'), '-Lista', 'set.txt', '-IdExecucao', id]);
+    expect(id).toMatch(/^\d{8}-\d{6}(-\d+)?$/);
     expect(c?.args).toContain(`lotes/eventos-${id}.jsonl`);
+    expect(c?.args).toContain(`lotes/parar-${id}.flag`);
+    expect(existsSync(lotes())).toBe(true); // a saída precisa da pasta antes de o motor criá-la
     expect(c?.args[(c?.args.indexOf('-Paralelo') ?? -2) + 1]).toBe('8');
     expect(c?.opcoes.cwd).toBe(dir);
     expect(c?.opcoes.env.ELECTRON_RUN_AS_NODE).toBe('1');
     expect(c?.opcoes.saida).toContain(id);
   });
 
-  it('com o motor novo sem o arquivo, ou que não abre, diz o motivo', async () => {
-    motor = 'typescript';
+  it('pasta sem o motor (o app não a atualiza): roda o que veio com o app, apontado para a pasta', async () => {
+    rmSync(join(dir, 'baixar-lista.mjs'));
+    mkdirSync(join(dir, 'recursos-do-app'));
+    writeFileSync(join(dir, 'recursos-do-app', 'baixar-lista.mjs'), '// motor');
+    expect(await iniciar()).toMatchObject({ ok: true });
+    const c = lancador.destacados[0];
+    expect(c?.args[0]).toBe(join(dir, 'recursos-do-app', 'baixar-lista.mjs'));
+    expect(c?.opcoes.env.SOULCRATE_RAIZ).toBe(dir);
+    expect(c?.opcoes.cwd).toBe(dir);
+  });
+
+  it('sem o motor em lugar nenhum, ou que não abre: não acompanha nada e diz o motivo', async () => {
+    rmSync(join(dir, 'baixar-lista.mjs'));
     const semArquivo = await iniciar();
     expect(semArquivo.ok ? '' : semArquivo.erro.detalhes).toContain('baixar-lista.mjs');
     writeFileSync(join(dir, 'baixar-lista.mjs'), '// motor');
     lancador.erroAoDestacar = Object.assign(new Error('spawn EACCES'), { code: 'EACCES' });
     const naoAbriu = await iniciar();
     expect(naoAbriu.ok ? '' : naoAbriu.erro.detalhes).toContain('spawn EACCES');
-  });
-
-  it('inicia o lançador com powershell.exe, -EncodedCommand e a pasta do Soulcrate como diretório', async () => {
-    const r = await iniciar('set.txt', { ...novasOpcoes(), Paralelo: 8, AceitarAacAiff: true });
-    expect(r.ok).toBe(true);
-    const c = lancador.chamadas[0];
-    expect(c?.comando).toBe('powershell.exe');
-    expect(c?.opcoes.cwd).toBe(dir);
-    expect(c?.args.slice(0, 5)).toEqual([
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-EncodedCommand',
-    ]);
-    const cmd = Buffer.from(c?.args[5] ?? '', 'base64').toString('utf16le');
-    const id = r.ok ? r.runId : '';
-    expect(id).toMatch(/^\d{8}-\d{6}(-\d+)?$/);
-    expect(cmd).toContain(`'-IdExecucao', '${id}'`);
-    expect(cmd).toContain(`'-Eventos', 'lotes/eventos-${id}.jsonl'`);
-    expect(cmd).toContain(`'-ArquivoParada', 'lotes/parar-${id}.flag'`);
-    expect(cmd).toContain("'-Paralelo', '8', '-AceitarAacAiff'");
-    expect(cmd).toContain(join(dir, 'lotes', `saida-${id}.log`));
-    expect(existsSync(lotes())).toBe(true); // o redirecionamento precisa da pasta antes de o script criá-la
-  });
-
-  it.each([
-    [
-      'PowerShell não abre',
-      { codigo: null, tempoEsgotado: false, erroSpawn: Object.assign(new Error('ENOENT'), { code: 'ENOENT' }) },
-      /abrir o PowerShell/,
-    ],
-    ['lançador demora', { codigo: null, tempoEsgotado: true, erroSpawn: null }, /30 segundos/],
-    ['lançador sai com erro', { codigo: 1, tempoEsgotado: false, erroSpawn: null }, /código 1/],
-  ])('%s: "não consegui iniciar"', async (_nome, resultado, texto) => {
-    lancador.resultado = resultado as ResultadoLancamento;
-    const r = await iniciar();
-    expect(r).toMatchObject({ ok: false, erro: { codigo: 'lote.nao-iniciou' } });
-    expect(r.ok ? '' : r.erro.detalhes).toMatch(texto);
-    expect(await svc.ativas()).toEqual([]); // nada passa a ser acompanhado
+    expect(await svc.ativas()).toEqual([]);
   });
 
   it('duas execuções no mesmo segundo ganham ids diferentes', async () => {

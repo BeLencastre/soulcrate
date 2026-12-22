@@ -89,12 +89,6 @@ export type OndeAbrirWebUi = 'app' | 'navegador';
  */
 export type ModoInterface = 'dj' | 'dev';
 
-/**
- * Quem roda o download em lote: o motor em TypeScript (`baixar-lista.mjs`, o padrão) ou o script
- * `baixar-lista.ps1`, que continua na pasta como volta (docs/adr/0009).
- */
-export type MotorDoLote = 'typescript' | 'powershell';
-
 /** Preferências do app (não da stack), guardadas em userData. */
 export interface AppSettings {
   /** fechar a janela esconde o app na bandeja em vez de sair */
@@ -119,7 +113,6 @@ export interface AppSettings {
   modo: ModoInterface | null;
   /** o aviso de novidade do subgênero (cartão Organização, ADR 0007) já foi dispensado, ou a pessoa mexeu nos níveis */
   avisoSubgeneroDispensado: boolean;
-  motorDoLote: MotorDoLote;
 }
 
 export interface EnvironmentStatus {
@@ -301,7 +294,7 @@ export interface SoulcrateApi {
     importFile(): Promise<ListaRef | null>;
     /** arquivo solto na janela: os bytes vão para o main, que grava na pasta do Soulcrate */
     importBytes(nome: string, bytes: Uint8Array): Promise<ListaRef>;
-    /** `baixar-lista.ps1 -SoAnalisar` na lista salva (P5) */
+    /** `baixar-lista.mjs -SoAnalisar` na lista salva (P5) */
     analyze(nome: string, opcoes: OpcoesAnalise): Promise<ResultadoAnalise>;
     /** cria uma lista com o texto dado (playlist importada); o nome ganha `-2`, `-3`… se já existe */
     createWithText(nome: string, texto: string): Promise<ListaRef>;

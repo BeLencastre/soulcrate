@@ -15,9 +15,7 @@ export const ARQUIVOS_DA_STACK: readonly string[] = [
   'parar.bat',
   'status.bat',
   'baixar-lista.bat',
-  'baixar-lista.ps1',
-  'baixar-lista.lib.ps1',
-  // o motor do lote em TypeScript, empacotado (docs/adr/0009)
+  // o motor do lote em TypeScript, empacotado (ADR 0009)
   'baixar-lista.mjs',
   'validar-config.ps1',
   // slskd: só o modelo; o slskd.yml é gerado pelo assistente

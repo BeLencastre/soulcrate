@@ -178,18 +178,6 @@ export function matarArvore(filho: ChildProcess): void {
 
 // ---------------------------------------------------------------- Lançador (processo que não pode morrer com o app)
 
-export interface OpcoesLancamento {
-  cwd?: string;
-  timeoutMs: number;
-}
-
-export interface ResultadoLancamento {
-  /** código de saída do lançador (0 = o processo destacado foi iniciado); null se não terminou ou não rodou */
-  codigo: number | null;
-  tempoEsgotado: boolean;
-  erroSpawn: NodeJS.ErrnoException | null;
-}
-
 export interface OpcoesDestacado {
   cwd: string;
   env: NodeJS.ProcessEnv;
@@ -200,9 +188,7 @@ export interface OpcoesDestacado {
 
 /** Inicia processos que continuam vivos se o app fechar. */
 export interface Lancador {
-  /** inicia o lançador de um processo destacado e espera só o lançador sair */
-  lancar(comando: string, args: readonly string[], opcoes: OpcoesLancamento): Promise<ResultadoLancamento>;
-  /** inicia direto o processo destacado (o motor do lote) e volta assim que ele começa */
+  /** inicia o processo destacado (o motor do lote) e volta assim que ele começa */
   destacar(
     comando: string,
     args: readonly string[],
@@ -211,10 +197,8 @@ export interface Lancador {
 }
 
 /**
- * O lançador roda sem pipe nenhum (`stdio: 'ignore'`) e a espera é pelo evento `exit`, não por `close`: o processo que
- * ele cria com `Start-Process` herda os handles do lançador, e um pipe de saída só fecharia quando o lote terminasse
- * (armadilha dos handles herdados). Não entra em `ExecutorReal.vivos` de propósito: o lote não é filho
- * do app e não deve ser encerrado junto com ele.
+ * A saída vai para arquivos, não para pipes: fechar o app não mata o processo. Ele também não entra em
+ * `ExecutorReal.vivos`, de propósito: o lote não é filho do app e não deve ser encerrado junto com ele.
  */
 export class LancadorReal implements Lancador {
   destacar(
@@ -246,33 +230,6 @@ export class LancadorReal implements Lancador {
         // o filho já tem as cópias dele
         for (const fd of abertos) closeSync(fd);
       }
-    });
-  }
-
-  lancar(comando: string, args: readonly string[], opcoes: OpcoesLancamento): Promise<ResultadoLancamento> {
-    return new Promise((resolve) => {
-      let filho: ChildProcess;
-      try {
-        filho = spawn(comando, [...args], { cwd: opcoes.cwd, windowsHide: true, shell: false, stdio: 'ignore' });
-      } catch (e) {
-        resolve({ codigo: null, tempoEsgotado: false, erroSpawn: e as NodeJS.ErrnoException });
-        return;
-      }
-      let tempoEsgotado = false;
-      let resolvido = false;
-      const fim = (r: ResultadoLancamento) => {
-        if (resolvido) return;
-        resolvido = true;
-        clearTimeout(timer);
-        resolve(r);
-      };
-      const timer = setTimeout(() => {
-        tempoEsgotado = true;
-        matarArvore(filho);
-        fim({ codigo: null, tempoEsgotado: true, erroSpawn: null });
-      }, opcoes.timeoutMs);
-      filho.once('error', (e: NodeJS.ErrnoException) => fim({ codigo: null, tempoEsgotado, erroSpawn: e }));
-      filho.once('exit', (codigo) => fim({ codigo, tempoEsgotado, erroSpawn: null }));
     });
   }
 }

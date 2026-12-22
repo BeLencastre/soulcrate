@@ -2,12 +2,11 @@
 
 ## Testes
 
-Rode antes de abrir um pull request. O CI roda os mesmos testes no Windows PowerShell 5.1, no PowerShell 7 e no Node.js.
+Rode antes de abrir um pull request. O CI roda os mesmos testes: os do PowerShell no Windows PowerShell 5.1 e no 7, e os do app no Node.js.
 
 ```bash
-powershell -File tests\Invoke-Testes.ps1                 # scripts (Pester 5+; a integração precisa do Node.js)
-powershell -File tests\Invoke-Testes.ps1 -SemIntegracao  # só os rápidos
-cd app && npm ci && npm run check                        # app: lint, formatação, tipos e testes
+powershell -File tests\Invoke-Testes.ps1                 # scripts (Pester 5+): validar-config e a codificação dos arquivos
+cd app && npm ci && npm run check                        # app e motor do lote: lint, formatação, tipos e testes
 cd app && npm run test:e2e                                # app: ponta a ponta (abre o app de verdade, com um dublê do docker)
 ```
 
@@ -15,30 +14,23 @@ cd app && npm run test:e2e                                # app: ponta a ponta (
 
 | Arquivo | O que cobre |
 | --- | --- |
-| `tests/baixar-lista.casos.Tests.ps1` | Os casos das regras sem rede (`app/tests/fixtures/lote/regras.json`), que o `app/tests/motor/regras.test.ts` também lê |
-| `tests/baixar-lista.lib.Tests.ps1` | Limpeza e leitura da lista, comparação de arquivos, formato, grafia e catálogo, com os exemplos do README |
-| `tests/baixar-lista.Integracao.Tests.ps1` | O lote inteiro (nos dois motores) contra um slskd falso: relatórios, eventos, parada segura, trava, códigos de saída, análise |
+| `app/tests/motor/integracao.test.ts` | O lote inteiro, rodando o `baixar-lista.mjs` contra um slskd falso: relatórios, eventos, parada segura, trava, códigos de saída, análise |
+| `app/tests/motor/regras.test.ts` e `regras-lib.test.ts` | As regras sem rede: limpeza e leitura da lista, comparação de arquivos, formato, grafia e catálogo (casos em `app/tests/fixtures/lote/regras.json`) |
 | `tests/validar-config.Tests.ps1` | Regras do `.env` e do `slskd.yml` (casos em `app/tests/fixtures/config/casos.json`) |
 | `tests/Repositorio.Tests.ps1` | Codificação: `.ps1` com acento precisa de BOM; `.bat` só com ASCII |
 | `tests/soulbeet/test_pastas.py` | Nome das pastas do beets (`pastas.py`): primeiro artista e gênero unificado. Roda com `python -m unittest discover -s tests/soulbeet` (Python 3.11+, sem o contêiner) |
 
-**Mudou o download em lote?** Enquanto os dois motores existirem ([ADR 0009](docs/adr/0009-motor-do-lote-em-typescript.md)), toda mudança vai nos dois: `app/src/motor/` e `baixar-lista.ps1`/`baixar-lista.lib.ps1`. Depois de mexer em `app/src/motor/`, rode `npm run motor` e commite o `baixar-lista.mjs` gerado (um teste confere). Os testes de integração rodam contra o motor novo com:
+**Mudou o download em lote?** O motor fica em `app/src/motor/`. Depois de mexer nele, rode `npm run motor` e commite o `baixar-lista.mjs` gerado na raiz (um teste confere). Os casos das regras sem rede ficam em `app/tests/fixtures/lote/regras.json`: regra nova ou mudada ganha um caso lá.
 
-```powershell
-$env:SOULCRATE_TESTE_MOTOR = 'typescript'; powershell -File tests\Invoke-Testes.ps1; $env:SOULCRATE_TESTE_MOTOR = $null
-```
-
-As regras sem rede têm os casos num arquivo só, lido pelos dois: mudou uma, ajuste `tests/CasosRegras.ps1` e rode `powershell -File tests\Gerar-Casos-Regras.ps1`.
-
-Sem os parâmetros novos (`-Eventos`, `-ArquivoParada`, `-IdExecucao`, `-SoAnalisar`), a tela e os arquivos de `lotes/` precisam continuar iguais. Se o protocolo de eventos mudar, atualize [`docs/eventos-lote.md`](docs/eventos-lote.md), os tipos em `app/src/shared/` e regenere as fixtures:
+Sem os parâmetros do app (`-Eventos`, `-ArquivoParada`, `-IdExecucao`, `-SoAnalisar`), a tela e os arquivos de `lotes/` precisam continuar iguais. Se o protocolo de eventos mudar, atualize [`docs/eventos-lote.md`](docs/eventos-lote.md), os tipos em `app/src/shared/` e regenere as fixtures:
 
 ```bash
-powershell -File tests\Gerar-Fixtures.ps1
+node tests/gerar-fixtures.mjs
 ```
 
-**Mudou as regras de formato ou uma opção do lote** (`Test-File` no `baixar-lista.lib.ps1`, parâmetros do `baixar-lista.ps1`)? Ande junto com: os testes de `tests/baixar-lista.lib.Tests.ps1` e da integração; a tabela "Decida pelo motivo" e a seção de opções do **README**; `app/src/shared/opcoes-lote.ts` (opções, grupos e receitas), `motivos.ts` (o texto exato de cada recusa e a opção que ela sugere) e `mensagens.ts`. Os testes `motivos.test.ts` e `opcoes-lote.test.ts` conferem o README contra o código, então eles avisam se um dos lados ficou para trás. Opção que sai do script vira "obsoleta" em `OPCOES_OBSOLETAS` (aceita sem erro, sem efeito), em vez de quebrar comandos e rascunhos antigos.
+**Mudou as regras de formato ou uma opção do lote** (`app/src/motor/regras/`, `app/src/motor/parametros.ts`)? Ande junto com: os testes de `app/tests/motor/`; a tabela "Decida pelo motivo" e a seção de opções do **README**; `app/src/shared/opcoes-lote.ts` (opções, grupos e receitas), `motivos.ts` (o texto exato de cada recusa e a opção que ela sugere) e `mensagens.ts`. Os testes `motivos.test.ts` e `opcoes-lote.test.ts` conferem o README e o motor contra o app, então eles avisam se um dos lados ficou para trás. Opção que sai do lote vira "obsoleta" em `OPCOES_OBSOLETAS` (aceita sem erro, sem efeito), em vez de quebrar comandos e rascunhos antigos.
 
-Ao regenerar as fixtures com `Gerar-Fixtures.ps1`, as datas dos eventos saem com o horário do dia. Os testes do app usam datas e durações fixas; mantenha o `run.start` das fixtures no horário que os testes esperam (`2026-10-07T15:48:09.420-03:00` em `eventos-completo.jsonl`) deslocando todas as datas por igual, e ajuste só as durações que os testes conferem.
+Ao regenerar as fixtures com `gerar-fixtures.mjs`, as datas dos eventos saem com o horário do dia. Os testes do app usam datas e durações fixas; mantenha o `run.start` das fixtures no horário que os testes esperam (`2026-10-07T15:48:09.420-03:00` em `eventos-completo.jsonl`) deslocando todas as datas por igual, e ajuste só as durações que os testes conferem.
 
 **Mudou uma tela do app?** Regenere as capturas do README (abrem o app com dados de demonstração e gravam em `docs/img/`) e confira o resultado antes de commitar:
 

@@ -20,21 +20,15 @@ import {
   RECEITAS,
   validarOpcoes,
 } from '../../src/shared/opcoes-lote';
+import { PADROES } from '../../src/motor/parametros';
 import { msg } from '../../src/shared/mensagens';
 
 const REPO = join(import.meta.dirname, '..', '..', '..');
 
 describe('padrões', () => {
-  it('são os padrões do param() do baixar-lista.ps1', () => {
-    const script = readFileSync(join(REPO, 'baixar-lista.ps1'), 'utf8');
-    for (const id of OPCOES_NUMERICAS) {
-      const m = new RegExp(`\\[int\\]\\$${id}\\s*=\\s*(\\d+)`).exec(script);
-      expect(m, `-${id} não está no script`).not.toBeNull();
-      expect(LIMITES[id].padrao, id).toBe(Number(m?.[1]));
-    }
-    for (const id of OPCOES_BOOLEANAS) {
-      expect(script, `-${id} não está no script`).toMatch(new RegExp(`\\[switch\\]\\$${id}\\b`));
-    }
+  it('são os padrões que o motor usa', () => {
+    for (const id of OPCOES_NUMERICAS) expect(LIMITES[id].padrao, id).toBe(PADROES[id]);
+    for (const id of OPCOES_BOOLEANAS) expect(PADROES[id], id).toBe(false);
   });
 
   it('as 20 opções do README estão nos grupos da tela, cada uma uma vez', () => {

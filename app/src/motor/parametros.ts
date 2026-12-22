@@ -1,4 +1,4 @@
-// Os parâmetros do baixar-lista.ps1, com os mesmos nomes e a mesma forma de escrever: `-Nome valor`, `-Nome:valor`, a
+// Os parâmetros do lote, com os nomes e a forma de escrever do antigo baixar-lista.ps1: `-Nome valor`, `-Nome:valor`, a
 // chave sozinha (`-SemBeets`), nome sem diferenciar maiúsculas ou abreviado sem ambiguidade, e valores sem nome na ordem
 // dos parâmetros (`baixar-lista.bat minhas.txt`).
 import { arredondar } from './regras/texto';

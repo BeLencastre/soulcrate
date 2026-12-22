@@ -1,5 +1,5 @@
 // Uma execução do lote, do começo ao fim: confere a configuração, trava a lista, espera o slskd, pula o que já existe,
-// confere o catálogo, roda o laço e grava os relatórios. É o mesmo roteiro do baixar-lista.ps1.
+// confere o catálogo, roda o laço e grava os relatórios. É o que o baixar-lista.bat e o app rodam.
 import { join } from 'node:path';
 import { BOM } from '@shared/texto';
 import type { ArquivosExecucao, MotivoFim } from '@shared/eventos-lote';

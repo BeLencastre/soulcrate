@@ -58,7 +58,7 @@ Imagens que a stack roda (`docker-compose.yml`, escopo runtime) ou usa para cons
 | `deluan/navidrome` | 0.64.2 | runtime | `docker-compose.yml` | Servidor de streaming da biblioteca (interface web e API Subsonic para ouvir no celular). Serviço da stack, com tag fixa. |
 | `docccccc/soulbeet` | full@sha256:c419f11ee147 | build | `soulbeet/Dockerfile` | Base da imagem do Soulbeet (beets 2.11 com fetchart, embedart, lastgenre, chroma). A tag full não tem versão, por isso fica travada pelo digest. |
 | `python` | 3.11-slim-bookworm | build | `soulbeet/Dockerfile` | Estágio de build do Dockerfile do Soulbeet. Instala os plugins Python no venv da imagem base, que é distroless e não tem pip usável. |
-| `slskd/slskd` | 0.26.0 | runtime | `docker-compose.yml` | Cliente do Soulseek com API REST. É o que busca e baixa as faixas, e o baixar-lista.ps1 fala com ele. Serviço da stack, com tag fixa. |
+| `slskd/slskd` | 0.26.0 | runtime | `docker-compose.yml` | Cliente do Soulseek com API REST. É o que busca e baixa as faixas, e o motor do lote fala com ele. Serviço da stack, com tag fixa. |
 
 ## Fontes compiladas no build
 
@@ -96,7 +96,7 @@ Instalados da PowerShell Gallery para os testes.
 
 | Nome | Versão | Escopo | Onde | Por que existe |
 | --- | --- | --- | --- | --- |
-| `Pester` | >= 5.5.0 | ci, teste | `.github/workflows/ci.yml`, `tests/Repositorio.Tests.ps1`, `tests/baixar-lista.Integracao.Tests.ps1`, `tests/baixar-lista.casos.Tests.ps1`, `tests/baixar-lista.lib.Tests.ps1`, `tests/validar-config.Tests.ps1` | Framework de testes do PowerShell (5.5 ou mais novo) para baixar-lista, validar-config e as regras do repositório. |
+| `Pester` | >= 5.5.0 | ci, teste | `.github/workflows/ci.yml`, `tests/Repositorio.Tests.ps1`, `tests/validar-config.Tests.ps1` | Framework de testes do PowerShell (5.5 ou mais novo) para o validar-config e as regras do repositório. |
 
 ## Ambiente
 
@@ -104,4 +104,4 @@ Ferramentas que precisam estar na máquina de quem desenvolve.
 
 | Nome | Versão | Escopo | Onde | Por que existe |
 | --- | --- | --- | --- | --- |
-| `Node.js` | 24 | dev | `app/.nvmrc` | Versão do Node.js para desenvolver e rodar o CI. Também roda os dublês dos testes do PowerShell, os scripts de scripts/ e, para quem não tem o app, o motor do lote (baixar-lista.mjs, 24 ou mais novo; opcional, há volta pelo PowerShell). |
+| `Node.js` | 24 | dev | `app/.nvmrc` | Versão do Node.js para desenvolver e rodar o CI. Também roda os scripts de scripts/, o tests/gerar-fixtures.mjs e, para quem não usa o app, o motor do lote (baixar-lista.mjs). |

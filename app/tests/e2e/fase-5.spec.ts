@@ -9,7 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   abrirApp,
   criarAmbiente,
-  dockerDoDubleNosScripts,
+  dockerDoDubleNoMotor,
   fecharApp,
   iniciarSlskdFalso,
   registrarAberturas,
@@ -183,7 +183,7 @@ test('Rekordbox: cria o arquivo por gênero e artista e uma playlist por lista q
   // esta nunca rodou: não vira playlist
   writeFileSync(join(amb.projeto, 'nunca.txt'), 'Azyr - Power\r\n');
   // a análise da lista roda o script de verdade, que lê o beets pelo `docker`: o do dublê
-  const janela = await abrirBiblioteca(dockerDoDubleNosScripts(amb));
+  const janela = await abrirBiblioteca(dockerDoDubleNoMotor());
 
   await aba(janela, 'Rekordbox').click();
   await janela.getByTestId('gerar-rekordbox').click();
@@ -230,7 +230,7 @@ test('subgênero (ADR 0007): sem conta, o cartão avisa antes de ligar; classifi
       f.id <= 2 ? { ...f, classificado: 'Hard Techno', subgenero: 'Schranz', origem: 'tag', traduz: SCHRANZ } : f,
     ),
   });
-  const janela = await abrirBiblioteca(dockerDoDubleNosScripts(amb));
+  const janela = await abrirBiblioteca(dockerDoDubleNoMotor());
   await aba(janela, 'Rekordbox').click();
   await janela.getByTestId('gerar-rekordbox').click();
   const caminho = join(amb.projeto, 'rekordbox', 'soulcrate.xml');

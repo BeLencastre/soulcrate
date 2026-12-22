@@ -52,7 +52,7 @@ export function telaDoTerminal(saida: NodeJS.WriteStream): Tela {
 }
 
 /**
- * No Windows, um PowerShell ajudante pede ao sistema para não dormir e espera o processo do motor terminar (docs/adr/0009).
+ * No Windows, um PowerShell ajudante pede ao sistema para não dormir e espera o processo do motor terminar (ADR 0009).
  * Fora do Windows, o lote não impede o computador de dormir, como antes.
  */
 export function manterAcordado(pid = process.pid, plataforma = process.platform): Acordado {

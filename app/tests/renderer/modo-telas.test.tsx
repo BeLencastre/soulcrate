@@ -54,7 +54,6 @@ const SETTINGS: AppSettings = {
   avisarBuscasPausadas: true,
   modo: null,
   avisoSubgeneroDispensado: false,
-  motorDoLote: 'typescript',
 };
 
 function status(parcial: Partial<StackStatus> = {}): StackStatus {

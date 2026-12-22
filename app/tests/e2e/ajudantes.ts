@@ -72,7 +72,7 @@ export function criarAmbiente(
     mundo?: Partial<MundoDocker>;
     env?: Record<string, string>;
     semProjeto?: boolean;
-    /** Fase 3: copia o baixar-lista.ps1 de verdade (e o modelo de lista) para a pasta do Soulcrate */
+    /** Fase 3: copia o motor do lote de verdade (e o modelo de lista) para a pasta do Soulcrate */
     comScript?: boolean;
     /** nome da pasta do Soulcrate (padrão: projeto); com espaço e acento, para pegar o pior caso */
     nomeDaPasta?: string;
@@ -101,13 +101,7 @@ export function criarAmbiente(
       `web:\n  authentication:\n    api_keys:\n      soulbeet:\n        key: ${ENV_VALIDO.SLSKD_API_KEY_SOULBEET}\n        role: ReadWrite\n`,
     );
     if (opcoes.comScript) {
-      for (const f of [
-        'baixar-lista.mjs',
-        'baixar-lista.ps1',
-        'baixar-lista.lib.ps1',
-        'VERSION',
-        'lista.exemplo.txt',
-      ]) {
+      for (const f of ['baixar-lista.mjs', 'VERSION', 'lista.exemplo.txt']) {
         copyFileSync(join(REPO_DIR, f), join(projeto, f));
       }
     }
@@ -144,7 +138,8 @@ export function criarAmbiente(
       }
     },
     limpar() {
-      rmSync(raiz, { recursive: true, force: true });
+      // o Electron leva um instante para soltar os arquivos dele depois de fechado; numa máquina ocupada, mais
+      rmSync(raiz, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
     },
   };
 }
@@ -167,7 +162,7 @@ export async function abrirApp(
     SOULCRATE_DOCKER_DUBLE: DUBLE,
     SOULCRATE_DUBLE_ESTADO: amb.estado,
     // o motor do lote roda num processo à parte e chamaria o docker.exe de verdade (um docker.cmd no PATH não
-    // serve para o spawn): aqui ele não tem Docker, a menos que o teste peça o dublê (dockerDoDubleNosScripts)
+    // serve para o spawn): aqui ele não tem Docker, a menos que o teste peça o dublê (dockerDoDubleNoMotor)
     SOULCRATE_MOTOR_DOCKER: join(amb.raiz, 'sem-docker.mjs'),
     SOULCRATE_HTTP_DUBLE: '1',
     // isola a pasta padrão (%USERPROFILE%\Soulcrate) e a pasta do repositório da máquina de quem testa
@@ -274,33 +269,32 @@ export async function iniciarSlskdFalso(
   };
 }
 
-/**
- * Variáveis de ambiente do app para os testes do lote: o slskd falso no lugar do real, as notificações numa lista
- * que o teste confere e um `docker` que sempre falha no PATH dos scripts (o baixar-lista.ps1 chama o `docker` de
- * verdade para ler a biblioteca do beets; aqui "o Docker não está disponível" e nada toca em nenhuma stack).
- */
-export function ambienteDoLote(amb: Ambiente, slskd: SlskdFalso): Record<string, string> {
-  const bin = join(amb.raiz, 'bin');
-  mkdirSync(bin, { recursive: true });
-  writeFileSync(join(bin, 'docker.cmd'), '@echo off\r\nexit /b 1\r\n');
-  return {
-    SOULCRATE_SLSKD_URL: slskd.url,
-    SOULCRATE_DUBLE_NOTIFICACOES: '1',
-    PATH: `${bin};${process.env.PATH ?? ''}`,
-  };
+/** Variáveis de ambiente do app para os testes do lote: o slskd falso no lugar do real e as notificações numa lista. */
+export function ambienteDoLote(slskd: SlskdFalso): Record<string, string> {
+  return { SOULCRATE_SLSKD_URL: slskd.url, SOULCRATE_DUBLE_NOTIFICACOES: '1' };
 }
 
 /**
- * Um `docker` para o lote que responde pelo mesmo dublê do app: o motor e o baixar-lista.ps1 leem a biblioteca do beets
- * com `docker compose exec` (na análise das listas, por exemplo), e sem isto ele chamaria o Docker de quem testa. É
- * um .ps1, não um .cmd: o formato do `ls` tem `|`, que o cmd.exe trataria como pipe. O dublê acha o mundo pela
- * SOULCRATE_DUBLE_ESTADO que o app repassa ao PowerShell.
+ * Um `docker` para o motor do lote que responde pelo mesmo dublê do app: ele lê a biblioteca do beets com
+ * `docker compose exec` (na análise das listas, por exemplo). O dublê acha o mundo pela SOULCRATE_DUBLE_ESTADO.
  */
-export function dockerDoDubleNosScripts(amb: Ambiente): Record<string, string> {
-  const bin = join(amb.raiz, 'bin-duble');
-  mkdirSync(bin, { recursive: true });
-  writeFileSync(join(bin, 'docker.ps1'), `& '${process.execPath}' '${DUBLE}' @args\r\nexit $LASTEXITCODE\r\n`);
-  return { PATH: `${bin};${process.env.PATH ?? ''}`, SOULCRATE_MOTOR_DOCKER: DUBLE };
+export function dockerDoDubleNoMotor(): Record<string, string> {
+  return { SOULCRATE_MOTOR_DOCKER: DUBLE };
+}
+
+/** Roda o baixar-lista.mjs direto, sem o app (o que o .bat faz), e espera terminar. Nunca chega ao Docker de verdade. */
+export function rodarMotor(amb: Ambiente, args: string[]): Promise<{ status: number | null; saida: string }> {
+  return new Promise((resolve) => {
+    const filho = spawn(process.execPath, [join(amb.projeto, 'baixar-lista.mjs'), ...args], {
+      cwd: amb.projeto,
+      env: { ...process.env, SOULCRATE_MOTOR_DOCKER: join(amb.raiz, 'sem-docker.mjs') },
+      windowsHide: true,
+    });
+    let saida = '';
+    filho.stdout.on('data', (d: Buffer) => (saida += d.toString('utf8')));
+    filho.stderr.on('data', (d: Buffer) => (saida += d.toString('utf8')));
+    filho.once('exit', (status) => resolve({ status, saida }));
+  });
 }
 
 export interface NotificacaoVista {

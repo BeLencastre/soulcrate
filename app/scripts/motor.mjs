@@ -1,5 +1,5 @@
 // Empacota o motor do lote (app/src/motor) num arquivo só, o baixar-lista.mjs da raiz, que vai junto com a stack e é o
-// que o app e o baixar-lista.bat rodam (docs/adr/0009). Ele é commitado: quem usa pelo terminal não tem o código do app.
+// que o app e o baixar-lista.bat rodam (ADR 0009). Ele é commitado: quem usa pelo terminal não tem o código do app.
 //
 //   node scripts/motor.mjs            (ou npm run motor)  gera
 //   node scripts/motor.mjs --check                        confere se o commitado está em dia

@@ -20,7 +20,6 @@ import {
   nomeSeguro,
 } from '../../src/main/services/listas-service';
 import type { OpcoesProcesso } from '../../src/main/infra/processos';
-import type { MotorDoLote } from '../../src/shared/ipc';
 import { ExecutorFalso, OK, type Respondedor } from './ajudantes';
 
 let dir: string;
@@ -35,9 +34,15 @@ afterEach(() => {
 });
 
 const AGORA = new Date(2026, 9, 7, 16, 10, 2).getTime();
-const novo = (responder: Respondedor = () => OK(), motor: MotorDoLote = 'powershell') => {
+const novo = (responder: Respondedor = () => OK()) => {
   const executor = new ExecutorFalso(responder);
-  const deps = { executor, agora: () => AGORA, pastaTemporaria: temp, motor: () => motor, node: 'soulcrate.exe' };
+  const deps = {
+    executor,
+    agora: () => AGORA,
+    pastaTemporaria: temp,
+    node: 'soulcrate.exe',
+    motorDoApp: join(temp, 'app'),
+  };
   return { executor, svc: new ListasService(deps) };
 };
 const escrever = (nome: string, conteudo: string | Buffer, mtimeSegundos?: number) => {
@@ -228,7 +233,7 @@ describe('importar', () => {
   });
 });
 
-describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
+describe('analisar (baixar-lista.mjs -SoAnalisar)', () => {
   const ANALISE = {
     v: 1,
     ok: true,
@@ -244,49 +249,51 @@ describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
   };
   const saidaDe = (args: readonly string[]) => args[args.indexOf('-SaidaAnalise') + 1] as string;
 
-  it('roda o script da pasta do Soulcrate com a lista, o arquivo de saída e as opções', async () => {
-    escrever('baixar-lista.ps1', '# script');
+  it('roda o motor da pasta do Soulcrate, no próprio app como Node, com a lista, a saída e as opções', async () => {
+    escrever('baixar-lista.mjs', '// motor');
     escrever('a.txt', 'A - B');
     mkdirSync(join(dir, 'lotes'));
     writeFileSync(join(dir, 'lotes', 'estado-a.tsv'), '');
     utimesSync(join(dir, 'lotes', 'estado-a.tsv'), 9_000, 9_000);
-    let args: readonly string[] = [];
-    const { svc, executor } = novo((_c, a) => {
-      args = a;
-      writeFileSync(saidaDe(a), JSON.stringify(ANALISE));
-      return OK();
-    });
-    const r = await svc.analisar(dir, 'a.txt', { biblioteca: true, retentar: true });
-
-    expect(executor.chamadas[0]).toMatch(/^powershell\.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File /);
-    expect(args).toContain(join(dir, 'baixar-lista.ps1'));
-    expect(args.slice(args.indexOf('-Lista'), args.indexOf('-Lista') + 3)).toEqual(['-Lista', 'a.txt', '-SoAnalisar']);
-    expect(args).toContain('-AnalisarBiblioteca');
-    expect(args).toContain('-Retentar');
-    expect(r.analise).toMatchObject({ ok: true, toProcess: 1 });
-    expect(r.ultimaExecucaoEm).toBe(9_000_000);
-    expect(existsSync(saidaDe(args))).toBe(false); // o JSON temporário não fica para trás
-  });
-
-  it('com o motor novo, roda o baixar-lista.mjs no próprio app como Node', async () => {
-    escrever('baixar-lista.mjs', '// motor');
-    escrever('a.txt', 'A - B');
     let chamada: { comando: string; args: readonly string[]; opcoes: OpcoesProcesso } | null = null;
     const { svc } = novo((comando, args, opcoes) => {
       chamada = { comando, args, opcoes: opcoes ?? {} };
       writeFileSync(saidaDe(args), JSON.stringify(ANALISE));
       return OK();
-    }, 'typescript');
-    await svc.analisar(dir, 'a.txt', { biblioteca: false, retentar: false });
+    });
+    const r = await svc.analisar(dir, 'a.txt', { biblioteca: true, retentar: true });
+
     const c = chamada as unknown as { comando: string; args: string[]; opcoes: OpcoesProcesso };
     expect(c.comando).toBe('soulcrate.exe');
     expect(c.args.slice(0, 4)).toEqual([join(dir, 'baixar-lista.mjs'), '-Lista', 'a.txt', '-SoAnalisar']);
+    expect(c.args).toContain('-AnalisarBiblioteca');
+    expect(c.args).toContain('-Retentar');
     expect(c.opcoes.env?.ELECTRON_RUN_AS_NODE).toBe('1');
     expect(c.opcoes.cwd).toBe(dir);
+    expect(r.analise).toMatchObject({ ok: true, toProcess: 1 });
+    expect(r.ultimaExecucaoEm).toBe(9_000_000);
+    expect(existsSync(saidaDe(c.args))).toBe(false); // o JSON temporário não fica para trás
+  });
+
+  it('pasta sem o motor: analisa com o que veio com o app, apontado para a pasta', async () => {
+    mkdirSync(join(temp, 'app'));
+    writeFileSync(join(temp, 'app', 'baixar-lista.mjs'), '// motor');
+    escrever('a.txt', 'A - B');
+    let opcoes: OpcoesProcesso = {};
+    let script = '';
+    const { svc } = novo((_c, a, o) => {
+      script = a[0] ?? '';
+      opcoes = o ?? {};
+      writeFileSync(saidaDe(a), JSON.stringify(ANALISE));
+      return OK();
+    });
+    await svc.analisar(dir, 'a.txt', { biblioteca: false, retentar: false });
+    expect(script).toBe(join(temp, 'app', 'baixar-lista.mjs'));
+    expect(opcoes.env?.SOULCRATE_RAIZ).toBe(dir);
   });
 
   it('sem as opções, não manda -AnalisarBiblioteca nem -Retentar', async () => {
-    escrever('baixar-lista.ps1', '# script');
+    escrever('baixar-lista.mjs', '// motor');
     escrever('a.txt', 'A - B');
     let args: readonly string[] = [];
     const { svc } = novo((_c, a) => {
@@ -300,8 +307,8 @@ describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
     expect(r.ultimaExecucaoEm).toBeNull();
   });
 
-  it('o estado da lista usa o mesmo nome que o script (estado-<lista>.tsv)', async () => {
-    escrever('baixar-lista.ps1', '# script');
+  it('o estado da lista usa o mesmo nome que o motor (estado-<lista>.tsv)', async () => {
+    escrever('baixar-lista.mjs', '// motor');
     escrever('set de sábado.txt', 'A - B');
     mkdirSync(join(dir, 'lotes'));
     writeFileSync(join(dir, 'lotes', 'estado-set_de_sábado.tsv'), '');
@@ -314,8 +321,8 @@ describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
     ).not.toBeNull();
   });
 
-  it('erro do script (ok: false) volta como análise com erro, não como exceção', async () => {
-    escrever('baixar-lista.ps1', '# script');
+  it('erro do motor (ok: false) volta como análise com erro, não como exceção', async () => {
+    escrever('baixar-lista.mjs', '// motor');
     escrever('a.csv', 'x');
     const { svc } = novo((_c, a) => {
       writeFileSync(
@@ -328,25 +335,25 @@ describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
     expect(r.analise).toEqual({ v: 1, ok: false, list: 'a.csv', error: 'CSV sem colunas reconhecidas.' });
   });
 
-  it('sem resultado do script: erro com o stderr', async () => {
-    escrever('baixar-lista.ps1', '# script');
+  it('sem resultado do motor: erro com o stderr', async () => {
+    escrever('baixar-lista.mjs', '// motor');
     escrever('a.txt', 'x');
     const { svc } = novo(() => ({ codigo: 1, stderr: 'ParserError: algo' }));
     await expect(svc.analisar(dir, 'a.txt', { biblioteca: false, retentar: false })).rejects.toThrow(/ParserError/);
   });
 
-  it('lista ou script ausentes: erro claro, sem rodar nada', async () => {
+  it('lista ou motor ausentes: erro claro, sem rodar nada', async () => {
     const { svc, executor } = novo();
     await expect(svc.analisar(dir, 'a.txt', { biblioteca: false, retentar: false })).rejects.toThrow(/não existe/);
     escrever('a.txt', 'x');
     await expect(svc.analisar(dir, 'a.txt', { biblioteca: false, retentar: false })).rejects.toThrow(
-      /baixar-lista\.ps1/,
+      /baixar-lista\.mjs/,
     );
     expect(executor.chamadas).toEqual([]);
   });
 
   it('uma análise nova da mesma lista cancela a anterior', async () => {
-    escrever('baixar-lista.ps1', '# script');
+    escrever('baixar-lista.mjs', '// motor');
     escrever('a.txt', 'x');
     let n = 0;
     const { svc } = novo((_c, a) => {
@@ -363,7 +370,7 @@ describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
   });
 
   it('a análise independente (playlists do Rekordbox) não cancela a do editor nem é cancelada por ela', async () => {
-    escrever('baixar-lista.ps1', '# script');
+    escrever('baixar-lista.mjs', '// motor');
     escrever('a.txt', 'x');
     let n = 0;
     const { svc } = novo((_c, a) => {

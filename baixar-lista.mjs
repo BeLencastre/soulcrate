@@ -3049,7 +3049,8 @@ async function analisar(raiz, p) {
   return analise.ok ? CODIGO.concluido : CODIGO.config;
 }
 async function principal(argumentos) {
-  const raiz = dirname(fileURLToPath(import.meta.url));
+  const informada = process.env["SOULCRATE_RAIZ"];
+  const raiz = informada ? resolve(informada) : dirname(fileURLToPath(import.meta.url));
   if (Number(process.versions.node.split(".")[0]) < NODE_MINIMO) {
     process.stderr.write(
       `ERRO: o lote precisa do Node.js ${NODE_MINIMO} ou mais novo (este e o ${process.versions.node}). Instale em https://nodejs.org ou use o app do Soulcrate.

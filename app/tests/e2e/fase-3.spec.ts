@@ -1,11 +1,10 @@
-// Fase 3, ponta a ponta: o download em lote no app de verdade (Electron), com o motor do lote (baixar-lista.mjs) e o script
-// baixar-lista.ps1 de verdade, contra um slskd falso (o mesmo da suíte Pester) e o dublê do docker. Nada aqui toca em Docker, na rede
-// ou nos dados do usuário. Critérios de aceite (Fase 3):
-//   - uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resultado que pelo script (.bat);
+// Fase 3, ponta a ponta: o download em lote no app de verdade (Electron), com o motor do lote (baixar-lista.mjs) de
+// verdade, contra um slskd falso e o dublê do docker. Nada aqui toca em Docker, na rede ou nos dados do usuário.
+// Critérios de aceite (Fase 3):
+//   - uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resultado que sem o app (.bat);
 //   - fechar o app no meio não interrompe o lote; reabrir mostra o progresso correto;
 //   - parar pelo botão sempre gera resultado-*.txt e nao-baixadas-*.txt;
 //   - tentar iniciar a mesma lista duas vezes (app + .bat) é recusado com mensagem clara.
-import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -28,6 +27,7 @@ import {
   type ArquivoRemoto,
   type SlskdFalso,
   capturar,
+  rodarMotor,
 } from './ajudantes';
 
 let amb: Ambiente;
@@ -132,34 +132,11 @@ const resultadoDe = (projeto: string): string[] => {
 const arquivosEm = (projeto: string, prefixo: string): string[] =>
   readdirSync(join(projeto, 'lotes')).filter((f) => f.startsWith(prefixo));
 
-/** Roda o baixar-lista.ps1 direto, como o .bat faz, e espera terminar. */
-function rodarScript(a: Ambiente, args: string[], path: string): Promise<{ status: number | null; saida: string }> {
-  return new Promise((resolve) => {
-    const filho = spawn(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-File',
-        join(a.projeto, 'baixar-lista.ps1'),
-        ...args,
-      ],
-      { cwd: a.projeto, env: { ...process.env, PATH: path }, windowsHide: true },
-    );
-    let saida = '';
-    filho.stdout.on('data', (d: Buffer) => (saida += d.toString('utf8')));
-    filho.stderr.on('data', (d: Buffer) => (saida += d.toString('utf8')));
-    filho.once('exit', (status) => resolve({ status, saida }));
-  });
-}
-
 const contador = (janela: Page, k: string) => janela.locator(`[data-contador="${k}"] [data-valor]`);
 
 // ---------------------------------------------------------------- Aceite 1
 
-test('uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resultado que pelo script', async () => {
+test('uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resultado que sem o app', async () => {
   test.setTimeout(420_000);
   // pasta com espaço e acento no nome: o pior caso para aspas e caminhos
   amb = criarAmbiente({ comScript: true, mundo: { containers: TODOS_NO_AR }, nomeDaPasta: 'Meu Soulcrate é teste' });
@@ -169,34 +146,30 @@ test('uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resulta
   const lista = ['# set de teste', ...Array.from({ length: 30 }, (_, i) => faixa(i))].join('\r\n');
   writeFileSync(join(amb.projeto, 'set.txt'), lista);
 
-  // o mesmo lote pelo script, sem o app (o que o .bat faz), começa junto com o do app: o tempo é quase todo espera do
-  // ritmo das buscas do próprio script, e as duas execuções são independentes
+  // o mesmo lote sem o app (o que o .bat faz), começa junto com o do app: o tempo é quase todo espera do
+  // ritmo das buscas do próprio motor, e as duas execuções são independentes
   const amb2 = criarAmbiente({ comScript: true, mundo: { containers: TODOS_NO_AR } });
   ambientesExtras.push(amb2);
   const slskd2 = await iniciarSlskdFalso(amb2, catalogo);
   slskds.push(slskd2);
   writeFileSync(join(amb2.projeto, 'set.txt'), lista);
-  const peloScript = rodarScript(
-    amb2,
-    [
-      '-Lista',
-      'set.txt',
-      '-SlskdUrl',
-      slskd2.url,
-      '-BuscasPorJanela',
-      '60',
-      '-SemCatalogo',
-      '-SemBeets',
-      '-Versoes',
-      'extended,original,club,vip,semnome',
-    ],
-    ambienteDoLote(amb2, slskd2).PATH as string,
-  );
+  const semOApp = rodarMotor(amb2, [
+    '-Lista',
+    'set.txt',
+    '-SlskdUrl',
+    slskd2.url,
+    '-BuscasPorJanela',
+    '60',
+    '-SemCatalogo',
+    '-SemBeets',
+    '-Versoes',
+    'extended,original,club,vip,semnome',
+  ]);
 
-  const { app, janela } = (aberto = await abrirApp(amb, ambienteDoLote(amb, slskd)));
+  const { app, janela } = (aberto = await abrirApp(amb, ambienteDoLote(slskd)));
   await registrarAberturas(app);
 
-  // 1. lista: a pré-visualização vem do próprio script
+  // 1. lista: a pré-visualização vem do próprio motor
   await abrirListaDosRecentes(janela, 'set.txt');
   await expect(janela.getByTestId('editor-lista')).toHaveValue(lista.replace(/\r\n/g, '\n'));
   const previa = janela.getByRole('region', { name: 'Pré-visualização' });
@@ -241,7 +214,7 @@ test('uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resulta
   await expect(tabela).toContainText('Baixada (não organizada)');
   await janela.getByTestId('busca-faixas').fill('');
 
-  // o log bruto traz a saída do script
+  // o log bruto traz a saída do motor
   await janela.getByRole('tab', { name: 'Log bruto' }).click();
   await expect(janela.getByTestId('log-bruto')).toContainText('Resumo');
 
@@ -255,7 +228,7 @@ test('uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resulta
   expect(arquivosEm(amb.projeto, 'nao-baixadas-')).toHaveLength(1);
   expect(arquivosEm(amb.projeto, 'diagnostico-')).toHaveLength(1);
   expect(arquivosEm(amb.projeto, 'eventos-')).toHaveLength(1);
-  // o card Versão da faixa chega ao script (docs/adr/0006)
+  // o card Versão da faixa chega ao motor (docs/adr/0006)
   const inicio = JSON.parse(
     semBom(readFileSync(join(amb.projeto, 'lotes', arquivosEm(amb.projeto, 'eventos-')[0] as string), 'utf8')).split(
       '\n',
@@ -273,7 +246,7 @@ test('uma lista de 30 faixas roda do começo ao fim pelo app com o mesmo resulta
     .toEqual([join(amb.projeto, 'lotes', arquivosEm(amb.projeto, 'resultado-')[0] as string)]);
 
   // 4. o mesmo lote pelo script, sem o app (o que o .bat faz), já terminou: resultado idêntico
-  const r = await peloScript;
+  const r = await semOApp;
   expect(r.status).toBe(0);
   expect(resultadoDe(amb.projeto)).toEqual(resultadoDe(amb2.projeto));
   expect(resultadoDe(amb.projeto).filter((l) => l.startsWith('BAIXADA'))).toHaveLength(27);
@@ -293,7 +266,7 @@ test('fechar o app no meio não interrompe o lote; reabrir mostra o progresso; p
   slskds.push(slskd);
   const lista = [0, 1, 2, 3].map(faixa).concat(['Fulano - Inexistente']).join('\r\n');
   writeFileSync(join(amb.projeto, 'set.txt'), lista);
-  const extras = ambienteDoLote(amb, slskd);
+  const extras = ambienteDoLote(slskd);
 
   // inicia pelo app
   let sessao = (aberto = await abrirApp(amb, extras));
@@ -331,26 +304,16 @@ test('fechar o app no meio não interrompe o lote; reabrir mostra o progresso; p
     ok: false,
     erro: { codigo: 'lote.lista-rodando', titulo: 'set.txt já está rodando' },
   });
-  const pelaLinhaDeComando = spawnSync(
-    'powershell.exe',
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      join(amb.projeto, 'baixar-lista.ps1'),
-      '-Lista',
-      'set.txt',
-      '-SlskdUrl',
-      slskd.url,
-      '-SemBeets',
-      '-SemCatalogo',
-    ],
-    { cwd: amb.projeto, env: { ...process.env, PATH: extras.PATH as string }, encoding: 'utf8' },
-  );
+  const pelaLinhaDeComando = await rodarMotor(amb, [
+    '-Lista',
+    'set.txt',
+    '-SlskdUrl',
+    slskd.url,
+    '-SemBeets',
+    '-SemCatalogo',
+  ]);
   expect(pelaLinhaDeComando.status).toBe(5); // "esta lista já está sendo baixada por outro processo"
-  expect(pelaLinhaDeComando.stdout + pelaLinhaDeComando.stderr).toMatch(/ja esta sendo baixada/);
+  expect(pelaLinhaDeComando.saida).toMatch(/ja esta sendo baixada/);
   // e a tela da lista avisa e não deixa iniciar
   await sessao.janela
     .getByRole('navigation', { name: 'Etapas do download' })
@@ -416,7 +379,7 @@ test('editor: digitar salva e atualiza a pré-visualização; criar do exemplo; 
   amb = criarAmbiente({ comScript: true, mundo: { containers: TODOS_NO_AR } });
   const slskd = await iniciarSlskdFalso(amb, [remoto(0), remoto(1)]);
   slskds.push(slskd);
-  const { janela } = (aberto = await abrirApp(amb, ambienteDoLote(amb, slskd)));
+  const { janela } = (aberto = await abrirApp(amb, ambienteDoLote(slskd)));
 
   // sem nenhuma lista: o convite para escolher uma
   await janela.getByRole('link', { name: 'Baixar lista' }).click();
@@ -496,7 +459,7 @@ test('stack desligada: pergunta, liga a stack, espera ficar saudável e começa 
   const slskd = await iniciarSlskdFalso(amb, [remoto(0), remoto(1)]);
   slskds.push(slskd);
   writeFileSync(join(amb.projeto, 'pequena.txt'), [faixa(0), faixa(1)].join('\r\n'));
-  const { janela } = (aberto = await abrirApp(amb, ambienteDoLote(amb, slskd)));
+  const { janela } = (aberto = await abrirApp(amb, ambienteDoLote(slskd)));
 
   await abrirListaDosRecentes(janela, 'pequena.txt');
   await expect(janela.getByRole('region', { name: 'Pré-visualização' })).toContainText('2 faixas', {

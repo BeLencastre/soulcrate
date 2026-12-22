@@ -20,7 +20,7 @@ const LETRAS_SEM_DECOMPOSICAO: Record<string, string> = {
 
 /**
  * Minúsculas, sem acento, só letras e números, um espaço entre as palavras: a mesma ideia do `Normalize` do
- * baixar-lista.ps1 (a chave de uma faixa é a linha normalizada). Serve para comparar nomes de arquivo e títulos.
+ * baixar-lista.mjs (a chave de uma faixa é a linha normalizada). Serve para comparar nomes de arquivo e títulos.
  */
 export function normalizar(s: string): string {
   return s
