@@ -971,6 +971,8 @@ export const msg = {
       ligarEComecar: 'Ligar e começar',
       ligandoTitulo: 'Ligando a stack…',
       ligandoCorpo: 'Esperando os serviços ficarem saudáveis. O lote começa sozinho em seguida.',
+      conferindoTitulo: 'Conferindo a stack…',
+      conferindoCorpo: 'Um instante: o app ainda está vendo se o slskd responde.',
       naoDaTitulo: 'Não dá para ligar a stack agora',
       naoDaCorpo: (motivo: string) =>
         `${motivo}. Resolva isso no Início e volte aqui; sua lista e seus ajustes ficam como estão.`,
@@ -1545,6 +1547,50 @@ export const msg = {
     },
     sem: 'sem',
     semGenero: '_Sem Genero',
+    selecao: {
+      grupo: 'Músicas marcadas',
+      todas: 'Marcar todas as que aparecem',
+      faixa: (titulo: string) => `Marcar ${titulo}`,
+      quantas: (n: number) => `${n.toLocaleString('pt-BR')} ${plural(n, 'marcada', 'marcadas')}`,
+      pasta: (pasta: string) => `Marcar a pasta ${pasta.split('/').join(' / ')}`,
+      artista: (artista: string) => `Marcar tudo de ${artista}`,
+      limpar: 'Desmarcar',
+      escolherGenero: 'Escolher gênero',
+    },
+    genero: {
+      titulo: 'Escolher o gênero',
+      umaFaixa: (artista: string, titulo: string) => `${artista ? `${artista} – ` : ''}${titulo}.`,
+      variasFaixas: (n: number) => `${n.toLocaleString('pt-BR')} músicas.`,
+      explicacao:
+        'A sua escolha vale mais que a classificação automática. Os arquivos só mudam de pasta quando você confirmar em Reorganizar as pastas.',
+      genero: 'Gênero',
+      subgenero: 'Subgênero',
+      escolha: 'Escolha um gênero',
+      semSubgenero: 'Sem subgênero',
+      paraOArtista: (artista: string) => `Valer para tudo de ${artista}`,
+      paraOArtistaDica: 'Inclui os próximos downloads. Uma escolha feita numa música continua valendo mais que esta.',
+      desfazer: 'Voltar ao automático',
+      guardar: 'Guardar',
+      guardando: 'Guardando…',
+      filtro: 'Origem',
+      todas: 'Todas',
+      /** de onde veio o gênero de cada faixa (Modo Dev; o Modo DJ usa `msgDj.biblioteca.origem`) */
+      origem: {
+        dj: 'DJ',
+        'dj-artista': 'DJ (artista)',
+        'beatport-exata': 'Beatport (exata)',
+        'beatport-aproximada': 'Beatport (aproximada)',
+        tag: 'Tag',
+        nenhuma: 'Sem classificação',
+        pendente: 'Ainda não classificada',
+      },
+      regras: {
+        titulo: 'Gênero por artista',
+        explicacao: 'Valem também para os próximos downloads.',
+        remover: 'Remover',
+        removerDe: (artista: string) => `Remover a regra de ${artista}`,
+      },
+    },
     mostrarNoExplorer: (titulo: string) => `Mostrar ${titulo} no Explorer`,
     removerFaixa: (titulo: string) => `Remover ${titulo}`,
     naoAchouArquivo: 'O arquivo não está mais em music/. Use "Sincronizar com o disco" para o beets esquecer a faixa.',
@@ -1586,7 +1632,10 @@ export const msg = {
         titulo: 'Atualizar depois de mexer nos arquivos',
         descricao: 'Se você apagou ou editou músicas fora do app.',
       },
-      move: { titulo: 'Reorganizar as pastas', descricao: 'Depois de mudar o jeito de nomear as pastas.' },
+      move: {
+        titulo: 'Reorganizar as pastas',
+        descricao: 'Classificar por gênero, revisar o que muda de pasta e mover.',
+      },
     },
     painel: {
       rotulo: 'Ferramentas da biblioteca',
@@ -1602,7 +1651,7 @@ export const msg = {
       niveis: {
         subgenero: {
           titulo: 'Subgênero',
-          descricao: 'Peak Time, Tech Trance, Neo Rave… Música sem subgênero conhecido fica em _Sem Subgenero.',
+          descricao: 'Peak Time, Tech Trance, Neo Rave… Música sem subgênero conhecido fica direto na pasta do gênero.',
         },
         artista: { titulo: 'Artista', descricao: 'Uma pasta (ou playlist) por artista.' },
       },
@@ -1621,28 +1670,28 @@ export const msg = {
       },
       conta: {
         conectada:
-          'Conta Beatport conectada: o subgênero vem do Beatport, e das regras locais quando ele não acha a música.',
-        semConta: 'Sem conta do Beatport: o subgênero vem só das regras locais.',
+          'Conta Beatport conectada: o gênero e o subgênero vêm do Beatport, e do que está gravado na música quando ele não a acha.',
+        semConta: 'Sem conta do Beatport: o gênero e o subgênero vêm só do que está gravado em cada música.',
         configurar: 'Conta Beatport nas Configurações',
       },
       semConta: {
         titulo: 'O subgênero funciona melhor com a conta do Beatport',
         texto:
-          'Sem ela, o subgênero vem só das regras locais (por exemplo, Techno que já diz Peak Time / Driving), e muitas músicas ficam em _Sem Subgenero.',
+          'Sem ela, o subgênero vem só do que está gravado em cada música (por exemplo, Techno que já diz Peak Time / Driving), e muitas ficam direto na pasta do gênero.',
         conectar: 'Conectar conta',
         continuar: 'Continuar sem conta',
       },
       /** antes de ligar: quantas ficariam sem subgênero, quando já há classificação */
       ficariamSem: (n: number, total: number) =>
-        `Hoje, ${n.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} ${plural(total, 'música ficaria', 'músicas ficariam')} em _Sem Subgenero.`,
+        `Hoje, ${n.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} ${plural(total, 'música não tem', 'músicas não têm')} subgênero conhecido: ${plural(n, 'ficaria', 'ficariam')} direto na pasta do gênero.`,
       classificar: {
         botao: 'Classificar a biblioteca',
         estimativa: (n: number, comConta: boolean) =>
           n === 0
-            ? 'Todas as músicas já têm subgênero decidido.'
+            ? 'Todas as músicas já foram classificadas. Classifique de novo se mudou alguma coisa, como a conta do Beatport.'
             : comConta
-              ? `${n.toLocaleString('pt-BR')} ${plural(n, 'música ainda não foi classificada', 'músicas ainda não foram classificadas')}: cerca de ${Math.max(1, Math.ceil((n * 2) / 60))} min com o Beatport. Pode interromper e continuar depois.`
-              : `${n.toLocaleString('pt-BR')} ${plural(n, 'música ainda não foi classificada', 'músicas ainda não foram classificadas')}: só com as regras locais, leva poucos segundos.`,
+              ? `${n.toLocaleString('pt-BR')} ${plural(n, 'música ainda não foi classificada', 'músicas ainda não foram classificadas')}: até cerca de ${Math.max(1, Math.ceil((n * 2) / 60))} min com o Beatport. Pode interromper e continuar depois.`
+              : `${n.toLocaleString('pt-BR')} ${plural(n, 'música ainda não foi classificada', 'músicas ainda não foram classificadas')}: sem o Beatport, leva poucos segundos.`,
       },
       disco: {
         legenda: 'No disco',
@@ -1740,6 +1789,7 @@ export const msg = {
       cancelar: 'Cancelar',
       emSegundoPlano:
         'Pode fechar esta janela: a tarefa continua e o andamento fica no cartão Manutenção. Não desligue a stack até ela terminar.',
+      emSegundoPlanoSimples: 'Pode fechar esta janela: a tarefa continua. Não desligue o Soulcrate até ela terminar.',
       saida: 'Saída do beets',
       tomEBpm: {
         titulo: 'Recalcular tom e BPM',
@@ -1773,22 +1823,44 @@ export const msg = {
         },
         confirmar: 'Sincronizar',
       },
-      move: {
-        titulo: 'Reorganizar pastas',
-        corpo:
-          'O beets (move) leva cada arquivo para o lugar que o padrão de pastas do config.yaml manda (Gênero/Artista/Título). Os arquivos mudam de pasta; nenhum é apagado.',
-        nada: 'Todos os arquivos já estão onde o padrão de pastas manda.',
-        resumo: (n: number) => `${n} ${plural(n, 'arquivo será movido', 'arquivos serão movidos')}`,
-        confirmar: 'Reorganizar',
-      },
       classificar: {
-        titulo: 'Classificar o subgênero',
+        titulo: 'Classificar e reorganizar',
         corpo: (n: number, comConta: boolean) =>
-          comConta
-            ? `O Soulcrate consulta o Beatport, com a sua conta, para as ${n} ${plural(n, 'música', 'músicas')} que ainda não têm subgênero decidido (cerca de ${Math.max(1, Math.ceil((n * 2) / 60))} min), e usa as regras locais quando ele não acha a música. Só o banco do beets muda: nenhum arquivo é movido e nenhuma tag é gravada. Para interromper, desligue o Soulcrate no Início; ao classificar de novo, continua de onde parou. Para levar as músicas às pastas novas, reorganize as pastas em seguida.`
-            : `Sem conta do Beatport, o subgênero das ${n} ${plural(n, 'música', 'músicas')} vem só das regras locais (leva poucos segundos). Só o banco do beets muda: nenhum arquivo é movido e nenhuma tag é gravada. Para levar as músicas às pastas novas, reorganize as pastas em seguida.`,
+          (n === 0
+            ? 'O gênero e o subgênero de todas as músicas são conferidos de novo.'
+            : `${n.toLocaleString('pt-BR')} ${plural(n, 'música ainda não foi classificada', 'músicas ainda não foram classificadas')}; as outras são conferidas de novo.`) +
+          (comConta
+            ? ' O Beatport só é consultado para o que ele ainda não respondeu (cerca de 2 segundos por música). Para interromper, desligue o Soulcrate no Início: ao classificar de novo, continua de onde parou.'
+            : ' Sem a conta do Beatport, valem as suas escolhas e o que está gravado em cada música: leva poucos segundos.'),
+        passos: [
+          'Classificar: nenhum arquivo muda de lugar e nada é gravado dentro das músicas.',
+          'Revisar: você vê o que mudaria de pasta e corrige o que quiser.',
+          'Confirmar: só então os arquivos vão para as pastas novas.',
+        ],
         andamento: (feitas: number, total: number) => `${feitas} de ${total} classificadas`,
+        soRevisar: 'Só revisar as pastas',
         confirmar: 'Classificar',
+      },
+      revisao: {
+        titulo: 'O que mudaria de pasta',
+        corpo:
+          'Nada foi movido ainda. Corrija o gênero do que estiver errado e confirme. Se cancelar, tudo fica onde está.',
+        conferindo: 'Conferindo o que mudaria de pasta…',
+        nada: 'Nada a mudar: todos os arquivos já estão na pasta certa.',
+        resumo: (n: number) =>
+          `${n.toLocaleString('pt-BR')} ${plural(n, 'arquivo mudaria de lugar', 'arquivos mudariam de lugar')}`,
+        lista: 'Arquivos que mudariam de lugar',
+        de: 'de',
+        para: 'para',
+        corrigir: 'Corrigir',
+        corrigirFaixa: (titulo: string) => `Corrigir o gênero de ${titulo}`,
+        verMais: (n: number) => `Mostrar mais (faltam ${n.toLocaleString('pt-BR')})`,
+        avisoRekordbox:
+          'As músicas que já estão na Coleção do Rekordbox aparecem como não encontradas até você apontar o lugar novo delas no Rekordbox.',
+        revisarDeNovo: 'Revisar de novo',
+        confirmar: (n: number) =>
+          n === 0 ? 'Mover' : `Mover ${n.toLocaleString('pt-BR')} ${plural(n, 'arquivo', 'arquivos')}`,
+        movendo: 'Movendo para as pastas novas',
       },
       maisLinhas: (n: number) => `e mais ${n} ${plural(n, 'linha', 'linhas')}`,
     },
@@ -2004,6 +2076,10 @@ export const msg = {
       'biblioteca.filtro-invalido': 'Erro · filtro',
       'biblioteca.mudou': 'Erro · biblioteca',
       'biblioteca.falhou': 'Erro · biblioteca',
+      'biblioteca.em-tarefa': 'Biblioteca · espera',
+      'biblioteca.plugin-antigo': 'Arquivos da stack',
+      'genero.fora-da-lista': 'Gênero',
+      'genero.nao-gravou': 'Erro · gênero',
       'suporte.nao-gerou': 'Erro · suporte',
       'atualizacao.falhou': 'Erro · atualização',
       'atualizacao.lote-rodando': 'Atualização · espera',
@@ -2085,7 +2161,7 @@ export const msg = {
     },
     loteNaoIniciou: {
       titulo: 'Não consegui iniciar o lote',
-      mensagem: 'O PowerShell não chegou a rodar o baixar-lista.ps1. Os detalhes explicam o motivo.',
+      mensagem: 'O lote não chegou a começar. Os detalhes explicam o motivo.',
     },
     loteSlskdFora: {
       titulo: 'O slskd não respondeu',
@@ -2136,11 +2212,28 @@ export const msg = {
     bibliotecaMudou: {
       titulo: 'A biblioteca mudou desde a pré-visualização',
       mensagem:
-        'As faixas que o filtro pega já não são as que você conferiu (ou a confirmação expirou). Nada foi apagado: confira a lista de novo.',
+        'O que seria feito já não é o que você conferiu (ou a confirmação expirou). Nada foi apagado nem movido: confira a lista de novo.',
     },
     bibliotecaFalhou: {
       titulo: (tarefa: string) => `Não consegui ${tarefa}`,
       mensagem: 'O beets devolveu um erro. As últimas linhas da saída estão nos detalhes.',
+    },
+    bibliotecaEmTarefa: {
+      titulo: 'Uma tarefa da biblioteca está rodando',
+      mensagem: 'Nada foi mudado. Espere a tarefa terminar (o andamento fica na aba Cuidar) e tente de novo.',
+    },
+    bibliotecaPluginAntigo: {
+      titulo: 'Os arquivos do Soulcrate precisam ser atualizados',
+      mensagem:
+        'Esta função precisa da versão nova dos arquivos da pasta soulbeet/beets-plugins. Se um deles foi editado, a versão nova está ao lado, com o final .novo: junte as mudanças e reinicie o Soulcrate no Início.',
+    },
+    generoForaDaLista: {
+      titulo: 'Esse gênero não está na lista',
+      mensagem: 'Nada foi mudado. Feche a janela, abra de novo e escolha um gênero e um subgênero da lista.',
+    },
+    generoNaoGravou: {
+      titulo: 'Não consegui guardar a regra do artista',
+      mensagem: 'Nada foi mudado. Veja se a pasta do Soulcrate permite gravação e tente de novo.',
     },
     suporteNaoGerou: {
       titulo: 'Não consegui gerar o pacote de suporte',

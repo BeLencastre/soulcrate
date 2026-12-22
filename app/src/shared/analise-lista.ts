@@ -1,4 +1,4 @@
-// Saída do baixar-lista.ps1 -SoAnalisar (pré-visualização da lista). Referência: docs/eventos-lote.md.
+// Saída do baixar-lista.mjs -SoAnalisar (pré-visualização da lista). Referência: docs/eventos-lote.md.
 import { semBom } from './texto.js';
 
 export type StatusLinhaAnalise = 'nova' | 'repetida' | 'ignorada' | 'ja feita' | 'ja na biblioteca';

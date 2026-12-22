@@ -3,13 +3,13 @@
 // Docker, na rede ou na sua biblioteca. Critérios de aceite (Fase 5):
 //   - toda operação destrutiva tem pré-visualização e confirmação;
 //   - nenhuma roda sem a stack no ar.
-import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
   abrirApp,
   criarAmbiente,
-  dockerDoDubleNosScripts,
+  dockerDoDubleNoMotor,
   fecharApp,
   iniciarSlskdFalso,
   registrarAberturas,
@@ -45,8 +45,12 @@ interface FaixaFalsa {
   arquivo: string;
   calcular?: { bpm?: number; tom?: string };
   destino?: string;
-  /** o campo `subgenero_resolvido` do banco do beets (ADR 0007) */
+  /** os campos `genero_resolvido`, `subgenero_resolvido` e `origem_resolvida` do banco do beets (ADR 0008) */
+  classificado?: string;
   subgenero?: string;
+  origem?: string;
+  /** o que a classificação sem rede tira da tag (o dublê não conhece os apelidos do plugin) */
+  traduz?: { genero: string; subgenero?: string };
 }
 
 const faixa = (id: number, artista: string, titulo: string, extra: Partial<FaixaFalsa> = {}): FaixaFalsa => ({
@@ -179,7 +183,7 @@ test('Rekordbox: cria o arquivo por gênero e artista e uma playlist por lista q
   // esta nunca rodou: não vira playlist
   writeFileSync(join(amb.projeto, 'nunca.txt'), 'Azyr - Power\r\n');
   // a análise da lista roda o script de verdade, que lê o beets pelo `docker`: o do dublê
-  const janela = await abrirBiblioteca(dockerDoDubleNosScripts(amb));
+  const janela = await abrirBiblioteca(dockerDoDubleNoMotor());
 
   await aba(janela, 'Rekordbox').click();
   await janela.getByTestId('gerar-rekordbox').click();
@@ -219,11 +223,14 @@ test('Rekordbox: cria o arquivo por gênero e artista e uma playlist por lista q
 
 test('subgênero (ADR 0007): sem conta, o cartão avisa antes de ligar; classificar e o Rekordbox ganham o nível', async () => {
   amb = criarAmbiente({ comScript: true, mundo: { containers: TODOS_NO_AR } });
-  // duas faixas já classificadas (o campo do banco do beets), as outras nunca passaram pelo resolvedor
+  const SCHRANZ = { genero: 'Hard Techno', subgenero: 'Schranz' };
+  // duas faixas já classificadas (os campos do banco do beets), as outras nunca passaram pelo resolvedor
   montarBiblioteca(amb, {
-    faixas: FAIXAS.map((f) => (f.id <= 2 ? { ...f, subgenero: 'Peak Time - Driving' } : f)),
+    faixas: FAIXAS.map((f) =>
+      f.id <= 2 ? { ...f, classificado: 'Hard Techno', subgenero: 'Schranz', origem: 'tag', traduz: SCHRANZ } : f,
+    ),
   });
-  const janela = await abrirBiblioteca(dockerDoDubleNosScripts(amb));
+  const janela = await abrirBiblioteca(dockerDoDubleNoMotor());
   await aba(janela, 'Rekordbox').click();
   await janela.getByTestId('gerar-rekordbox').click();
   const caminho = join(amb.projeto, 'rekordbox', 'soulcrate.xml');
@@ -248,7 +255,7 @@ test('subgênero (ADR 0007): sem conta, o cartão avisa antes de ligar; classifi
   await expect(cartao.getByTestId('organizacao-exemplo-rekordbox')).toContainText('Techno › Peak Time › Azyr');
   await expect
     .poll(() => readFileSync(caminho, 'utf8'), { timeout: 60_000 })
-    .toMatch(/<NODE Type="0" Name="Peak Time - Driving" Count="\d+">/);
+    .toMatch(/<NODE Type="0" Name="Schranz" Count="\d+">/);
   expect(JSON.parse(readFileSync(join(amb.projeto, 'soulbeet', 'data', 'pastas.json'), 'utf8'))).toMatchObject({
     subgenero: { disco: false, rekordbox: true },
   });
@@ -256,11 +263,75 @@ test('subgênero (ADR 0007): sem conta, o cartão avisa antes de ligar; classifi
   // classificar o que falta: roda o subcomando do plugin e mostra o andamento
   await cartao.getByTestId('organizacao-classificar').click();
   const dialogo = janela.getByTestId('dialogo-manutencao');
-  await expect(dialogo).toContainText('Classificar o subgênero');
+  await expect(dialogo).toContainText('Classificar e reorganizar');
   await dialogo.getByRole('button', { name: 'Classificar' }).click();
-  await expect(dialogo.getByTestId('manutencao-andamento')).toHaveAttribute('data-fim', 'sim', { timeout: 30_000 });
-  await expect(dialogo.getByTestId('andamento-classificacao')).toHaveText('3 de 3 classificadas');
+  // tudo já está na pasta do gênero: a revisão diz que não há o que mover
+  await expect(dialogo.getByTestId('nada-a-mudar')).toBeVisible({ timeout: 30_000 });
   expect(comandosDoBeets(amb, 'beatport-classificar')).toHaveLength(1);
+});
+
+test('gênero (ADR 0008): escolher para uma faixa, classificar, revisar, corrigir e só então mover', async () => {
+  amb = criarAmbiente({ comScript: true, mundo: { containers: TODOS_NO_AR } });
+  montarBiblioteca(amb, {
+    faixas: [
+      faixa(1, 'Azyr', 'No Escape', {
+        generos: 'Bouncy',
+        arquivo: 'Bouncy/Azyr/No Escape.flac',
+        traduz: { genero: 'Techno', subgenero: 'Bounce' },
+      }),
+      faixa(2, 'Vendex', 'Plague'),
+      faixa(3, 'Luciid', 'Bye Bye', { generos: '', arquivo: '_Sem Genero/Luciid/Bye Bye.flac' }),
+    ],
+  });
+  // a lista de gêneros é um arquivo da stack: a de verdade, do repositório
+  const lista = ['soulbeet', 'beets-plugins', 'beatport-generos.json'];
+  mkdirSync(join(amb.projeto, ...lista.slice(0, -1)), { recursive: true });
+  copyFileSync(join(import.meta.dirname, '..', '..', '..', ...lista), join(amb.projeto, ...lista));
+  const music = join(amb.projeto, 'music');
+  const noDisco = (rel: string) => existsSync(join(music, ...rel.split('/')));
+  const janela = await abrirBiblioteca();
+
+  // o DJ escolhe o gênero da faixa que não tem: só o banco muda
+  await janela.getByRole('checkbox', { name: 'Marcar Bye Bye' }).check();
+  await janela.getByTestId('escolher-genero-da-selecao').click();
+  const escolha = janela.getByTestId('dialogo-genero');
+  await escolha.getByTestId('escolher-genero').selectOption('Hard Techno');
+  await escolha.getByTestId('escolher-subgenero').selectOption('Schranz');
+  await capturar(janela, '05-biblioteca-escolher-genero');
+  await escolha.getByTestId('genero-guardar').click();
+  await expect(escolha).toHaveCount(0);
+  expect(comandosDoBeets(amb, 'genero-escolher')).toEqual(['genero-escolher Hard Techno Schranz 3']);
+  await expect(linhas(janela).filter({ hasText: 'Bye Bye' })).toContainText('Hard Techno / Schranz');
+  expect(noDisco('_Sem Genero/Luciid/Bye Bye.flac')).toBe(true);
+
+  // classificar e revisar: nada saiu do lugar
+  await janela.locator('[data-tarefa="move"]').click();
+  const fluxo = janela.getByTestId('dialogo-manutencao');
+  await fluxo.getByRole('button', { name: 'Classificar' }).click();
+  const mudancas = fluxo.getByTestId('mudancas');
+  await expect(mudancas.getByRole('listitem')).toHaveCount(2, { timeout: 30_000 });
+  await expect(mudancas).toContainText('para Techno/Azyr/No Escape.flac');
+  await expect(mudancas).toContainText('para Hard Techno/Luciid/Bye Bye.flac');
+  await capturar(janela, '05-biblioteca-revisar');
+  expect(noDisco('Bouncy/Azyr/No Escape.flac')).toBe(true);
+
+  // cancelar não move nada
+  await fluxo.getByRole('button', { name: 'Cancelar' }).click();
+  expect(comandosDoBeets(amb, 'move')).toEqual([]);
+
+  // de novo, só a revisão: corrige uma ali mesmo e confirma
+  await janela.locator('[data-tarefa="move"]').click();
+  await fluxo.getByTestId('so-revisar').click();
+  await fluxo.getByRole('button', { name: 'Corrigir o gênero de No Escape' }).click();
+  await fluxo.getByTestId('escolher-genero').selectOption('Trance');
+  await fluxo.getByTestId('genero-guardar').click();
+  await expect(mudancas).toContainText('para Trance/Azyr/No Escape.flac');
+  await fluxo.getByRole('button', { name: 'Mover 2 arquivos' }).click();
+  await expect(fluxo.getByTestId('manutencao-andamento')).toHaveAttribute('data-fim', 'sim', { timeout: 30_000 });
+  expect(comandosDoBeets(amb, 'move')).toHaveLength(1);
+  expect(noDisco('Trance/Azyr/No Escape.flac')).toBe(true);
+  expect(noDisco('Hard Techno/Luciid/Bye Bye.flac')).toBe(true);
+  expect(noDisco('Hard Techno/Vendex/Plague.flac')).toBe(true);
 });
 
 test('aceite: sem a stack no ar a biblioteca explica e nenhum comando do beets roda', async () => {

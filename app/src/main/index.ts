@@ -44,6 +44,7 @@ import { LoteService, processoVivoReal, type NotificacaoLote } from './services/
 import { OperacoesService } from './services/operacoes-service';
 import { PastaService } from './services/pasta-service';
 import { PlaylistsService } from './services/playlists-service';
+import { GenerosService } from './services/generos-service';
 import { OrganizacaoService } from './services/organizacao-service';
 import { fsRekordboxReal, RekordboxService } from './services/rekordbox-service';
 import { RelatoriosService } from './services/relatorios-service';
@@ -273,7 +274,13 @@ async function principal(): Promise<void> {
   };
 
   // download em lote (Fase 3)
-  const listas = new ListasService({ executor, agora: Date.now });
+  // quem roda o lote e a análise: o motor em TypeScript (o próprio app como Node) que roda com o app fechado (ADR 0009)
+  const listas = new ListasService({
+    executor,
+    agora: Date.now,
+    node: process.execPath,
+    motorDoApp: origemStack,
+  });
   // importação de playlist (só playlists públicas, pelo link): a única conexão do app com os streamings
   // (nos testes ponta a ponta, as respostas vêm de um arquivo: nada sai para a internet)
   const playlistsDuble = !app.isPackaged ? process.env[VAR_PLAYLISTS_DUBLE] : undefined;
@@ -301,6 +308,8 @@ async function principal(): Promise<void> {
   };
   const lote = new LoteService({
     lancador: new LancadorReal(),
+    node: process.execPath,
+    motorDoApp: origemStack,
     projeto,
     // sem sondagem ainda (atualizadoEm 0) não dá para dizer que está fora: o próprio script confere (código 3)
     slskdNoAr: () => health.atual.atualizadoEm === 0 || servicoSaudavel(servicoDe(health.atual, 'slskd')),
@@ -358,11 +367,19 @@ async function principal(): Promise<void> {
   const beatport = new BeatportService({ docker, health, projeto });
   // playlists para o Rekordbox (rekordbox XML): uma por gênero e uma por lista baixada; refeito sozinho depois da
   // primeira vez que a pessoa o gera
+  const fsDasEscolhas = { lerTexto: lerArquivo, escreverAtomico: fsRekordboxReal.escreverAtomico };
   const organizacao = new OrganizacaoService({
     projeto,
-    fs: { lerTexto: lerArquivo, escreverAtomico: fsRekordboxReal.escreverAtomico },
+    fs: fsDasEscolhas,
     aoMudarRekordbox: () => aoMudarBiblioteca?.(),
     contaBeatport: (dir) => contaBeatportConectada(lerArquivo(join(dir, '.env'))),
+    aoErro,
+  });
+  const generos = new GenerosService({
+    projeto,
+    fs: fsDasEscolhas,
+    biblioteca,
+    aoMudar: () => aoMudarBiblioteca?.(),
     aoErro,
   });
   const rekordbox = new RekordboxService({
@@ -542,6 +559,7 @@ async function principal(): Promise<void> {
     relatorios,
     biblioteca,
     organizacao,
+    generos,
     rekordbox,
     slskd,
     sobre,

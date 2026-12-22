@@ -1,4 +1,4 @@
-// Motivos de recusa do baixar-lista.ps1 traduzidos para a linguagem da tabela "Decida pelo motivo" do README, cada
+// Motivos de recusa do baixar-lista.mjs traduzidos para a linguagem da tabela "Decida pelo motivo" do README, cada
 // um com a ação sugerida (Fase 4). Puro: o main e o renderer usam as mesmas regras, e um teste confere cada linha
 // da tabela do README contra elas.
 import { msg } from './mensagens.js';

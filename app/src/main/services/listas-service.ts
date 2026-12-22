@@ -1,6 +1,6 @@
 // ListasService (Fase 3, "Editor de lista"): as listas `.txt` e `.csv` que ficam na pasta do Soulcrate. Abrir, salvar,
-// criar a partir do exemplo, importar de fora e analisar com o próprio script (`-SoAnalisar`, P5): o parsing da
-// lista é do baixar-lista.ps1, não é duplicado em TypeScript. O renderer só fala em nomes de arquivo; todo caminho
+// criar a partir do exemplo, importar de fora e analisar com quem vai baixar (`-SoAnalisar`, P5): o parsing da
+// lista é do motor do lote, não é duplicado aqui. O renderer só fala em nomes de arquivo; todo caminho
 // é montado aqui dentro da pasta do Soulcrate.
 import { randomBytes } from 'node:crypto';
 import {
@@ -34,7 +34,7 @@ import {
   type ResultadoAnalise,
 } from '@shared/lote';
 import type { Executor } from '../infra/processos';
-import { POWERSHELL } from './lote-comando';
+import { caminhoDoMotor, envDoMotor, SCRIPT_DO_MOTOR } from './lote-comando';
 
 const MAX_RECENTES = 30;
 const TIMEOUT_ANALISE_MS = 30_000;
@@ -59,6 +59,11 @@ export class AnaliseCanceladaError extends Error {
 
 export interface DepsListas {
   executor: Executor;
+  /** a preferência "motor do download em lote": a análise usa o mesmo que vai baixar */
+  /** o executável que roda o motor em TypeScript como Node (o próprio app) */
+  node: string;
+  /** a pasta dos arquivos que vieram com o app, para a pasta do Soulcrate que não tem o motor */
+  motorDoApp: string | null;
   agora(): number;
   /** pasta dos arquivos temporários (padrão: a do sistema) */
   pastaTemporaria?: string;
@@ -168,7 +173,7 @@ export class ListasService {
   }
 
   /**
-   * Roda `baixar-lista.ps1 -SoAnalisar` na lista já salva e devolve a análise (P5). Uma análise nova da mesma lista
+   * Roda `baixar-lista.mjs -SoAnalisar` na lista já salva e devolve a análise (P5). Uma análise nova da mesma lista
    * cancela a anterior: o editor pede uma a cada pausa na digitação. Com `independente` (as playlists do Rekordbox,
    * em segundo plano), ela não cancela a do editor nem é cancelada por ela.
    */
@@ -180,8 +185,8 @@ export class ListasService {
   ): Promise<ResultadoAnalise> {
     exigirNome(nome);
     if (!existsSync(join(dir, nome))) throw new Error(`A lista ${nome} não existe.`);
-    const script = join(dir, 'baixar-lista.ps1');
-    if (!existsSync(script)) throw new Error('O baixar-lista.ps1 não está na pasta do Soulcrate.');
+    const script = caminhoDoMotor(dir, this.d.motorDoApp, existsSync);
+    if (!script) throw new Error(`O ${SCRIPT_DO_MOTOR} não está na pasta do Soulcrate.`);
 
     const cancelador = new AbortController();
     if (!independente) {
@@ -190,13 +195,7 @@ export class ListasService {
     }
 
     const saida = join(this.d.pastaTemporaria ?? tmpdir(), `soulcrate-analise-${randomBytes(6).toString('hex')}.json`);
-    const args = [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      script,
+    const parametros = [
       '-Lista',
       nome,
       '-SoAnalisar',
@@ -206,13 +205,14 @@ export class ListasService {
       ...(opcoes.retentar ? ['-Retentar'] : []),
     ];
     try {
-      const r = await this.d.executor.executar(POWERSHELL, args, {
+      const r = await this.d.executor.executar(this.d.node, [script, ...parametros], {
+        env: envDoMotor(dir),
         cwd: dir,
         timeoutMs: opcoes.biblioteca ? TIMEOUT_ANALISE_BIBLIOTECA_MS : TIMEOUT_ANALISE_MS,
         signal: cancelador.signal,
       });
       if (cancelador.signal.aborted) throw new AnaliseCanceladaError();
-      if (r.erroSpawn) throw new Error(`Não consegui abrir o PowerShell: ${r.erroSpawn.message}`);
+      if (r.erroSpawn) throw new Error(`Não consegui abrir o motor do lote: ${r.erroSpawn.message}`);
       if (r.tempoEsgotado) throw new Error('A análise da lista demorou demais.');
       let texto: string;
       try {

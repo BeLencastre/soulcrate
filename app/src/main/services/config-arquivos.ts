@@ -23,7 +23,7 @@ const SEM_ASPAS = /^[^\s'"#$`\\](?:[^"#$`\\]*[^\s'"#$`\\])?$|^$/;
  * Escreve um valor no formato do .env: puro quando é seguro (letras, números, `/`, `:`, `.`, `-`, espaços e aspa
  * simples no meio…); entre aspas simples (literal, sem expandir `$`) quando tem `#`, `$`, aspas duplas, crase, barra
  * invertida ou espaço nas pontas. Quebra de linha não cabe num .env, e aspa simples junto com esses símbolos não tem
- * como ser escrita sem escape (que o `baixar-lista.ps1` e o validador não desfazem): os dois casos são recusados.
+ * como ser escrita sem escape (que o `baixar-lista.mjs` e o validador não desfazem): os dois casos são recusados.
  */
 export function formatarValorEnv(valor: string): string {
   if (/[\r\n\0]/.test(valor)) throw new ValorInvalidoError('O valor não pode ter quebra de linha.');

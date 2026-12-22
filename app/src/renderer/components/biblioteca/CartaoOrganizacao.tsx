@@ -1,11 +1,12 @@
 // O cartão "Organização" (aba Organizar) na Biblioteca, montado por níveis (ADR 0007): para cada destino, as pastas no
 // disco e as playlists do Rekordbox, o gênero vem sempre e a pessoa liga ou desliga o subgênero e o artista. Um exemplo
 // ao vivo mostra o resultado. A escolha do disco vale para as próximas importações do beets; para mover o que já está
-// no disco, o cartão oferece "Reorganizar as pastas", o mesmo diálogo (com prévia) de Cuidar da biblioteca. A do
+// no disco, o cartão oferece "Reorganizar as pastas", o mesmo fluxo (com revisão) de Cuidar da biblioteca. A do
 // Rekordbox refaz o arquivo de playlists, se ele já existe.
 //
 // O subgênero funciona melhor com a conta do Beatport: ligar sem ela mostra antes um painel que leva às Configurações
-// ou continua só com as regras locais. Com conta, o cartão oferece classificar o que já está na biblioteca.
+// ou continua só com as tags. O cartão também oferece classificar o que já está na biblioteca e lista as regras por
+// artista (ADR 0008).
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -13,12 +14,7 @@ import { faixasSemClassificacao, type FaixaDaBiblioteca } from '@shared/bibliote
 import type { AppError } from '@shared/erros';
 import { msg } from '@shared/mensagens';
 import { msgDj } from '@shared/mensagens-dj';
-import {
-  SEM_SUBGENERO,
-  type AlvoDaOrganizacao,
-  type NiveisDaOrganizacao,
-  type Organizacoes,
-} from '@shared/organizacao';
+import { type AlvoDaOrganizacao, type NiveisDaOrganizacao, type Organizacoes } from '@shared/organizacao';
 import { seguro } from '../../lib/acoes';
 import { api } from '../../lib/api';
 import { CHAVE_ORGANIZACAO, manutencaoRodando, useManutencao, useOrganizacao } from '../../lib/biblioteca';
@@ -26,6 +22,7 @@ import { useModoDj } from '../../lib/modo';
 import { useMudarSettings, useSettings } from '../../lib/preferencias';
 import { CartaoErro } from '../CartaoErro';
 import { Botao, Cartao, Rotulo } from '../ui';
+import { RegrasDeArtista } from './RegrasDeArtista';
 
 /** Onde a seção Conta Beatport fica nas Configurações. */
 export const ROTA_CONTA_BEATPORT = '/configuracoes?secao=beatport';
@@ -163,7 +160,7 @@ export function CartaoOrganizacao({
   const rekordbox = atual('rekordbox');
   const travada = guardando !== null || semConta !== null;
   const naoClassificadas = faixasSemClassificacao(faixas);
-  const semSubgenero = faixas.filter((f) => f.subgenero === null || f.subgenero === SEM_SUBGENERO).length;
+  const semSubgenero = faixas.filter((f) => f.subgenero === null).length;
   const algumSubgenero = (o: Organizacoes) => o.disco.subgenero || o.rekordbox.subgenero;
 
   return (
@@ -289,23 +286,20 @@ export function CartaoOrganizacao({
                 {t.ficariamSem(semSubgenero, faixas.length)}
               </span>
             ) : null}
-            {estado.contaBeatport || algumSubgenero(estado) ? (
-              <>
-                <span className="text-[12.5px] leading-normal text-texto-suave" data-testid="organizacao-estimativa">
-                  {t.classificar.estimativa(naoClassificadas, estado.contaBeatport)}
-                </span>
-                <Botao
-                  pequeno
-                  className="self-start"
-                  disabled={rodando}
-                  onClick={aoClassificar}
-                  data-testid="organizacao-classificar"
-                >
-                  {t.classificar.botao}
-                </Botao>
-              </>
-            ) : null}
+            <span className="text-[12.5px] leading-normal text-texto-suave" data-testid="organizacao-estimativa">
+              {t.classificar.estimativa(naoClassificadas, estado.contaBeatport)}
+            </span>
+            <Botao
+              pequeno
+              className="self-start"
+              disabled={rodando}
+              onClick={aoClassificar}
+              data-testid="organizacao-classificar"
+            >
+              {t.classificar.botao}
+            </Botao>
           </div>
+          <RegrasDeArtista travada={rodando} />
 
           {guardando ? (
             <span role="status" className="text-[12.5px] text-texto-suave">

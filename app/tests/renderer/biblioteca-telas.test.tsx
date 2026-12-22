@@ -18,6 +18,7 @@ import type {
 } from '../../src/shared/biblioteca';
 import { criarErro } from '../../src/shared/erros';
 import { lerLinhaEvento } from '../../src/shared/eventos-lote';
+import type { EstadoGeneros } from '../../src/shared/generos';
 import type { AppSettings, MainEvent } from '../../src/shared/ipc';
 import type { EstadoRekordbox } from '../../src/shared/rekordbox';
 import { statusInicial, type StackStatus } from '../../src/shared/stack';
@@ -48,6 +49,10 @@ const api = vi.hoisted(() => ({
     rescanSharing: vi.fn(),
     organization: vi.fn(),
     setOrganization: vi.fn(),
+    genres: vi.fn(),
+    chooseGenre: vi.fn(),
+    undoGenre: vi.fn(),
+    setArtistRule: vi.fn(),
   },
   rekordbox: { state: vi.fn(), generate: vi.fn() },
 }));
@@ -88,7 +93,10 @@ function faixa(id: number, extra: Partial<FaixaDaBiblioteca> = {}): FaixaDaBibli
     formato: 'FLAC',
     arquivo: 'Hard Techno/Azyr/No Escape.flac',
     semGenero: false,
+    classificado: null,
     subgenero: null,
+    origem: null,
+    artistaPrincipal: extra.artista ?? 'Azyr',
     ...extra,
   };
 }
@@ -187,6 +195,15 @@ function montar(s: StackStatus = stack()) {
   return { ...r, qc };
 }
 
+const GENEROS: EstadoGeneros = {
+  lista: [
+    { nome: 'Hard Techno', subgeneros: ['Industrial', 'Schranz'] },
+    { nome: 'Jazz', subgeneros: [] },
+    { nome: 'Techno', subgeneros: ['Bounce', 'Peak Time'] },
+  ],
+  regras: [],
+};
+
 const lerOk = (l: LeituraBiblioteca = leitura()): ResultadoLeitura => ({ ok: true, leitura: l });
 const XML_REKORDBOX = 'C:\\Soulcrate\\rekordbox\\soulcrate.xml';
 const rekordbox = (extra: Partial<EstadoRekordbox> = {}): EstadoRekordbox => ({
@@ -214,8 +231,9 @@ beforeEach(() => {
   api.library.revealTrack.mockResolvedValue(true);
   api.library.previewMaintenance.mockResolvedValue({
     ok: true,
-    previa: { tarefa: 'tomEBpm', token: null, afetadas: 0, linhas: [], totalDeLinhas: 0, esquecidas: 0 },
+    previa: { tarefa: 'tomEBpm', token: null, afetadas: 0, linhas: [], totalDeLinhas: 0, esquecidas: 0, mudancas: [] },
   });
+  api.library.genres.mockResolvedValue(GENEROS);
   api.stack.up.mockResolvedValue({ id: 'op', tipo: 'ligar' });
   api.app.copyText.mockResolvedValue(undefined);
   api.rekordbox.state.mockResolvedValue(rekordbox());
@@ -248,12 +266,19 @@ describe('tabela, busca e indicadores', () => {
     await carregada();
     expect(await screen.findByText('D:\\Musica\\Soulcrate\\music · 5 faixas')).toBeInTheDocument();
     const cab = screen.getAllByRole('columnheader').map((c) => c.textContent);
-    expect(cab).toEqual(['Artista', 'Título', 'BPM', 'Tom', 'Gênero', 'Formato', 'Ações']);
+    expect(cab).toEqual(['', 'Artista', 'Título', 'BPM', 'Tom', 'Gênero', 'Formato', 'Ações']);
     expect(linhas()).toHaveLength(5);
     expect(screen.getByTestId('contagem')).toHaveTextContent('5 de 5');
     const primeira = celulas(linhas()[0] as HTMLElement).map((c) => c.textContent);
     // o tom na roda de Camelot, com o tom como o beets grava ao lado
-    expect(primeira.slice(0, 6)).toEqual(['Azyr', 'No Escape', '150', '11AF#m', 'Hard Techno', 'FLAC']);
+    expect(primeira.slice(1, 7)).toEqual([
+      'Azyr',
+      'No Escape',
+      '150',
+      '11AF#m',
+      'Hard TechnoAinda não classificada',
+      'FLAC',
+    ]);
   });
 
   it('BPM e tom ausentes aparecem como "sem" e o gênero vazio como _Sem Genero', async () => {
@@ -263,8 +288,8 @@ describe('tabela, busca e indicadores', () => {
     expect(
       celulas(luciid)
         .map((c) => c.textContent)
-        .slice(2, 5),
-    ).toEqual(['sem', 'sem', '_Sem Genero']);
+        .slice(3, 6),
+    ).toEqual(['sem', 'sem', '_Sem GeneroAinda não classificada']);
   });
 
   it('os quatro indicadores contam o que falta', async () => {
@@ -283,7 +308,7 @@ describe('tabela, busca e indicadores', () => {
     const bpm = document.querySelector('[data-indicador="bpm"]') as HTMLElement;
     fireEvent.click(bpm);
     expect(bpm).toHaveAttribute('aria-pressed', 'true');
-    expect(linhas().map((l) => celulas(l)[1]?.textContent)).toEqual(['Tatakai', 'Bye Bye (NOVAH Remix)']);
+    expect(linhas().map((l) => celulas(l)[2]?.textContent)).toEqual(['Tatakai', 'Bye Bye (NOVAH Remix)']);
     expect(screen.getByTestId('contagem')).toHaveTextContent('2 de 5');
     fireEvent.click(bpm);
     expect(linhas()).toHaveLength(5);
@@ -293,7 +318,7 @@ describe('tabela, busca e indicadores', () => {
     montar();
     await carregada();
     fireEvent.change(screen.getByTestId('busca'), { target: { value: 'POWER azyr' } });
-    expect(linhas().map((l) => celulas(l)[1]?.textContent)).toEqual(['Power (Extended Mix)']);
+    expect(linhas().map((l) => celulas(l)[2]?.textContent)).toEqual(['Power (Extended Mix)']);
     fireEvent.change(screen.getByTestId('busca'), { target: { value: 'zzz' } });
     expect(screen.getByText('Nenhuma faixa com esse filtro.')).toBeInTheDocument();
   });
@@ -740,7 +765,16 @@ function previaManutencao(
 ): ResultadoPreviaManutencao {
   return {
     ok: true,
-    previa: { tarefa: 'update', token: 'tok-m', afetadas: 0, linhas: [], totalDeLinhas: 0, esquecidas: 0, ...extra },
+    previa: {
+      tarefa: 'update',
+      token: 'tok-m',
+      afetadas: 0,
+      linhas: [],
+      totalDeLinhas: 0,
+      esquecidas: 0,
+      mudancas: [],
+      ...extra,
+    },
   };
 }
 
@@ -781,7 +815,7 @@ describe('manutenção', () => {
     await waitFor(() => expect(api.library.maintenance).toHaveBeenCalledWith('update', 'tok-m'));
   });
 
-  it('update e move sem nada a fazer: o botão de confirmar não liga', async () => {
+  it('update sem nada a fazer: o botão de confirmar não liga', async () => {
     api.library.previewMaintenance.mockResolvedValue(previaManutencao({ afetadas: 0 }));
     montar();
     await carregada();
@@ -789,41 +823,16 @@ describe('manutenção', () => {
     const d = await screen.findByTestId('dialogo-manutencao');
     expect(await within(d).findByText('O banco e o disco estão iguais: não há o que sincronizar.')).toBeInTheDocument();
     expect(within(d).getByTestId('comecar-manutencao')).toBeDisabled();
-    fireEvent.click(within(d).getByRole('button', { name: 'Cancelar' }));
-    await waitFor(() => expect(screen.queryByTestId('dialogo-manutencao')).toBeNull());
-    fireEvent.click(tarefa('move'));
-    const d2 = await screen.findByTestId('dialogo-manutencao');
-    expect(
-      await within(d2).findByText('Todos os arquivos já estão onde o padrão de pastas manda.'),
-    ).toBeInTheDocument();
-    expect(within(d2).getByTestId('comecar-manutencao')).toBeDisabled();
   });
 
-  it('enquanto a prévia não chega, não dá para confirmar update/move', async () => {
+  it('enquanto a prévia não chega, não dá para confirmar update', async () => {
     api.library.previewMaintenance.mockReturnValue(new Promise(() => undefined));
     montar();
     await carregada();
-    fireEvent.click(tarefa('move'));
+    fireEvent.click(tarefa('update'));
     const d = await screen.findByTestId('dialogo-manutencao');
     expect(await within(d).findByTestId('conferindo')).toBeInTheDocument();
     expect(within(d).getByTestId('comecar-manutencao')).toBeDisabled();
-  });
-
-  it('move: mostra quantos arquivos serão movidos', async () => {
-    api.library.previewMaintenance.mockResolvedValue(
-      previaManutencao({
-        tarefa: 'move',
-        afetadas: 3,
-        linhas: ['Moving 3 items (2 already in place).'],
-        totalDeLinhas: 1,
-      }),
-    );
-    montar();
-    await carregada();
-    fireEvent.click(tarefa('move'));
-    const d = await screen.findByTestId('dialogo-manutencao');
-    expect(await within(d).findByText('3 arquivos serão movidos')).toBeInTheDocument();
-    expect(within(d).getByTestId('comecar-manutencao')).toBeEnabled();
   });
 
   it('acompanha a saída ao vivo e mostra "Concluído"; fechar depois do fim limpa o andamento', async () => {
@@ -1065,7 +1074,7 @@ describe('organização no disco e no Rekordbox', () => {
     expect(screen.queryByTestId('organizacao-chaves-disco')).toBeNull();
   });
 
-  it('desmarcar o artista no disco grava só o disco, avisa do Rekordbox e oferece reorganizar com a prévia de sempre', async () => {
+  it('desmarcar o artista no disco grava só o disco, avisa do Rekordbox e oferece reorganizar pelo fluxo de sempre', async () => {
     api.library.setOrganization.mockResolvedValue({ ok: true, estado: estadoOrg({ disco: SO_GENERO }) });
     api.library.previewMaintenance.mockResolvedValue(previaManutencao({ tarefa: 'move', afetadas: 5 }));
     montar();
@@ -1078,10 +1087,9 @@ describe('organização no disco e no Rekordbox', () => {
     expect(within(card).getByText(/não encontradas até você apontar o lugar novo/)).toBeInTheDocument();
     expect(caixa('disco', 'artista')).not.toBeChecked();
     expect(caixa('rekordbox', 'artista')).toBeChecked();
-    // reorganizar abre o diálogo de Cuidar da biblioteca: nada se move sem a prévia e a confirmação
+    // reorganizar abre o fluxo de classificar: nada se move sem a revisão e a confirmação
     fireEvent.click(screen.getByTestId('organizacao-reorganizar'));
-    await screen.findByTestId('dialogo-manutencao');
-    expect(api.library.previewMaintenance).toHaveBeenCalledWith('move');
+    expect(await screen.findByTestId('fluxo-inicio')).toBeInTheDocument();
     expect(api.library.maintenance).not.toHaveBeenCalled();
   });
 
@@ -1237,60 +1245,63 @@ describe('organização no disco e no Rekordbox', () => {
     const lerCom = (faixas: FaixaDaBiblioteca[]) => api.library.list.mockResolvedValue(lerOk(leitura({ faixas })));
 
     it('com conta: diz que está conectada, estima o tempo e o botão abre a tarefa Classificar', async () => {
-      // a resposta vazia da prévia derruba o botão (bug descrito em 'prévia vazia' abaixo): aqui ela fica pendente
-      api.library.previewMaintenance.mockReturnValue(new Promise(() => undefined));
-      lerCom([faixa(1), faixa(2), faixa(3, { subgenero: 'Peak Time' })]);
+      lerCom([faixa(1), faixa(2), faixa(3, { origem: 'tag', classificado: 'Techno', subgenero: 'Peak Time' })]);
       montar();
       await cartaoPronto();
       const conta = await screen.findByTestId('organizacao-conta');
       expect(conta).toHaveTextContent('Conta Beatport conectada');
       expect(within(conta).queryByRole('button', { name: 'Conta Beatport nas Configurações' })).toBeNull();
       expect(await screen.findByTestId('organizacao-estimativa')).toHaveTextContent(
-        '2 músicas ainda não foram classificadas: cerca de 1 min com o Beatport',
+        '2 músicas ainda não foram classificadas: até cerca de 1 min com o Beatport',
       );
       fireEvent.click(screen.getByTestId('organizacao-classificar'));
       const d = await screen.findByTestId('dialogo-manutencao');
-      expect(within(d).getByText('Classificar o subgênero')).toBeInTheDocument();
-      expect(within(d).getByText(/consulta o Beatport, com a sua conta, para as 2 músicas/)).toBeInTheDocument();
+      expect(within(d).getByText('Classificar e reorganizar')).toBeInTheDocument();
+      expect(
+        within(d).getByText(/2 músicas ainda não foram classificadas.*O Beatport só é consultado/),
+      ).toBeInTheDocument();
       expect(within(d).getByTestId('comecar-manutencao')).toBeEnabled();
       expect(api.library.maintenance).not.toHaveBeenCalled();
     });
 
-    it('sem conta e sem subgênero ligado: diz que falta a conta e não oferece classificar', async () => {
+    it('sem conta: diz de onde vem o gênero e leva às Configurações', async () => {
       api.library.organization.mockResolvedValue(estadoOrg({ contaBeatport: false }));
       montar();
       await cartaoPronto();
       const conta = await screen.findByTestId('organizacao-conta');
-      expect(conta).toHaveTextContent('Sem conta do Beatport: o subgênero vem só das regras locais.');
+      expect(conta).toHaveTextContent(
+        'Sem conta do Beatport: o gênero e o subgênero vêm só do que está gravado em cada música.',
+      );
       expect(within(conta).getByRole('button', { name: 'Conta Beatport nas Configurações' })).toBeInTheDocument();
-      expect(screen.queryByTestId('organizacao-classificar')).toBeNull();
     });
 
-    it('sem conta, mas com o subgênero ligado: classifica só com as regras locais', async () => {
-      api.library.organization.mockResolvedValue(estadoOrg({ contaBeatport: false, rekordbox: SUBGENERO }));
+    it('sem conta também classifica: as escolhas do DJ e as tags bastam', async () => {
+      api.library.organization.mockResolvedValue(estadoOrg({ contaBeatport: false }));
       montar();
       await cartaoPronto();
-      expect(await screen.findByTestId('organizacao-estimativa')).toHaveTextContent('só com as regras locais');
+      expect(await screen.findByTestId('organizacao-estimativa')).toHaveTextContent('sem o Beatport');
       fireEvent.click(screen.getByTestId('organizacao-classificar'));
       const d = await screen.findByTestId('dialogo-manutencao');
-      expect(within(d).getByText(/Sem conta do Beatport, o subgênero das 5 músicas/)).toBeInTheDocument();
+      expect(
+        within(d).getByText(/5 músicas ainda não foram classificadas.*Sem a conta do Beatport/),
+      ).toBeInTheDocument();
     });
 
     it('tudo classificado: a estimativa diz que não falta nada', async () => {
-      lerCom([faixa(1, { subgenero: 'Peak Time' }), faixa(2, { subgenero: '_Sem Subgenero' })]);
+      lerCom([faixa(1, { origem: 'tag' }), faixa(2, { origem: 'nenhuma' })]);
       montar();
       await cartaoPronto();
       expect(await screen.findByTestId('organizacao-estimativa')).toHaveTextContent(
-        'Todas as músicas já têm subgênero decidido.',
+        'Todas as músicas já foram classificadas.',
       );
     });
 
-    it('antes de ligar o subgênero, conta quantas músicas ficariam em _Sem Subgenero', async () => {
-      lerCom([faixa(1), faixa(2, { subgenero: 'Peak Time' }), faixa(3, { subgenero: '_Sem Subgenero' })]);
+    it('antes de ligar o subgênero, conta quantas músicas ficariam direto na pasta do gênero', async () => {
+      lerCom([faixa(1), faixa(2, { origem: 'tag', subgenero: 'Peak Time' }), faixa(3, { origem: 'tag' })]);
       montar();
       await cartaoPronto();
       expect(await screen.findByTestId('organizacao-ficariam-sem')).toHaveTextContent(
-        'Hoje, 2 de 3 músicas ficariam em _Sem Subgenero.',
+        'Hoje, 2 de 3 músicas não têm subgênero conhecido: ficariam direto na pasta do gênero.',
       );
     });
 
@@ -1303,47 +1314,160 @@ describe('organização no disco e no Rekordbox', () => {
   });
 });
 
-describe('o diálogo Classificar o subgênero', () => {
+describe('classificar e reorganizar, num fluxo só (ADR 0008)', () => {
+  const MUDANCAS = [
+    { id: 1, para: 'Techno/Bounce/Azyr/No Escape.flac' },
+    { id: 3, para: 'Hard Techno/Schranz/Charlie Sparks/Tatakai.mp3' },
+  ];
+  const evento = (e: MainEvent) => act(() => useManutencao.getState().aoEvento(e));
+
   beforeEach(() => {
     painelInicial = 'organizacao';
-    api.library.previewMaintenance.mockReturnValue(new Promise(() => undefined));
+    api.library.list.mockResolvedValue(
+      lerOk(
+        leitura({
+          faixas: FAIXAS.map((f) =>
+            f.id === 1 ? { ...f, classificado: 'Techno', subgenero: 'Bounce', origem: 'tag' as const } : f,
+          ),
+        }),
+      ),
+    );
+    api.library.previewMaintenance.mockResolvedValue(
+      previaManutencao({ tarefa: 'move', afetadas: 2, mudancas: MUDANCAS }),
+    );
+    api.library.maintenance.mockImplementation((t: string) =>
+      Promise.resolve({ ok: true, id: t === 'move' ? 'op-m' : 'op-c', tarefa: t }),
+    );
   });
 
-  it('confirmar roda a tarefa sem token e mostra o andamento lido da saída e a conclusão', async () => {
-    api.library.maintenance.mockResolvedValue({ ok: true, id: 'op-c', tarefa: 'classificar' });
+  async function abrir(): Promise<HTMLElement> {
     montar();
     await carregada();
     fireEvent.click(await screen.findByTestId('organizacao-classificar'));
-    const d = await screen.findByTestId('dialogo-manutencao');
+    return screen.findByTestId('dialogo-manutencao');
+  }
+
+  it('classificar → revisar → confirmar: o andamento, o que mudaria com a origem e só então o move com o token', async () => {
+    const d = await abrir();
     fireEvent.click(within(d).getByTestId('comecar-manutencao'));
     await waitFor(() => expect(api.library.maintenance).toHaveBeenCalledWith('classificar', null));
-    const andamento = await screen.findByTestId('manutencao-andamento');
-    expect(screen.queryByTestId('andamento-classificacao')).toBeNull();
-    act(() => {
-      useManutencao.getState().aoEvento({ type: 'library.start', id: 'op-c', tarefa: 'classificar' });
-      useManutencao.getState().aoEvento({ type: 'library.log', id: 'op-c', linha: 'soulcrate-beatport: 1/5 Techno' });
-      useManutencao
-        .getState()
-        .aoEvento({ type: 'library.log', id: 'op-c', linha: 'soulcrate-beatport: 3/5 Techno / Peak Time' });
-    });
-    expect(await within(andamento).findByTestId('andamento-classificacao')).toHaveTextContent('3 de 5 classificadas');
-    expect(within(andamento).getByText('Rodando')).toBeInTheDocument();
-    act(() => useManutencao.getState().aoEvento({ type: 'library.end', id: 'op-c', tarefa: 'classificar', ok: true }));
+    await screen.findByTestId('manutencao-andamento');
+    evento({ type: 'library.start', id: 'op-c', tarefa: 'classificar' });
+    evento({ type: 'library.log', id: 'op-c', linha: 'soulcrate-beatport: 3/5 Techno / Peak Time' });
+    expect(await screen.findByTestId('andamento-classificacao')).toHaveTextContent('3 de 5 classificadas');
+    expect(api.library.previewMaintenance).not.toHaveBeenCalled();
+    evento({ type: 'library.end', id: 'op-c', tarefa: 'classificar', ok: true });
+
+    const lista = await screen.findByTestId('mudancas');
+    expect(api.library.previewMaintenance).toHaveBeenCalledWith('move');
+    expect(within(d).getByText('2 arquivos mudariam de lugar')).toBeInTheDocument();
+    expect(lista).toHaveTextContent('de Hard Techno/Azyr/No Escape.flac');
+    expect(lista).toHaveTextContent('para Techno/Bounce/Azyr/No Escape.flac');
+    expect(lista).toHaveTextContent('Techno / Bounce · Tag');
+    expect(api.library.maintenance).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(within(d).getByRole('button', { name: 'Mover 2 arquivos' }));
+    await waitFor(() => expect(api.library.maintenance).toHaveBeenLastCalledWith('move', 'tok-m'));
+    evento({ type: 'library.start', id: 'op-m', tarefa: 'move' });
+    evento({ type: 'library.end', id: 'op-m', tarefa: 'move', ok: true });
     await waitFor(() => expect(screen.getByTestId('manutencao-andamento')).toHaveAttribute('data-fim', 'sim'));
-    expect(screen.getByText('Concluído')).toBeInTheDocument();
+    expect(screen.getByText('Movendo para as pastas novas')).toBeInTheDocument();
   });
 
-  // BUG em produção: o main responde à prévia de 'classificar' com afetadas: 0 (só update e move contam faixas), e o
-  // DialogoManutencao trata afetadas === 0 como "nada a fazer": desabilita "Classificar" e mostra o texto do update.
-  it('com a resposta vazia que o main dá à prévia, o botão Classificar continua habilitado', async () => {
-    api.library.previewMaintenance.mockResolvedValue(previaManutencao({ tarefa: 'classificar', token: null }));
-    montar();
-    await carregada();
-    fireEvent.click(await screen.findByTestId('organizacao-classificar'));
-    const d = await screen.findByTestId('dialogo-manutencao');
-    await waitFor(() => expect(api.library.previewMaintenance).toHaveBeenCalled());
-    await new Promise((r) => setTimeout(r, 20));
-    expect(within(d).getByTestId('comecar-manutencao')).toBeEnabled();
+  it('cancelar a revisão não move nada', async () => {
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('so-revisar'));
+    await screen.findByTestId('mudancas');
+    fireEvent.click(within(d).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByTestId('dialogo-manutencao')).toBeNull());
+    expect(api.library.maintenance).not.toHaveBeenCalled();
+  });
+
+  it('corrigir uma faixa ali mesmo guarda a escolha e revisa de novo', async () => {
+    api.library.chooseGenre.mockResolvedValue({ ok: true, faixas: 1 });
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('so-revisar'));
+    fireEvent.click(await within(d).findByRole('button', { name: 'Corrigir o gênero de No Escape' }));
+    fireEvent.change(await within(d).findByTestId('escolher-genero'), { target: { value: 'Hard Techno' } });
+    fireEvent.click(within(d).getByTestId('genero-guardar'));
+    await waitFor(() =>
+      expect(api.library.chooseGenre).toHaveBeenCalledWith([1], { genero: 'Hard Techno', subgenero: null }),
+    );
+    await screen.findByTestId('mudancas');
+    expect(api.library.previewMaintenance).toHaveBeenCalledTimes(2);
+    expect(api.library.maintenance).not.toHaveBeenCalled();
+  });
+
+  it('nada a mudar: diz isso e não oferece mover', async () => {
+    api.library.previewMaintenance.mockResolvedValue(previaManutencao({ tarefa: 'move' }));
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('so-revisar'));
+    expect(await within(d).findByTestId('nada-a-mudar')).toHaveTextContent('Nada a mudar');
+    expect(within(d).queryByTestId('comecar-manutencao')).toBeNull();
+  });
+
+  it('a revisão envelheceu: mostra o erro e deixa revisar de novo, sem mover', async () => {
+    api.library.maintenance.mockResolvedValue({ ok: false, erro: criarErro('biblioteca.mudou') });
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('so-revisar'));
+    await screen.findByTestId('mudancas');
+    fireEvent.click(within(d).getByTestId('comecar-manutencao'));
+    expect(await within(d).findByText('A biblioteca mudou desde a pré-visualização')).toBeInTheDocument();
+    fireEvent.click(within(d).getByRole('button', { name: 'Revisar de novo' }));
+    await waitFor(() => expect(api.library.previewMaintenance).toHaveBeenCalledTimes(2));
+  });
+
+  it('a revisão falhou: mostra o erro com tentar de novo e não deixa mover', async () => {
+    api.library.previewMaintenance.mockResolvedValue({ ok: false, erro: criarErro('biblioteca.plugin-antigo') });
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('so-revisar'));
+    expect(await within(d).findByRole('alert')).toHaveTextContent('precisam ser atualizados');
+    expect(within(d).getByTestId('comecar-manutencao')).toBeDisabled();
+  });
+
+  it('a classificação que falhou mostra o erro e não segue para a revisão', async () => {
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('comecar-manutencao'));
+    await screen.findByTestId('manutencao-andamento');
+    evento({ type: 'library.start', id: 'op-c', tarefa: 'classificar' });
+    const error = criarErro('biblioteca.falhou', { tarefa: 'classificar a biblioteca' });
+    evento({ type: 'library.end', id: 'op-c', tarefa: 'classificar', ok: false, error });
+    expect(await within(d).findByRole('alert')).toHaveTextContent('Não consegui classificar a biblioteca');
+    expect(api.library.previewMaintenance).not.toHaveBeenCalled();
+  });
+
+  it('terminou com a janela fechada: reabrir vai direto para a revisão', async () => {
+    useManutencao.setState({
+      operacao: { id: 'op-c', tarefa: 'classificar', linhas: [], terminou: true, erro: null },
+    });
+    await abrir();
+    expect(await screen.findByTestId('fluxo-revisao')).toBeInTheDocument();
+  });
+
+  it('uma lista grande aparece aos poucos', async () => {
+    const muitas = Array.from({ length: 150 }, (_, i) => ({ id: i + 100, para: `Techno/${i}.flac` }));
+    api.library.previewMaintenance.mockResolvedValue(
+      previaManutencao({ tarefa: 'move', afetadas: 150, mudancas: muitas }),
+    );
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('so-revisar'));
+    const lista = await screen.findByTestId('mudancas');
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(100);
+    fireEvent.click(within(d).getByRole('button', { name: 'Mostrar mais (faltam 50)' }));
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(150);
+  });
+
+  it('no Modo DJ, sem a saída técnica e com a origem em palavras comuns', async () => {
+    api.app.getSettings.mockResolvedValue({ ...SETTINGS, modo: 'dj' });
+    const d = await abrir();
+    fireEvent.click(within(d).getByTestId('comecar-manutencao'));
+    await screen.findByTestId('manutencao-andamento');
+    evento({ type: 'library.start', id: 'op-c', tarefa: 'classificar' });
+    evento({ type: 'library.log', id: 'op-c', linha: 'soulcrate-beatport: 3/5 Techno' });
+    await screen.findByTestId('andamento-classificacao');
+    expect(screen.queryByTestId('saida-manutencao')).toBeNull();
+    evento({ type: 'library.end', id: 'op-c', tarefa: 'classificar', ok: true });
+    expect(await screen.findByTestId('mudancas')).toHaveTextContent('Techno / Bounce · Gravado na música');
   });
 
   it('outra tarefa não mostra andamento de classificação', async () => {
@@ -1360,6 +1484,170 @@ describe('o diálogo Classificar o subgênero', () => {
       useManutencao.getState().aoEvento({ type: 'library.log', id: 'op-t', linha: 'soulcrate-beatport: 3/5 x' });
     });
     expect(screen.queryByTestId('andamento-classificacao')).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- Gênero escolhido pelo DJ
+
+describe('escolher o gênero (ADR 0008)', () => {
+  const marcar = (titulo: string) => fireEvent.click(screen.getByRole('checkbox', { name: `Marcar ${titulo}` }));
+  const barra = () => screen.getByTestId('barra-da-selecao');
+  const abrirEscolha = async () => {
+    fireEvent.click(screen.getByTestId('escolher-genero-da-selecao'));
+    const d = await screen.findByTestId('dialogo-genero');
+    await within(d).findByTestId('escolher-genero');
+    return d;
+  };
+  const lerCom = (faixas: FaixaDaBiblioteca[]) => api.library.list.mockResolvedValue(lerOk(leitura({ faixas })));
+
+  beforeEach(() => {
+    api.library.chooseGenre.mockResolvedValue({ ok: true, faixas: 1 });
+    api.library.undoGenre.mockResolvedValue({ ok: true, faixas: 1 });
+    api.library.setArtistRule.mockResolvedValue({ ok: true, faixas: 1 });
+  });
+
+  it('a barra só aparece com faixa marcada, e marca a pasta, o artista ou todas as que aparecem', async () => {
+    montar();
+    await carregada();
+    expect(screen.queryByTestId('barra-da-selecao')).toBeNull();
+    marcar('No Escape');
+    expect(barra()).toHaveTextContent('1 marcada');
+    fireEvent.click(within(barra()).getByRole('button', { name: 'Marcar tudo de Azyr' }));
+    expect(barra()).toHaveTextContent('2 marcadas');
+    fireEvent.click(within(barra()).getByRole('button', { name: 'Marcar a pasta Hard Techno' }));
+    expect(barra()).toHaveTextContent('4 marcadas');
+    // de artistas diferentes: some o botão do artista e fica a pasta comum
+    expect(within(barra()).queryByRole('button', { name: /Marcar tudo de/ })).toBeNull();
+    fireEvent.click(screen.getByTestId('marcar-todas'));
+    expect(barra()).toHaveTextContent('5 marcadas');
+    fireEvent.click(screen.getByTestId('marcar-todas'));
+    expect(screen.queryByTestId('barra-da-selecao')).toBeNull();
+  });
+
+  it('gênero e subgênero saem da lista; guardar manda os ids, relê a biblioteca e desmarca', async () => {
+    montar();
+    await carregada();
+    marcar('No Escape');
+    marcar('Tatakai');
+    const d = await abrirEscolha();
+    expect(within(d).getByTestId('genero-guardar')).toBeDisabled();
+    fireEvent.change(within(d).getByTestId('escolher-genero'), { target: { value: 'Techno' } });
+    expect(
+      within(within(d).getByTestId('escolher-subgenero'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Sem subgênero', 'Bounce', 'Peak Time']);
+    fireEvent.change(within(d).getByTestId('escolher-subgenero'), { target: { value: 'Bounce' } });
+    // de artistas diferentes: não dá para virar regra de artista
+    expect(within(d).queryByTestId('genero-para-o-artista')).toBeNull();
+    const antes = api.library.list.mock.calls.length;
+    fireEvent.click(within(d).getByTestId('genero-guardar'));
+    await waitFor(() =>
+      expect(api.library.chooseGenre).toHaveBeenCalledWith([1, 3], { genero: 'Techno', subgenero: 'Bounce' }),
+    );
+    await waitFor(() => expect(screen.queryByTestId('dialogo-genero')).toBeNull());
+    expect(screen.queryByTestId('barra-da-selecao')).toBeNull();
+    await waitFor(() => expect(api.library.list.mock.calls.length).toBeGreaterThan(antes));
+  });
+
+  it('trocar de gênero esquece o subgênero do anterior', async () => {
+    montar();
+    await carregada();
+    marcar('No Escape');
+    const d = await abrirEscolha();
+    fireEvent.change(within(d).getByTestId('escolher-genero'), { target: { value: 'Techno' } });
+    fireEvent.change(within(d).getByTestId('escolher-subgenero'), { target: { value: 'Bounce' } });
+    fireEvent.change(within(d).getByTestId('escolher-genero'), { target: { value: 'Jazz' } });
+    expect(within(d).getByTestId('escolher-subgenero')).toBeDisabled();
+    fireEvent.click(within(d).getByTestId('genero-guardar'));
+    await waitFor(() => expect(api.library.chooseGenre).toHaveBeenCalledWith([1], { genero: 'Jazz', subgenero: null }));
+  });
+
+  it('valer para o artista cria a regra e solta a escolha das faixas, que venceria a regra', async () => {
+    lerCom([faixa(1, { origem: 'dj', classificado: 'Jazz' }), faixa(2, { titulo: 'Power' })]);
+    montar();
+    await carregada();
+    marcar('No Escape');
+    marcar('Power');
+    const d = await abrirEscolha();
+    fireEvent.change(within(d).getByTestId('escolher-genero'), { target: { value: 'Hard Techno' } });
+    fireEvent.click(within(d).getByTestId('genero-para-o-artista'));
+    fireEvent.click(within(d).getByTestId('genero-guardar'));
+    await waitFor(() => expect(api.library.undoGenre).toHaveBeenCalledWith([1]));
+    expect(api.library.setArtistRule).toHaveBeenCalledWith('Azyr', { genero: 'Hard Techno', subgenero: null });
+    expect(api.library.chooseGenre).not.toHaveBeenCalled();
+  });
+
+  it('"Voltar ao automático" só aparece com escolha do DJ e só desfaz as que têm', async () => {
+    lerCom([faixa(1, { origem: 'dj', classificado: 'Jazz' }), faixa(2, { titulo: 'Power', origem: 'tag' })]);
+    montar();
+    await carregada();
+    marcar('Power');
+    let d = await abrirEscolha();
+    expect(within(d).queryByTestId('genero-desfazer')).toBeNull();
+    fireEvent.click(within(d).getByRole('button', { name: 'Cancelar' }));
+    marcar('No Escape');
+    d = await abrirEscolha();
+    fireEvent.click(within(d).getByTestId('genero-desfazer'));
+    await waitFor(() => expect(api.library.undoGenre).toHaveBeenCalledWith([1]));
+  });
+
+  it('não gravou: o erro fica no diálogo, com a escolha feita', async () => {
+    api.library.chooseGenre.mockResolvedValue({ ok: false, erro: criarErro('biblioteca.em-tarefa') });
+    montar();
+    await carregada();
+    marcar('No Escape');
+    const d = await abrirEscolha();
+    fireEvent.change(within(d).getByTestId('escolher-genero'), { target: { value: 'Techno' } });
+    fireEvent.click(within(d).getByTestId('genero-guardar'));
+    expect(await within(d).findByRole('alert')).toHaveTextContent('Uma tarefa da biblioteca está rodando');
+    expect(barra()).toHaveTextContent('1 marcada');
+  });
+
+  it('arquivos antigos na pasta do Soulcrate: explica em vez de oferecer uma lista vazia', async () => {
+    api.library.genres.mockResolvedValue({ lista: [], regras: [] });
+    montar();
+    await carregada();
+    marcar('No Escape');
+    fireEvent.click(screen.getByTestId('escolher-genero-da-selecao'));
+    const d = await screen.findByTestId('dialogo-genero');
+    expect(await within(d).findByRole('alert')).toHaveTextContent('precisam ser atualizados');
+    expect(within(d).getByTestId('genero-guardar')).toBeDisabled();
+  });
+
+  it.each([
+    ['dev', 'Beatport (aproximada)', 'DJ (artista)'],
+    ['dj', 'Beatport (música parecida)', 'Escolha sua (artista)'],
+  ] as const)('a origem aparece em cada faixa e filtra a tabela (modo %s)', async (modo, aproximada, artista) => {
+    api.app.getSettings.mockResolvedValue({ ...SETTINGS, modo });
+    lerCom([
+      faixa(1, { origem: 'beatport-aproximada', classificado: 'Techno', subgenero: 'Peak Time' }),
+      faixa(2, { titulo: 'Power', origem: 'dj-artista', classificado: 'Hard Techno' }),
+    ]);
+    montar();
+    await carregada();
+    await waitFor(() =>
+      expect(celulas(linhas()[0] as HTMLElement)[5]).toHaveTextContent(`Techno / Peak Time${aproximada}`),
+    );
+    expect(celulas(linhas()[1] as HTMLElement)[5]).toHaveTextContent(`Hard Techno${artista}`);
+    fireEvent.change(screen.getByTestId('filtro-origem'), { target: { value: 'dj' } });
+    expect(linhas().map((l) => celulas(l)[2]?.textContent)).toEqual(['Power']);
+  });
+
+  it('as regras por artista ficam em Organizar, com remover', async () => {
+    painelInicial = 'organizacao';
+    api.library.genres.mockResolvedValue({
+      ...GENEROS,
+      regras: [{ artista: 'Azyr', genero: 'Hard Techno', subgenero: 'Schranz' }],
+    });
+    montar();
+    await carregada();
+    const regras = await screen.findByTestId('regras-de-artista');
+    expect(regras).toHaveTextContent('Hard Techno / Schranz');
+    api.library.genres.mockResolvedValue(GENEROS);
+    fireEvent.click(within(regras).getByRole('button', { name: 'Remover a regra de Azyr' }));
+    await waitFor(() => expect(api.library.setArtistRule).toHaveBeenCalledWith('Azyr', null));
+    await waitFor(() => expect(screen.queryByTestId('regras-de-artista')).toBeNull());
   });
 });
 

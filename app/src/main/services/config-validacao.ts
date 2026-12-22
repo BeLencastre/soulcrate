@@ -42,7 +42,7 @@ const CHAVE_YML = 'web.authentication.api_keys.soulbeet.key';
 
 /**
  * Chave da API do slskd usada pelo Soulbeet: `web.authentication.api_keys.soulbeet.key`. Sem a entrada
- * `soulbeet`, vale a primeira linha `key:` do arquivo (o mesmo que o baixar-lista.ps1 faz).
+ * `soulbeet`, vale a primeira linha `key:` do arquivo (o mesmo que o baixar-lista.mjs faz).
  */
 export function lerChaveSlskd(texto: string): string | null {
   const linhas = texto.split(/\r?\n/);

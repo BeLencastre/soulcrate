@@ -150,6 +150,12 @@ describe('AppSettingsService', () => {
     expect(normalizarSettings({ modo: 1 }).modo).toBeNull();
   });
 
+  it('a preferência do motor do lote saiu: um arquivo antigo com ela é aceito e o resto se mantém', () => {
+    const antigo = normalizarSettings({ motorDoLote: 'powershell', tema: 'claro' });
+    expect(antigo).toEqual({ ...SETTINGS_PADRAO, tema: 'claro' });
+    expect(antigo).not.toHaveProperty('motorDoLote');
+  });
+
   it('get devolve cópia: mexer nela não muda as preferências', () => {
     const s = new AppSettingsService(novo());
     s.get().minimizarParaBandeja = false;

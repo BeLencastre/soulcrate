@@ -12,6 +12,7 @@ import {
   BibliotecaService,
   comandoDoBeet,
   COMANDOS_PERMITIDOS,
+  IDS_POR_COMANDO,
   PASTA_DE_TRABALHO,
   PREFIXO_BEET,
   VALIDADE_DO_TOKEN_MS,
@@ -176,11 +177,15 @@ describe('comandoDoBeet: a lista fechada', () => {
     ]);
   });
 
-  it('só ls, remove, update, move, keyfinder, autobpm, import, os dois subcomandos do Beatport e version (que só lê)', () => {
+  it('só ls, remove, update, move, keyfinder, autobpm, import, os subcomandos do plugin e version (que só lê)', () => {
     expect([...COMANDOS_PERMITIDOS].sort()).toEqual([
       'autobpm',
       'beatport-classificar',
       'beatport-testar',
+      'genero-desfazer',
+      'genero-escolher',
+      'genero-recalcular',
+      'genero-revisar',
       'import',
       'keyfinder',
       'ls',
@@ -451,25 +456,58 @@ describe('manutenção', () => {
   }
   const tipos = () => m.eventos.map((e) => e.type);
 
-  it('update e move: a prévia usa o -p do beets e devolve um token', async () => {
+  const mudancas = (...m: [number, string][]) =>
+    [
+      ...m.map(([id, para]) => `soulcrate-mudanca: ${JSON.stringify({ id, para })}`),
+      `soulcrate-mudanca: fim=${m.length}`,
+    ].join('\n');
+  const revisar = (saida: () => string) => (args: readonly string[]) =>
+    args[0] === 'genero-revisar' ? { stdout: saida() } : undefined;
+
+  it('update: a prévia usa o -p do beets e devolve um token', async () => {
     const s = montar();
     m.respostas = (args) => (args[0] === 'update' ? { stdout: UPDATE_P } : undefined);
     const u = await s.previaManutencao('update');
     expect(u.ok && u.previa).toMatchObject({ tarefa: 'update', afetadas: 1, esquecidas: 1, token: 'token-1' });
     expect(m.chamadas[0]).toEqual(['update', '-p']);
-    const mv = await s.previaManutencao('move');
-    expect(mv.ok && mv.previa).toMatchObject({ tarefa: 'move', afetadas: 0, token: 'token-2' });
-    expect(m.chamadas[1]).toEqual(['move', '-p']);
   });
 
-  it('move -p: o resumo vem no stderr do beets e a lista no stdout; a prévia junta os dois', async () => {
+  it('move: a prévia é o genero-revisar, com cada arquivo que mudaria; confirmar move o que foi revisado', async () => {
     const s = montar();
-    const fx = (n: string) => readFileSync(join(import.meta.dirname, '..', 'fixtures', 'biblioteca', n), 'utf8');
-    m.respostas = (args) =>
-      args[0] === 'move' ? { stdout: fx('move-p-1-stdout.txt'), stderr: fx('move-p-1-stderr.txt') } : undefined;
+    m.respostas = revisar(() => mudancas([2, 'Techno/Bounce/A.mp3'], [1, 'House/B.mp3']));
     const r = await s.previaManutencao('move');
-    expect(r.ok && r.previa).toMatchObject({ tarefa: 'move', afetadas: 1 });
-    expect(r.ok && r.previa.linhas.join('\n')).toContain('-> /music/Techno/Azyr/Power (Extended Mix).wav');
+    expect(r.ok && r.previa).toMatchObject({
+      tarefa: 'move',
+      token: 'token-1',
+      afetadas: 2,
+      mudancas: [
+        { id: 2, para: 'Techno/Bounce/A.mp3' },
+        { id: 1, para: 'House/B.mp3' },
+      ],
+    });
+    expect(m.chamadas).toEqual([['genero-revisar']]);
+    expect(m.streams).toEqual([]); // revisar não move nada
+    expect(await s.manutencao('move', 'token-1')).toMatchObject({ ok: true, tarefa: 'move' });
+    await espera();
+    expect(m.streams.map((x) => x.args)).toEqual([['move']]);
+  });
+
+  it('move: se o que mudaria já não é o que foi revisado, recusa sem mover', async () => {
+    const s = montar();
+    let atual = mudancas([1, 'House/B.mp3']);
+    m.respostas = revisar(() => atual);
+    await s.previaManutencao('move');
+    atual = mudancas([1, 'Techno/B.mp3']);
+    expect(erroDe(await s.manutencao('move', 'token-1')).codigo).toBe('biblioteca.mudou');
+    expect(m.streams).toEqual([]);
+  });
+
+  it('move: resposta incompleta não vira "nada a mudar"; plugin antigo diz o que atualizar', async () => {
+    const s = montar();
+    m.respostas = () => ({ stdout: 'soulcrate-mudanca: {"id": 1, "para": "a"}' });
+    expect(erroDe(await s.previaManutencao('move')).codigo).toBe('biblioteca.falhou');
+    m.respostas = () => ({ codigo: 1, stderr: "error: unknown command 'genero-revisar'" });
+    expect(erroDe(await s.previaManutencao('move')).codigo).toBe('biblioteca.plugin-antigo');
   });
 
   it('tomEBpm e importLeftovers não consultam o beets na prévia', async () => {
@@ -638,5 +676,65 @@ describe('manutenção', () => {
     await espera();
     const fim = m.eventos.at(-1);
     expect(fim?.type === 'library.end' && fim.error?.codigo).toBe('docker.ausente');
+  });
+});
+
+describe('gênero (ADR 0008)', () => {
+  const TECHNO = { genero: 'Techno', subgenero: 'Bounce' };
+  const ok = (n: number) => () => ({ stdout: `soulcrate-genero: ok=${n}\n` });
+
+  it('escolher, desfazer e recalcular: os comandos do plugin, com os argumentos em lista', async () => {
+    const s = montar();
+    m.respostas = ok(2);
+    expect(await s.escolherGenero([1, 2], TECHNO)).toEqual({ ok: true, faixas: 2 });
+    await s.escolherGenero([3], { genero: 'Melodic House & Techno', subgenero: null });
+    await s.desfazerGenero([1]);
+    await s.recalcularGeneros();
+    expect(m.chamadas).toEqual([
+      ['genero-escolher', 'Techno', 'Bounce', '1', '2'],
+      ['genero-escolher', 'Melodic House & Techno', '-', '3'],
+      ['genero-desfazer', '1'],
+      ['genero-recalcular'],
+    ]);
+  });
+
+  it('uma seleção grande vai em partes, e a conta soma', async () => {
+    const s = montar();
+    m.respostas = (args) => ok(args.length - 1)();
+    const ids = Array.from({ length: IDS_POR_COMANDO + 1 }, (_, i) => i + 1);
+    expect(await s.desfazerGenero(ids)).toEqual({ ok: true, faixas: IDS_POR_COMANDO + 1 });
+    expect(m.chamadas.map((c) => c.length - 1)).toEqual([IDS_POR_COMANDO, 1]);
+  });
+
+  it('com lote, tarefa da biblioteca rodando ou a stack fora, não grava', async () => {
+    const s = montar();
+    await s.manutencao('tomEBpm', null);
+    expect(erroDe(await s.escolherGenero([1], TECHNO)).codigo).toBe('biblioteca.em-tarefa');
+    expect((await s.conferirQuePodeGravar())?.codigo).toBe('biblioteca.em-tarefa');
+    const s2 = montar();
+    expect(await s2.conferirQuePodeGravar()).toBeNull();
+    m.loteRodando = true;
+    expect(erroDe(await s2.desfazerGenero([1])).codigo).toBe('biblioteca.ocupada');
+    m.loteRodando = false;
+    m.status = statusComSoulbeet('exited');
+    expect(erroDe(await s2.recalcularGeneros()).codigo).toBe('biblioteca.stack-fora');
+    expect(m.chamadas).toEqual([]);
+  });
+
+  it('plugin antigo, falha do beets e resposta sem confirmação viram erro, na escolha e na classificação', async () => {
+    const s = montar();
+    m.respostas = () => ({ codigo: 1, stderr: "error: unknown command 'genero-escolher'" });
+    expect(erroDe(await s.escolherGenero([1], TECHNO)).codigo).toBe('biblioteca.plugin-antigo');
+    m.respostas = () => ({ codigo: 1, stderr: 'error: esse gênero ou subgênero não é da lista' });
+    expect(erroDe(await s.escolherGenero([1], TECHNO)).detalhes).toContain('não é da lista');
+    m.respostas = () => ({ stdout: '' });
+    expect(erroDe(await s.escolherGenero([1], TECHNO)).codigo).toBe('biblioteca.falhou');
+    await s.manutencao('classificar', null);
+    await new Promise((r) => setTimeout(r, 0));
+    m.streams[0]?.linhas("error: unknown command 'beatport-classificar'");
+    m.streams[0]?.terminar({ codigo: 1 });
+    await new Promise((r) => setTimeout(r, 0));
+    const fim = m.eventos.at(-1);
+    expect(fim?.type === 'library.end' && fim.error?.codigo).toBe('biblioteca.plugin-antigo');
   });
 });

@@ -1,6 +1,6 @@
 {
-  "_leiame": "Taxonomia do Beatport (Beatport Genres, lida em 2026-11-24; ADR 0007, apendice A). generos[]: nome = como o Beatport escreve; pasta = nome curto de pasta do genero (varios generos do Beatport caem na mesma pasta); qualificador = so nas familias divididas (Techno e Trance), usado como subgenero quando o Beatport nao traz um (nome de pasta, '/' vira ' - '); subgeneros = sub-generos do Beatport (o nome de pasta e o mesmo com '/' trocado por ' - '). aliases[]: textos de tag/MusicBrainz que o plugin entende como (genero em pasta, subgenero em pasta ou null); valem so na reserva local. Desvios do nome literal: Ambient / Experimental, Breaks / Breakbeat / UK Bass, Dance / Pop, Electro (...) e Nu Disco / Disco usam a pasta curta que ja existia (Ambient, Breakbeat, Dance, Electro, Disco). 'Acid Techno' nao e alias: e pasta propria em GENEROS_CANONICOS do pastas.py e o Beatport nao tem sub-genero equivalente. Os aliases so valem quando o nivel de subgenero esta ligado (com ele desligado o genero da pasta nao muda). Todo nome de pasta aqui e seguro (sem barras, .. nem <>:\"?*|); o plugin valida ao carregar e ignora o que nao for.",
-  "versao": 1,
+  "_leiame": "Lista fechada de generos e subgeneros (ADR 0008): so o que esta aqui vira pasta. Base: Beatport Genres, lida em 2026-11-24 (ADR 0007, apendice A). generos[]: nome = como o Beatport escreve; pasta = nome da pasta (varios generos do Beatport podem cair na mesma); qualificador = so nas familias divididas (Techno e Trance), o subgenero quando nao ha um mais preciso; subgeneros = os do Beatport ('/' vira ' - ' na pasta); acrescimos = subgeneros do Soulcrate, que o Beatport nao tem. Genero com 'acrescimo': true e do Soulcrate. aliases[]: outros textos (tag, MusicBrainz, Bandcamp, Last.fm) e para onde vao, com os nomes de pasta. O nome de um subgenero que existe num genero so tambem e entendido sozinho ('Reggaeton' -> Latin / Reggaeton), menos os de precisamDoGenero[], que so valem ao lado do genero ('House, Acid'). genericos[]: textos que nao dizem o genero; sao pulados em favor do proximo da tag. Todo nome de pasta aqui e seguro (sem barras, .. nem <>:\"?*|); o plugin valida ao carregar e ignora o que nao for. O app le este arquivo para a escolha do DJ (app/src/shared/generos.ts).",
+  "versao": 2,
   "generos": [
     {
       "nome": "140 / Deep Dubstep / Grime",
@@ -155,13 +155,21 @@
         "UK / Happy Hardcore",
         "Frenchcore",
         "Neo Rave"
+      ],
+      "acrescimos": [
+        "Hardcore"
       ]
     },
     {
       "nome": "Hard Techno",
       "pasta": "Hard Techno",
       "qualificador": null,
-      "subgeneros": []
+      "subgeneros": [],
+      "acrescimos": [
+        "Schranz",
+        "Industrial",
+        "Acid"
+      ]
     },
     {
       "nome": "House",
@@ -279,6 +287,9 @@
         "Peak Time",
         "Driving",
         "Psy-Techno"
+      ],
+      "acrescimos": [
+        "Bounce"
       ]
     },
     {
@@ -423,6 +434,20 @@
         "Country Pop",
         "Country Dance"
       ]
+    },
+    {
+      "nome": "Jazz",
+      "pasta": "Jazz",
+      "acrescimo": true,
+      "qualificador": null,
+      "subgeneros": []
+    },
+    {
+      "nome": "Brazilian Music",
+      "pasta": "Brazilian Music",
+      "acrescimo": true,
+      "qualificador": null,
+      "subgeneros": []
     }
   ],
   "aliases": [
@@ -595,6 +620,330 @@
       "texto": "Liquid Drum and Bass",
       "genero": "Drum & Bass",
       "subgenero": "Liquid"
+    },
+    {
+      "texto": "Hardcore",
+      "genero": "Hard Dance",
+      "subgenero": "Hardcore"
+    },
+    {
+      "texto": "Gabber",
+      "genero": "Hard Dance",
+      "subgenero": "Hardcore"
+    },
+    {
+      "texto": "Gabba",
+      "genero": "Hard Dance",
+      "subgenero": "Hardcore"
+    },
+    {
+      "texto": "Hardcore Techno",
+      "genero": "Hard Dance",
+      "subgenero": "Hardcore"
+    },
+    {
+      "texto": "Hard House",
+      "genero": "Hard Dance",
+      "subgenero": "Hard House"
+    },
+    {
+      "texto": "Happy Hardcore",
+      "genero": "Hard Dance",
+      "subgenero": "UK - Happy Hardcore"
+    },
+    {
+      "texto": "UK Hardcore",
+      "genero": "Hard Dance",
+      "subgenero": "UK - Happy Hardcore"
+    },
+    {
+      "texto": "Schranz",
+      "genero": "Hard Techno",
+      "subgenero": "Schranz"
+    },
+    {
+      "texto": "Hard Schranz",
+      "genero": "Hard Techno",
+      "subgenero": "Schranz"
+    },
+    {
+      "texto": "Industrial Techno",
+      "genero": "Hard Techno",
+      "subgenero": "Industrial"
+    },
+    {
+      "texto": "Acid Techno",
+      "genero": "Hard Techno",
+      "subgenero": "Acid"
+    },
+    {
+      "texto": "Techno Bounce",
+      "genero": "Techno",
+      "subgenero": "Bounce"
+    },
+    {
+      "texto": "Hard Bounce",
+      "genero": "Techno",
+      "subgenero": "Bounce"
+    },
+    {
+      "texto": "Bounce",
+      "genero": "Techno",
+      "subgenero": "Bounce"
+    },
+    {
+      "texto": "Bouncy",
+      "genero": "Techno",
+      "subgenero": "Bounce"
+    },
+    {
+      "texto": "Bouncy Techno",
+      "genero": "Techno",
+      "subgenero": "Bounce"
+    },
+    {
+      "texto": "UK Garage",
+      "genero": "UK Garage - Bassline",
+      "subgenero": "UK Garage"
+    },
+    {
+      "texto": "UKG",
+      "genero": "UK Garage - Bassline",
+      "subgenero": "UK Garage"
+    },
+    {
+      "texto": "Bassline",
+      "genero": "UK Garage - Bassline",
+      "subgenero": "Bassline"
+    },
+    {
+      "texto": "Garage / Bassline / Grime",
+      "genero": "UK Garage - Bassline",
+      "subgenero": null
+    },
+    {
+      "texto": "Nu Disco",
+      "genero": "Disco",
+      "subgenero": null
+    },
+    {
+      "texto": "Italo Disco",
+      "genero": "Disco",
+      "subgenero": "Italo"
+    },
+    {
+      "texto": "Electro Dance",
+      "genero": "Dance",
+      "subgenero": null
+    },
+    {
+      "texto": "Electro & Dance",
+      "genero": "Dance",
+      "subgenero": null
+    },
+    {
+      "texto": "Eurodance",
+      "genero": "Dance",
+      "subgenero": null
+    },
+    {
+      "texto": "Dans",
+      "genero": "Dance",
+      "subgenero": null
+    },
+    {
+      "texto": "Danse",
+      "genero": "Dance",
+      "subgenero": null
+    },
+    {
+      "texto": "Tanz",
+      "genero": "Dance",
+      "subgenero": null
+    },
+    {
+      "texto": "Breaks",
+      "genero": "Breakbeat",
+      "subgenero": null
+    },
+    {
+      "texto": "UK Bass",
+      "genero": "Breakbeat",
+      "subgenero": null
+    },
+    {
+      "texto": "Drum n Bass",
+      "genero": "Drum & Bass",
+      "subgenero": null
+    },
+    {
+      "texto": "DnB",
+      "genero": "Drum & Bass",
+      "subgenero": null
+    },
+    {
+      "texto": "D&B",
+      "genero": "Drum & Bass",
+      "subgenero": null
+    },
+    {
+      "texto": "Psychedelic Trance",
+      "genero": "Psy-Trance",
+      "subgenero": null
+    },
+    {
+      "texto": "Experimental",
+      "genero": "Ambient",
+      "subgenero": null
+    },
+    {
+      "texto": "Funky / Groove / Jackin' House",
+      "genero": "Funky House",
+      "subgenero": null
+    },
+    {
+      "texto": "Trip Hop",
+      "genero": "Downtempo",
+      "subgenero": null
+    },
+    {
+      "texto": "Chillout",
+      "genero": "Downtempo",
+      "subgenero": null
+    },
+    {
+      "texto": "Future Bass",
+      "genero": "Trap - Future Bass",
+      "subgenero": null
+    },
+    {
+      "texto": "Juke",
+      "genero": "Bass - Club",
+      "subgenero": "Juke - Footwork"
+    },
+    {
+      "texto": "Footwork",
+      "genero": "Bass - Club",
+      "subgenero": "Juke - Footwork"
+    },
+    {
+      "texto": "Guaracha",
+      "genero": "Latin Electronic",
+      "subgenero": "Tribal - Guaracha"
+    },
+    {
+      "texto": "Rap",
+      "genero": "Hip-Hop",
+      "subgenero": null
+    },
+    {
+      "texto": "RnB",
+      "genero": "R&B",
+      "subgenero": null
+    },
+    {
+      "texto": "Rhythm and Blues",
+      "genero": "R&B",
+      "subgenero": null
+    },
+    {
+      "texto": "Afropop",
+      "genero": "African",
+      "subgenero": "Afropop"
+    },
+    {
+      "texto": "Alternative Rock",
+      "genero": "Rock",
+      "subgenero": null
+    },
+    {
+      "texto": "Hard Rock",
+      "genero": "Rock",
+      "subgenero": null
+    },
+    {
+      "texto": "Heavy Metal",
+      "genero": "Rock",
+      "subgenero": "Metal"
+    },
+    {
+      "texto": "Punk",
+      "genero": "Rock",
+      "subgenero": "Punk & Pop Punk"
+    },
+    {
+      "texto": "Pop Punk",
+      "genero": "Rock",
+      "subgenero": "Punk & Pop Punk"
+    },
+    {
+      "texto": "Punk Rock",
+      "genero": "Rock",
+      "subgenero": "Punk & Pop Punk"
+    },
+    {
+      "texto": "Funk Brasileiro",
+      "genero": "Brazilian Funk",
+      "subgenero": null
+    },
+    {
+      "texto": "Baile Funk",
+      "genero": "Brazilian Funk",
+      "subgenero": null
+    },
+    {
+      "texto": "Funk Carioca",
+      "genero": "Brazilian Funk",
+      "subgenero": "Carioca Funk"
+    },
+    {
+      "texto": "MPB",
+      "genero": "Brazilian Music",
+      "subgenero": null
+    },
+    {
+      "texto": "Samba",
+      "genero": "Brazilian Music",
+      "subgenero": null
+    },
+    {
+      "texto": "Forró",
+      "genero": "Brazilian Music",
+      "subgenero": null
+    },
+    {
+      "texto": "Bossa Nova",
+      "genero": "Brazilian Music",
+      "subgenero": null
     }
+  ],
+  "precisamDoGenero": [
+    "Deep",
+    "Raw",
+    "Dub",
+    "Driving",
+    "Broken",
+    "Global",
+    "Southern",
+    "East Coast",
+    "West Coast",
+    "Holiday",
+    "Loops",
+    "Terror",
+    "Industrial",
+    "Acid",
+    "Psychedelic"
+  ],
+  "genericos": [
+    "Electronic",
+    "Electronic Music",
+    "Electronic Dance Music",
+    "EDM",
+    "Music",
+    "Electronique",
+    "Musique Électronique",
+    "Elektronisch",
+    "Eletrônica",
+    "Música Eletrônica"
   ]
 }

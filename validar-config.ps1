@@ -19,7 +19,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# KEY=VALOR por linha; ignora comentarios; tira espacos e aspas das pontas (igual ao baixar-lista.ps1)
+# KEY=VALOR por linha; ignora comentarios; tira espacos e aspas das pontas (igual ao motor do lote)
 function Read-EnvArquivo([string]$path) {
   $h = [ordered]@{}
   foreach ($l in Get-Content -LiteralPath $path -Encoding UTF8) {
@@ -29,7 +29,7 @@ function Read-EnvArquivo([string]$path) {
 }
 
 # Chave da API do slskd usada pelo Soulbeet: web.authentication.api_keys.soulbeet.key
-# (sem a entrada "soulbeet", usa a primeira "key:" do arquivo, como o baixar-lista.ps1)
+# (sem a entrada "soulbeet", usa a primeira "key:" do arquivo, como o motor do lote)
 function Get-ChaveSlskd([string[]]$linhas) {
   $dentro = $false; $indent = -1
   foreach ($l in $linhas) {

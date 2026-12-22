@@ -17,7 +17,7 @@ flowchart LR
     D --> E[Rekordbox, pendrive, CDJ/XDJ]
 ```
 
-> **Status:** o **app desktop para Windows** está na versão `1.4.0` e a stack (Docker Compose, scripts e configuração do beets) na `1.5.0` (veja o [`CHANGELOG.md`](CHANGELOG.md)). O instalador está na página de [Releases](https://github.com/BeLencastre/soulcrate/releases) (veja [Instalação pelo app](#instalação-pelo-app-windows)). Os `.bat` continuam funcionando em qualquer caso.
+> **Status:** o **app desktop para Windows** está na versão `1.5.0` e a stack (Docker Compose, scripts e configuração do beets) na `1.7.0` (veja o [`CHANGELOG.md`](CHANGELOG.md)). O instalador está na página de [Releases](https://github.com/BeLencastre/soulcrate/releases) (veja [Instalação pelo app](#instalação-pelo-app-windows)). Os `.bat` continuam funcionando sem ele (o `baixar-lista.bat` precisa então do Node.js 24 ou mais novo).
 
 ![O app do Soulcrate: a tela Baixar lista, com o editor e a pré-visualização do que o lote vai ler](docs/img/03-lista.png)
 
@@ -317,7 +317,7 @@ Confira se está tudo de pé com `status.bat` (ou `docker compose ps`). Cada ser
 
 ## O app desktop
 
-O app (Windows, feito em Electron) é uma camada de orquestração e visualização sobre a mesma stack: a busca, os filtros e a escolha do arquivo continuam no `baixar-lista.ps1`, e a organização das faixas continua no beets. Por isso dá para **alternar entre o app e os `.bat`** na mesma pasta, sem perder nada: usam o mesmo `.env`, os mesmos `lotes/` e o mesmo estado das listas. A mesma lista não roda duas vezes ao mesmo tempo, nem entre o app e o `.bat`.
+O app (Windows, feito em Electron) é uma camada de orquestração e visualização sobre a mesma stack: a busca, os filtros e a escolha do arquivo são do motor do lote (`baixar-lista.mjs`, o mesmo do `.bat`), e a organização das faixas continua no beets. Por isso dá para **alternar entre o app e os `.bat`** na mesma pasta, sem perder nada: usam o mesmo `.env`, os mesmos `lotes/` e o mesmo estado das listas. A mesma lista não roda duas vezes ao mesmo tempo, nem entre o app e o `.bat`.
 
 ### Modo DJ e Modo Dev
 
@@ -376,7 +376,7 @@ O **diagnóstico** explica por que cada faixa não veio, na linguagem da tabela 
 
 #### Biblioteca
 
-"Suas músicas": as faixas do beets com artista, título, BPM, tom, gênero e formato, com busca e indicadores do que falta (sem BPM, sem tom, sem gênero, esperando organizar em `downloads/`), numa tabela que vai até o fim da janela. Ao lado, as ferramentas ficam em abas, um cartão por vez: **Cuidar**, **Organizar**, **Rekordbox** e **Compartilhar**. **Remover uma faixa nunca é imediato**: o app mostra tudo o que o filtro pega, avisa que o arquivo é apagado de vez (sem Lixeira) e só apaga depois da sua confirmação. Em **Cuidar da biblioteca** faz a [manutenção](#manutenção-da-biblioteca) sem linha de comando (calcular tom e BPM que faltam, organizar o que ficou em `downloads/`, atualizar depois de mexer nos arquivos e reorganizar as pastas, os dois últimos com pré-visualização), mostra quantas músicas estão compartilhadas no Soulseek (com **Atualizar a lista**) e cria as [playlists para o Rekordbox](#rekordbox-e-pendrive) (por gênero e uma por lista baixada). Na aba **Organizar**, escolha à parte como organizar **no disco** e **no Rekordbox**, cada um entre **Por gênero e artista** (o padrão) e **Só por gênero**. No disco: `Hard Techno/Azyr/No Escape` ou `Hard Techno/Azyr - No Escape`; a escolha vale para o que for importado daqui em diante, e para mudar o que já está no disco use **Reorganizar as pastas**, com prévia. No Rekordbox: uma pasta por gênero com a playlist `Todas` e uma playlist por artista, ou uma playlist por gênero. O botão **Abrir … no Explorer** diz qual pasta abre (por exemplo, "Abrir DJ/Musics no Explorer"). Nada disso roda com a stack desligada nem com um lote em andamento.
+"Suas músicas": as faixas do beets com artista, título, BPM, tom, gênero (e de onde ele veio) e formato, com busca, filtro por origem do gênero e indicadores do que falta (sem BPM, sem tom, sem gênero, esperando organizar em `downloads/`), numa tabela que vai até o fim da janela. Ao lado, as ferramentas ficam em abas, um cartão por vez: **Cuidar**, **Organizar**, **Rekordbox** e **Compartilhar**. **Remover uma faixa nunca é imediato**: o app mostra tudo o que o filtro pega, avisa que o arquivo é apagado de vez (sem Lixeira) e só apaga depois da sua confirmação. Em **Cuidar da biblioteca** faz a [manutenção](#manutenção-da-biblioteca) sem linha de comando (calcular tom e BPM que faltam, organizar o que ficou em `downloads/`, atualizar depois de mexer nos arquivos e reorganizar as pastas, os dois últimos com pré-visualização). Marque músicas na tabela para [escolher o gênero delas](#o-gênero-de-cada-música), mostra quantas músicas estão compartilhadas no Soulseek (com **Atualizar a lista**) e cria as [playlists para o Rekordbox](#rekordbox-e-pendrive) (por gênero e uma por lista baixada). Na aba **Organizar**, escolha à parte como organizar **no disco** e **no Rekordbox**, cada um entre **Por gênero e artista** (o padrão) e **Só por gênero**. No disco: `Hard Techno/Azyr/No Escape` ou `Hard Techno/Azyr - No Escape`; a escolha vale para o que for importado daqui em diante, e para mudar o que já está no disco use **Reorganizar as pastas**, com prévia. No Rekordbox: uma pasta por gênero com a playlist `Todas` e uma playlist por artista, ou uma playlist por gênero. O botão **Abrir … no Explorer** diz qual pasta abre (por exemplo, "Abrir DJ/Musics no Explorer"). Nada disso roda com a stack desligada nem com um lote em andamento.
 
 ![Tela Biblioteca: as faixas com BPM, tom e gênero, os indicadores e a manutenção](docs/img/09-biblioteca.png)
 
@@ -459,7 +459,9 @@ Use o Soulbeet para faixas avulsas ou quando quiser escolher o arquivo na mão. 
 
 ## Download em lote
 
-O `baixar-lista.bat` (que chama o `baixar-lista.ps1`) lê uma lista de faixas, busca cada uma no slskd, escolhe o melhor arquivo, baixa em paralelo e importa no beets. No app, a tela **Baixar lista** roda o mesmo script, com editor, opções e painel ao vivo; o que está abaixo vale para os dois.
+O `baixar-lista.bat` lê uma lista de faixas, busca cada uma no slskd, escolhe o melhor arquivo, baixa em paralelo e importa no beets. No app, a tela **Baixar lista** roda o mesmo motor, com editor, opções e painel ao vivo; o que está abaixo vale para os dois.
+
+O motor do lote é o `baixar-lista.mjs`, escrito em TypeScript ([ADR 0009](docs/adr/README.md)). O `.bat` o roda com o próprio app, se instalado, ou com o Node.js 24 ou mais novo: **sem o app e sem esse Node, o lote não roda**.
 
 ### Escrevendo a lista
 
@@ -519,11 +521,13 @@ Cloudy - Yeah (Cloudy Remix)
   baixar-lista.bat minhas.txt -Paralelo 8 -AceitarAacAiff
   ```
 - **No app:** tela **Baixar lista** → escolha ou cole a lista → **Ajustes** → iniciar.
-- **Linux/macOS:** `pwsh ./baixar-lista.ps1 -Lista lista.txt`.
+- **Linux/macOS:** `node ./baixar-lista.mjs -Lista lista.txt` (Node.js 24 ou mais novo).
 
 O Docker precisa estar no ar (o `.bat` avisa se não estiver). Pode **fechar a janela no meio**: ao rodar de novo a mesma lista, ele continua de onde parou. Downloads já enfileirados no slskd continuam por lá. Enquanto roda, o PC não entra em suspensão.
 
 A **mesma lista não roda duas vezes ao mesmo tempo**: se você abrir o `baixar-lista.bat` com uma lista que já está rodando em outra janela, ele avisa e sai. Listas diferentes podem rodar juntas (mas dividem o limite de buscas do Soulseek). Se a janela foi fechada à força, a trava é ignorada na próxima vez.
+
+**Instalar ou desinstalar o app durante um lote encerra o lote**, porque o motor roda dentro do app. O instalador avisa antes; os relatórios daquela execução se perdem, e a lista continua de onde parou na próxima vez. A atualização automática espera o lote terminar.
 
 **O que acontece, em ordem:**
 
@@ -674,14 +678,14 @@ Vale para as faixas do Soulbeet e do lote:
 2. **Título preservado:** o `keepmix` garante que "(Original Mix)", "(Extended Mix)" etc. não se percam no autotag.
 3. **BPM** (autobpm): calculado se o arquivo não tiver. É gravado como inteiro, com referência de 125 BPM.
 4. **Tom** (keyfinder): calculado se o arquivo não tiver. Vai na tag `TKEY` / `initial_key`.
-5. **Gênero** (lastgenre): só se o arquivo não tiver gênero. O primeiro gênero define a **pasta raiz**.
+5. **Gênero** (lastgenre): só se o arquivo não tiver gênero.
 6. **Capa:** busca uma capa de pelo menos 500 px e embute uma versão de 600 px. Se o arquivo já tem capa, ela é mantida.
 7. **Limpeza:** remove tags-lixo e grava em **ID3v2.3**.
 8. **Move** para `music/<Gênero>/<Artista>/<Título>.<ext>` (ou com a pasta de subgênero, se você ligou; o plugin `pastas` escolhe os nomes; as tags não mudam):
-  - **Gênero:** o primeiro da tag, numa grafia só e com o nome curto da pasta (o qualificador entre parênteses vai para o subgênero, se ele estiver ligado). `Hard Dance / Hardcore / Neo Rave`, `Hard Dance;Hardcore;Neo Rave` e `Hard Dance` vão todos para `Hard Dance`; `Techno (Peak Time / Driving)` vai para `Techno`; `psytrance`, `Psy Trance` e `Psy-Trance` vão para `Psy-Trance`. Gêneros diferentes continuam separados (`Hard Techno` não vira `Techno`);
+  - **Gênero:** sempre um nome da lista fechada: a tag é traduzida, e o texto que não está na lista não cria pasta. `Hard Dance / Hardcore / Neo Rave` e `Hard Dance;Hardcore` vão para `Hard Dance`; `Techno (Peak Time / Driving)` para `Techno`; `psytrance` e `Psy Trance` para `Psy-Trance`; `Schranz` para `Hard Techno`. Veja [O gênero de cada música](#o-gênero-de-cada-música);
   - **Subgênero** (opcional, desligado por padrão): a pasta depois do gênero, como `Techno/Peak Time`. Veja a próxima seção;
   - **Artista:** o primeiro da faixa. `KUKO, 9inebro, NEUF` e `KUKO feat. NEUF` vão para `KUKO`. O `&` não separa: `Above & Beyond` continua inteiro;
-  - sem gênero (ou com o nome de um site no lugar dele, como `djsoundtop.com`), a pasta é `_Sem Genero`; com o subgênero ligado e nenhum conhecido, `_Sem Subgenero`;
+  - sem gênero na lista (ou com o nome de um site no lugar dele, como `djsoundtop.com`), a pasta é `_Sem Genero`;
   - caracteres proibidos em pendrive (`/ \ : * ? " < > |`) são trocados ou removidos;
   - se a faixa já está na biblioteca, ela é **pulada** (não duplica).
 
@@ -691,25 +695,41 @@ O Navidrome reescaneia a `music` a cada 15 min.
 
 Em **Suas músicas → Organizar** você monta a organização por **níveis**, separadamente para **No disco** e **No Rekordbox**: o **Gênero** vem sempre primeiro, e você liga ou desliga o **Subgênero** e o **Artista** (a ordem é fixa: `Gênero / Subgênero / Artista`). Um exemplo ao vivo mostra o resultado, como `Techno / Peak Time / Azyr / No Escape` no disco e `Gêneros › Techno › Peak Time › Azyr` no Rekordbox. A escolha fica em `soulbeet/data/pastas.json` (chaves `disco`, `rekordbox` e `subgenero`, esta com um valor ligado/desligado para cada destino), porque o Soulbeet importa sem o app. Um `pastas.json` antigo continua valendo.
 
-**O subgênero vem desligado**: quem atualiza não vê nada mudar. Ao ligá-lo, **todas** as faixas ganham o nível, e a que não tem subgênero conhecido vai para `_Sem Subgenero`. O subgênero de cada faixa sai, nesta ordem:
+**O subgênero vem desligado**: quem atualiza não vê o nível aparecer. Ao ligá-lo, a faixa com subgênero conhecido ganha a pasta (ou a playlist) dele, e a que não tem fica **direto na pasta do gênero**. Se ligar sem a conta do Beatport, o cartão mostra **Conectar conta** ou **Continuar sem conta**.
 
-1. o **sub-gênero do Beatport**, se você conectou a conta e a faixa foi achada (`Tech Trance`, `Neo Rave`, `Speed House`...);
-2. o **qualificador do gênero**, como `Peak Time - Driving` ou `Raw - Deep - Hypnotic` (Techno) e `Main Floor` (Trance);
-3. os apelidos de texto do Soulcrate (`Peak Time Techno` vira `Peak Time`), só com o nível ligado;
-4. senão, `_Sem Subgenero`.
+### O gênero de cada música
 
-O resultado fica no banco do beets (`subgenero_resolvido` e os campos `beatport_*`), **nunca na tag do arquivo**: o Rekordbox continua lendo as tags originais. Por isso o Rekordbox pode ter o nível de subgênero mesmo com o disco sem ele. Sem a conta do Beatport as regras locais cobrem pouco (no teste que motivou o recurso, o Beatport só trazia sub-gênero para cerca de 1 em cada 4 faixas encontradas), e é normal muita coisa cair em `_Sem Subgenero`. Se ligar o subgênero sem conta, o cartão mostra **Conectar conta** ou **Continuar sem conta**.
+Só uma **lista fechada** cria pasta: todos os gêneros e subgêneros do Beatport e alguns acréscimos (Schranz, Industrial e Acid em Hard Techno, Bounce em Techno, Hardcore em Hard Dance, Jazz e Brazilian Music). Ela está em `soulbeet/beets-plugins/beatport-generos.json`, com as traduções dos textos comuns. O gênero e o subgênero de cada faixa saem da primeira fonte que responder:
 
-**A biblioteca que já existe** não é classificada sozinha. Com a conta conectada (ou só com as regras locais), clique em **Classificar a biblioteca**: ele percorre as faixas sem resultado, leva cerca de 2 s por faixa com o Beatport (uns 10 min para 300 faixas) e pode ser interrompido e retomado. Depois use **Reorganizar as pastas**, que mostra a prévia antes de mover, e o arquivo de playlists do Rekordbox se refaz.
+1. a **sua escolha** para a música;
+2. a **sua escolha** para o artista;
+3. o **Beatport**, se você conectou a conta e a faixa foi achada;
+4. a **tag** do arquivo, traduzida para a lista (`Bouncy` vira Techno / Bounce, `Electronic, Techno` vira Techno);
+5. nenhuma: `_Sem Genero`.
+
+A tabela de **Suas músicas** mostra o gênero, o subgênero e a **origem** de cada faixa, e filtra por ela.
+
+**Para escolher você mesmo**, marque as músicas (ou use **Marcar a pasta…** e **Marcar tudo de…**) e clique em **Escolher gênero**. Se todas são do mesmo artista, dá para **valer para tudo dele, inclusive os próximos downloads**; essas regras aparecem em **Organizar**, com **Remover**. **Voltar ao automático** desfaz a escolha. Escolher não move arquivo nenhum.
+
+**Para arrumar as pastas**, **Reorganizar as pastas** (em Cuidar) e **Classificar a biblioteca** (em Organizar) abrem o mesmo passo a passo:
+
+1. **Classificar** recalcula todas as músicas. Com a conta, consulta o Beatport só para as que ele ainda não respondeu (cerca de 2 s por faixa); pode ser interrompido e retomado.
+2. **Revisar**: cada arquivo que mudaria de pasta, de onde para onde, com a origem do gênero e um botão **Corrigir**.
+3. **Confirmar**: só então os arquivos se movem. Cancelar deixa tudo onde está.
+
+O resultado fica no banco do beets, **nunca na tag do arquivo**: o Rekordbox continua lendo as tags originais. As playlists do Rekordbox usam essa classificação, então podem ter o subgênero mesmo com o disco sem ele. As regras por artista ficam em `soulbeet/data/generos-por-artista.json`. Sem a conta do Beatport as tags dizem pouco sobre subgênero, e mesmo com ela o Beatport só o traz para cerca de 1 em cada 4 faixas.
+
+> [!NOTE]
+> **Atualizando da stack 1.5.0 ou anterior?** Gêneros fora da lista perdem a pasta própria, e `_Sem Subgenero` deixa de existir. Nada muda sozinho no disco para o que já está na biblioteca: use **Reorganizar as pastas** e confira a revisão antes de confirmar.
 
 ### Conta Beatport (opcional)
 
-Em **Configurações → Conta Beatport** você pode informar usuário e senha do Beatport, só para o Soulcrate descobrir o subgênero das faixas. É opcional: sem ela tudo funciona, só com as regras locais.
+Em **Configurações → Conta Beatport** você pode informar usuário e senha do Beatport, só para o Soulcrate descobrir o gênero e o subgênero das faixas. É opcional: sem ela tudo funciona, com as suas escolhas e as tags.
 
 - **O que sai do seu computador:** o artista e o título de cada faixa, ligados à sua conta do Beatport. Nada mais, e nada é enviado sem a conta.
-- **O acesso não é oficial.** O Beatport não oferece API pública para isso; o Soulcrate usa o mesmo caminho que o site usa para você entrar. Pode parar de funcionar a qualquer momento (o Soulcrate cai nas regras locais, e nada se perde). Use por sua conta e risco. Os detalhes técnicos estão em [`docs/apis-da-stack.md`](docs/apis-da-stack.md#beatport-subgênero-pela-conta-do-usuário).
+- **O acesso não é oficial.** O Beatport não oferece API pública para isso; o Soulcrate usa o mesmo caminho que o site usa para você entrar. Pode parar de funcionar a qualquer momento (o Soulcrate usa as tags, e nada se perde). Use por sua conta e risco. Os detalhes técnicos estão em [`docs/apis-da-stack.md`](docs/apis-da-stack.md#beatport-subgênero-pela-conta-do-usuário).
 - **Onde a senha fica:** só no `.env` (`BEATPORT_USERNAME` e `BEATPORT_PASSWORD`), como a da conta do Soulseek, e o login guardado em `soulbeet/data/beatport-token.json`. Nada disso vai para os logs nem para o pacote de suporte.
-- **Salvar reinicia o Soulbeet** para ele enxergar a conta. **Testar login** confere o login e faz uma busca; **Desconectar** apaga o usuário, a senha e o login guardado (os subgêneros já descobertos ficam nas faixas).
+- **Salvar reinicia o Soulbeet** para ele enxergar a conta. **Testar login** confere o login e faz uma busca; **Desconectar** apaga o usuário, a senha e o login guardado. As respostas já recebidas ficam guardadas, mas deixam de valer enquanto não houver conta: ao classificar de novo, valem as suas escolhas e as tags.
 
 ## Personalização
 
@@ -719,7 +739,7 @@ Tudo o que o beets faz está em `[soulbeet/config/config.yaml](soulbeet/config/c
 | Quero...                                     | Altere                                                     |
 | -------------------------------------------- | ---------------------------------------------------------- |
 | Outra estrutura de pastas                    | `paths:` (ex.: `'$genero_pasta/$artist - $title'`); gênero, subgênero e artista se escolhem no app |
-| Juntar outra grafia de gênero na mesma pasta | `pastas.apelidos` (ex.: `'Psychedelic': 'Psy-Trance'`)     |
+| Levar outro texto de gênero para uma pasta, até fora da lista | `pastas.apelidos` (ex.: `'Trilha Sonora': 'Trilhas'`)     |
 | Sobrescrever o BPM/tom que já vem no arquivo | `autobpm.force` / `keyfinder.overwrite`                    |
 | Outro gênero de referência para o BPM        | `autobpm.beat_track_kwargs.start_bpm` (125 = house/techno) |
 | Capa maior/menor                             | `embedart.maxwidth`                                        |
@@ -729,7 +749,7 @@ Tudo o que o beets faz está em `[soulbeet/config/config.yaml](soulbeet/config/c
 > [!NOTE]
 > Mantenha `/opt/beets-plugins` em `pluginpath` e `musicbrainz`/`mbtwopass` em `plugins`: o Soulbeet depende deles.
 
-Depois de editar o `config.yaml`, basta reiniciar: `docker compose restart soulbeet`. Mudanças no `Dockerfile` exigem rebuild (`subir.bat`). Depois de mudar `paths:` ou `pastas:`, rode **Suas músicas → Cuidar da biblioteca → Reorganizar as pastas** no app (ou `BEET move`) para reorganizar o que já está na biblioteca.
+Depois de editar o `config.yaml`, basta reiniciar: `docker compose restart soulbeet`. Mudanças no `Dockerfile` exigem rebuild (`subir.bat`). Depois de mudar `paths:` ou `pastas:`, use **Suas músicas → Cuidar da biblioteca → Reorganizar as pastas** no app (ou `BEET move`) para reorganizar o que já está na biblioteca.
 
 ## Estrutura do projeto
 
@@ -744,8 +764,8 @@ soulcrate/                      # repositório (código)
 ├── subir.bat / parar.bat       # sobe / derruba a stack
 ├── validar-config.ps1          # confere o .env e o slskd.yml (usado pelo subir.bat)
 ├── status.bat                  # saúde dos contêineres e plugins
-├── baixar-lista.bat / .ps1     # download em lote
-├── baixar-lista.lib.ps1        # funções do lote sem rede (lista, comparação, catálogo)
+├── baixar-lista.bat            # download em lote
+├── baixar-lista.mjs            # motor do lote (gerado de app/src/motor)
 ├── lista.exemplo.txt           # modelo da lista (copiado para lista.txt na 1ª vez)
 ├── slskd/slskd.example.yml     # modelo (o slskd.yml fica na instalação)
 ├── soulbeet/
@@ -757,7 +777,7 @@ soulcrate/                      # repositório (código)
 │   │                           #   rotas do Navidrome e do Soulbeet, ADRs e img/ (as capturas de tela do README)
 ├── tests/                      # testes (Pester) e o slskd falso usado por eles
 ├── .github/                    # workflows (CI e release do instalador) e modelos de issue
-└── app/                        # app desktop (Electron, React, TypeScript), versão 1.4.0
+└── app/                        # app desktop (Electron, React, TypeScript), versão 1.5.0
     ├── src/main/               # processo principal: entrada, IPC, janela, bandeja e menu
     │   ├── services/           #   um serviço por assunto (Docker, lote, biblioteca, configuração, atualização…)
     │   ├── infra/              #   peças sem regra de negócio: processos, parsers do Docker, segredos, log, .zip
@@ -792,7 +812,7 @@ Para desenvolver ou rodar os testes, veja o [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Download em lote a fundo
 
-Esta parte detalha o que o `baixar-lista.ps1` faz por baixo do `baixar-lista.bat`: a ordem das buscas, os filtros de cada arquivo, como ler a tela, os relatórios, o diagnóstico das faixas que não vieram e todas as opções. Para o uso básico, veja [Download em lote](#download-em-lote).
+Esta parte detalha o que o `baixar-lista.mjs` faz por baixo do `baixar-lista.bat`: a ordem das buscas, os filtros de cada arquivo, como ler a tela, os relatórios, o diagnóstico das faixas que não vieram e todas as opções. Para o uso básico, veja [Download em lote](#download-em-lote).
 
 ### Como o script escolhe o arquivo
 
@@ -1146,10 +1166,10 @@ Plugins do beets ativos (`soulbeet/config/config.yaml`): `musicbrainz`, `mbtwopa
 | -------------- | --------------- | --------------------------------------------------------------------- |
 | Docker Engine  | `29.8.2`        | Docker Desktop com Compose v2 (`docker compose`, sem hífen)           |
 | Docker Compose | `5.5.1`         | v2 ou mais novo (o que vem no Docker Desktop)                         |
-| PowerShell     | `5.1` (Windows) | 5.1 no Windows, ou `pwsh` 7+ no Linux/macOS para o `baixar-lista.ps1` |
-| Node.js        | `24.15`         | Só para desenvolver: testes de integração e o app (`app/.nvmrc`)      |
+| PowerShell     | `5.1` (Windows) | 5.1 no Windows (o `subir.bat` confere a configuração e o lote não deixa o PC dormir)  |
+| Node.js        | `24.15`         | 24+ para rodar o `baixar-lista.mjs` sem o app; e para desenvolver (`app/.nvmrc`) |
 | Electron       | `44.x`          | O app (`app/package.json`), com React 19 e TypeScript; já vem no instalador |
-| App Soulcrate  | `1.4.0`         | Versão própria, independente da `VERSION` da stack (`app/package.json`) |
+| App Soulcrate  | `1.5.0`         | Versão própria, independente da `VERSION` da stack (`app/package.json`) |
 
 
 > [!TIP]

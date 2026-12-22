@@ -59,6 +59,10 @@ class Subcommand:
         self.func = None
 
 
+class UserError(Exception):
+    """O erro que o beets mostra como `error: ...`, saindo com código 1."""
+
+
 class ItemFalso(dict):
     """Faixa de brinquedo: os campos são chaves; `store()` só conta quantas vezes gravou no banco."""
 
@@ -66,16 +70,32 @@ class ItemFalso(dict):
         super().__init__(campos)
         self.gravacoes = 0
 
+    @property
+    def id(self):
+        return self["id"]
+
+    @property
+    def path(self):
+        return self["path"]
+
+    def destination(self):
+        return self["destino"]
+
     def store(self):
         self.gravacoes += 1
 
 
 class BibliotecaFalsa:
+    directory = b"/music"
+
     def __init__(self, itens):
         self._itens = list(itens)
 
     def items(self, consulta=None):
         return list(self._itens)
+
+    def get_item(self, id_):
+        return next((i for i in self._itens if i.get("id") == id_), None)
 
 
 class TarefaFalsa:
@@ -96,6 +116,7 @@ def instalar():
     plugins.BeetsPlugin = BeetsPlugin
     ui = types.ModuleType("beets.ui")
     ui.Subcommand = Subcommand
+    ui.UserError = UserError
     beets.plugins = plugins
     beets.ui = ui
     sys.modules["beets"] = beets

@@ -17,7 +17,6 @@ import {
   NIVEIS_PADRAO,
   niveisEmOrdem,
   ORGANIZACAO_PADRAO,
-  SEM_SUBGENERO,
   textoDasOrganizacoes,
   type NiveisDaOrganizacao,
 } from '../../src/shared/organizacao';
@@ -129,7 +128,6 @@ describe('as escolhas gravadas', () => {
     expect(niveisEmOrdem({ subgenero: false, artista: true })).toEqual(['genero', 'artista']);
     expect(niveisEmOrdem({ subgenero: true, artista: false })).toEqual(['genero', 'subgenero']);
     expect(niveisEmOrdem({ subgenero: true, artista: true })).toEqual(['genero', 'subgenero', 'artista']);
-    expect(SEM_SUBGENERO).toBe('_Sem Subgenero');
   });
 });
 
