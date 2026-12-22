@@ -253,7 +253,7 @@ export class SuporteService {
           `lotes/${f.nome}`,
           lido.cortado ? `[…início cortado: só o fim do arquivo]\r\n${lido.texto}` : lido.texto,
         );
-        // o erro do PowerShell daquela execução, quando houve (costuma explicar um lote que nem começou)
+        // o erro daquela execução, quando houve (costuma explicar um lote que nem começou)
         const id = f.nome.replace(/^execucao-/, '').replace(/\.log$/i, '');
         const erro = await lerFim(join(lotes, `erro-${id}.log`), MAX_BYTES_POR_ARQUIVO);
         if (erro && erro.texto.trim()) incluir(`lotes/erro-${id}.log`, erro.texto);

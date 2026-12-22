@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// slskd falso para testes do baixar-lista.ps1 (e, depois, do app).
+// slskd falso para os testes do motor do lote e do app.
 //
 // Implementa só o pedaço da API v0 que o script usa: aplicação, compartilhamento,
 // buscas e transferências. As buscas respondem com os arquivos de um catálogo JSON

@@ -6,21 +6,34 @@ O **app desktop** e a **stack** (Docker Compose, scripts e configuração do bee
 
 ## Não lançado
 
-Traz a lista fechada de gêneros, a escolha do gênero pelo DJ e a stack 1.6.0 ([ADR 0008](docs/adr/0008-lista-fechada-de-generos-e-subgeneros.md)).
+Traz a lista fechada de gêneros, a escolha do gênero pelo DJ ([ADR 0008](docs/adr/0008-lista-fechada-de-generos-e-subgeneros.md)), o motor do download em lote em TypeScript ([ADR 0009](docs/adr/README.md)) e a stack 1.7.0.
 
 ### Adicionado
 
+- **Aviso ao instalar ou desinstalar durante um lote:** continuar encerra o lote, e a lista segue na próxima vez.
 - **Escolher o gênero das músicas.** Em **Suas músicas**, marque faixas, uma pasta ou um artista e escolha o gênero e o subgênero da lista. A sua escolha vence o Beatport e a tag; **Voltar ao automático** a desfaz. Para um artista, pode valer também para os próximos downloads: a regra fica em `soulbeet/data/generos-por-artista.json` e aparece em **Organizar**, com **Remover**. Nada é gravado nas tags.
 - **De onde veio o gênero.** A tabela mostra gênero, subgênero e origem de cada faixa (DJ, Beatport exata ou aproximada, tag, sem classificação) e filtra por origem.
 - **Classificar e reorganizar num passo a passo só.** Classificar, revisar cada arquivo que mudaria de pasta, corrigir ali mesmo e confirmar. Só a confirmação move arquivos, e só os que você revisou: se algo mudou nesse meio tempo, o app pede para revisar de novo.
 
 ### Mudado
 
+- **O download em lote tem um motor novo (stack 1.7.0)**, o `baixar-lista.mjs`, usado pelo app e pelo `baixar-lista.bat`. Opções, códigos de saída, relatórios, memória das listas e eventos continuam os mesmos. Um parâmetro com nome errado agora é recusado, em vez de ignorado.
+- **Sem o app instalado, o lote passa a exigir o Node.js 24 ou mais novo**, inclusive no Linux e no macOS.
 - **Só a lista cria pasta de gênero (stack 1.6.0).** Todos os gêneros e subgêneros do Beatport, mais Jazz, Brazilian Music e alguns subgêneros (Schranz, Industrial e Acid em Hard Techno, Bounce em Techno, Hardcore em Hard Dance). Outros textos são traduzidos (`Gabber` vira Hard Dance / Hardcore, `Electronic, Techno` vira Techno) ou vão para `_Sem Genero`. A tradução vale com o subgênero ligado ou desligado. Para um nome fora da lista, `pastas.apelidos` no `config.yaml` continua valendo.
 - **Faixa sem subgênero conhecido fica direto na pasta do gênero:** `_Sem Subgenero` deixa de ser pasta no disco e playlist no Rekordbox.
 - **Classificar recalcula todas as músicas** com o que se sabe agora, sem repetir consulta ao Beatport já respondida. Com a conta desconectada, as respostas guardadas deixam de valer.
 - **As playlists do Rekordbox** usam o gênero da classificação, e não o nome da pasta em que o arquivo ainda está.
 - O que já está no disco **não muda de lugar sozinho** ao atualizar: use **Reorganizar as pastas**. As faixas que já estão na Coleção do Rekordbox aparecem como não encontradas até você apontar o lugar novo.
+
+### Removido
+
+- **Os scripts `baixar-lista.ps1` e `baixar-lista.lib.ps1`.** Quem os chamava direto passa a usar o `baixar-lista.bat` ou `node baixar-lista.mjs`, com os mesmos parâmetros. O app não apaga os que já estão na pasta do Soulcrate: pode apagá-los à mão. O `PowerShell` continua sendo usado pelo `subir.bat` para conferir a configuração.
+
+### Corrigido
+
+- **"Nenhuma compatível" para faixa que só existe em outro formato.** Em buscas com centenas de arquivos, o download em lote podia não notar que a faixa apareceu num formato recusado (MP3 320, por exemplo). Agora o relatório avisa, e a opção para aceitá-lo aparece.
+- **Faixa baixada e não importada.** O slskd avisa que o download terminou antes de terminar de mover o arquivo, e o lote marcava a faixa como "baixada" sem mandá-la para a biblioteca. Agora ele espera o arquivo chegar inteiro. Para as que ficaram assim, os arquivos continuam na pasta de downloads.
+- **"Iniciar lote" logo depois de abrir o app** podia mostrar "Não dá para ligar a stack agora" com a stack no ar. Agora o diálogo diz que está conferindo e acompanha a stack: assim que o slskd responde, o lote começa.
 
 ## App 1.4.0 (2026-11-25)
 

@@ -1,4 +1,4 @@
-// Opções do baixar-lista.ps1 que o app expõe (README, "Opções"): padrões iguais aos do script, receitas, e a
+// Opções do baixar-lista.mjs que o app expõe (README, "Opções"): padrões iguais aos do script, receitas, e a
 // montagem dos argumentos. Só aceita as opções conhecidas: nada do renderer vira argumento sem passar por aqui.
 import { DURACAO_MINIMA_MAX, VERSOES_PADRAO, versoesValidas } from './versoes.js';
 

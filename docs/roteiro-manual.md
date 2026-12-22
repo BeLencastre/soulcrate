@@ -53,6 +53,8 @@
 - [ ] A faixa com título errado cai no **Histórico → diagnóstico** com o motivo certo; o "talvez seja" corrige a linha com um clique, e **Tentar de novo** baixa a faixa.
 - [ ] **Parar** no meio gera o `resultado-*.txt` e o `nao-baixadas-*.txt`, e rodar de novo continua de onde parou.
 - [ ] **Fechar o app no meio de um lote:** o lote continua (confira em Serviços → slskd), e o painel volta de onde estava ao reabrir.
+- [ ] O `baixar-lista.bat` da pasta roda o motor pela janela, com os acentos certos, com o app instalado.
+- [ ] Com um lote rodando, abrir o instalador (ou desinstalar) **avisa** antes de encerrar; cancelar deixa o lote seguir. Sem lote, não há aviso.
 - [ ] **Suspender o PC** durante um lote e retomar: o lote segue (ou termina com a explicação no resultado), sem travar o app.
 - [ ] Rodar a **mesma lista** pelo `baixar-lista.bat` enquanto o app a executa é **recusado** com a mensagem clara (código de saída 5).
 - [ ] Uma lista rodada pelo `.bat` aparece no Histórico do app.
@@ -170,12 +172,13 @@ Para não repetir à mão o que o CI faz a cada push (`.github/workflows/ci.yml`
 | --- | --- |
 | Instalar → atualizar por cima → desinstalar, com os instaladores de verdade, sem perder a pasta do Soulcrate nem os dados do app | Job `instalador`: `app/scripts/testar-instalador.ps1` |
 | O app instalado abre, o preload e o IPC respondem (`--smoke-test`) | Job `instalador` |
-| Assistente, ligar/desligar/reconstruir, lote de 30 faixas com o PowerShell e o `baixar-lista.ps1` de verdade contra um slskd falso, histórico, diagnóstico, biblioteca com um "beets" falso | `app/tests/e2e/` |
+| Assistente, ligar/desligar/reconstruir, lote de 30 faixas pelo app, comparado com o motor rodado direto, contra um slskd falso, histórico, diagnóstico, biblioteca com um "beets" falso | `app/tests/e2e/` |
 | Importar playlist: reconhecimento do link, leitores de cada streaming (com respostas gravadas), revisão, lista gerada e "Atualizar da playlist", sem sair para a internet | `app/tests/shared/playlists.test.ts`, `app/tests/main/playlists-service.test.ts`, `app/tests/e2e/playlist.spec.ts` |
 | Acessibilidade (axe-core, WCAG 2.1 AA) em todas as telas, nos dois temas, e navegação por teclado | `app/tests/e2e/acessibilidade.spec.ts` |
 | Atualização do app e dos arquivos da stack (contra um `electron-updater` de mentira) | `app/tests/main/` e `app/tests/e2e/fase-6-7.spec.ts` |
 | Segredos fora do pacote de suporte, do renderer e dos logs | `app/tests/main/` |
-| O script do lote: leitura da lista, filtros, relatórios, parada segura, trava e códigos de saída | `tests/` (Pester, no PowerShell 5.1 e no 7) |
+| O motor do lote: regras, laço, trava, adaptadores, relatórios, parada segura e códigos de saída | `app/tests/motor/` |
+| O `validar-config.ps1` e a codificação dos arquivos | `tests/` (Pester, no PowerShell 5.1 e no 7) |
 
 ## Registro de execuções
 

@@ -294,7 +294,7 @@ export interface SoulcrateApi {
     importFile(): Promise<ListaRef | null>;
     /** arquivo solto na janela: os bytes vão para o main, que grava na pasta do Soulcrate */
     importBytes(nome: string, bytes: Uint8Array): Promise<ListaRef>;
-    /** `baixar-lista.ps1 -SoAnalisar` na lista salva (P5) */
+    /** `baixar-lista.mjs -SoAnalisar` na lista salva (P5) */
     analyze(nome: string, opcoes: OpcoesAnalise): Promise<ResultadoAnalise>;
     /** cria uma lista com o texto dado (playlist importada); o nome ganha `-2`, `-3`… se já existe */
     createWithText(nome: string, texto: string): Promise<ListaRef>;

@@ -429,7 +429,7 @@ test('arquivos da stack: troca o que ninguém editou, mantém o que o usuário e
   await expect
     .poll(() => readFileSync(join(amb.projeto, 'docker-compose.yml')).equals(doRepositorio('docker-compose.yml')))
     .toBe(true);
-  expect(readFileSync(join(amb.projeto, 'baixar-lista.ps1')).equals(doRepositorio('baixar-lista.ps1'))).toBe(true);
+  expect(readFileSync(join(amb.projeto, 'baixar-lista.mjs')).equals(doRepositorio('baixar-lista.mjs'))).toBe(true);
   expect(readFileSync(join(amb.projeto, 'VERSION'), 'utf8').trim()).toBe(versaoDoApp);
   // o que o usuário editou ficou como estava, com a versão nova ao lado
   expect(readFileSync(join(amb.projeto, 'soulbeet', 'config', 'config.yaml'), 'utf8')).toBe(
@@ -481,7 +481,7 @@ test('arquivos da stack: uma pasta que o app só adotou (sem manifesto, como um 
   await irParaConfiguracoes(janela, 'Sobre');
   await expect(janela.getByTestId('arquivos-da-stack')).toContainText('quem a atualiza é quem a criou');
   expect(readFileSync(join(amb.projeto, 'docker-compose.yml'), 'utf8')).toBe(antes);
-  expect(existsSync(join(amb.projeto, 'baixar-lista.ps1'))).toBe(false);
+  expect(existsSync(join(amb.projeto, 'baixar-lista.mjs'))).toBe(false);
   expect(existsSync(join(amb.projeto, '.soulcrate'))).toBe(false);
 });
 
@@ -500,12 +500,12 @@ test('arquivos da stack esperam um lote terminar para entrar', async () => {
   // com o lote rodando, nada muda na pasta e o Início diz que está esperando
   await expect(janela.getByTestId('arquivos-da-stack-esperando')).toBeVisible();
   expect(readFileSync(join(amb.projeto, 'docker-compose.yml'), 'utf8')).toBe(composeAntigo);
-  expect(existsSync(join(amb.projeto, 'baixar-lista.ps1'))).toBe(false);
+  expect(existsSync(join(amb.projeto, 'baixar-lista.mjs'))).toBe(false);
   await capturar(janela, 'f7-05-arquivos-esperando-lote');
 
   // o lote termina: a atualização entra sozinha, sem reabrir o app
   lote.terminar();
-  await expect.poll(() => existsSync(join(amb.projeto, 'baixar-lista.ps1')), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => existsSync(join(amb.projeto, 'baixar-lista.mjs')), { timeout: 30_000 }).toBe(true);
   expect(readFileSync(join(amb.projeto, 'docker-compose.yml')).equals(doRepositorio('docker-compose.yml'))).toBe(true);
   await expect(janela.getByTestId('aviso-arquivos-da-stack')).toBeVisible();
 });

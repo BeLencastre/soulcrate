@@ -1,5 +1,5 @@
 // Gera as capturas de tela do README (docs/img/*.png). Não é um teste do app: é o mesmo app de verdade (Electron), com o
-// baixar-lista.ps1 e o PowerShell de verdade, contra o dublê do docker e o slskd falso, com DADOS DE DEMONSTRAÇÃO
+// motor do lote (baixar-lista.mjs) de verdade, contra o dublê do docker e o slskd falso, com DADOS DE DEMONSTRAÇÃO
 // (nenhuma conta, pasta ou biblioteca sua aparece). Rode com `npm run capturas` e confira o resultado antes de commitar.
 import { mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -165,7 +165,7 @@ test('capturas: lista, opções, execução, histórico e diagnóstico', async (
   slskd = await iniciarSlskdFalso(amb, remotos);
   writeFileSync(join(amb.projeto, 'set-sexta.txt'), LISTA);
 
-  const extras = { ...ambienteDoLote(amb, slskd), SOULCRATE_DUBLE_LIXEIRA: '1', SOULCRATE_DUBLE_ATUALIZADOR: '1' };
+  const extras = { ...ambienteDoLote(slskd), SOULCRATE_DUBLE_LIXEIRA: '1', SOULCRATE_DUBLE_ATUALIZADOR: '1' };
   aberto = await abrirApp(amb, extras);
   const { janela } = aberto;
 

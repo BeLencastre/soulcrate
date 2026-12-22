@@ -1,5 +1,5 @@
 // Etapa 1 do lote (protótipo "Baixar lista · Lista"): editor da lista com a pré-visualização ao lado (gerada pelo
-// próprio baixar-lista.ps1, com debounce), importação (arquivo ou playlist de streaming), listas recentes, retomada e
+// próprio baixar-lista.mjs, com debounce), importação (arquivo ou playlist de streaming), listas recentes, retomada e
 // o botão de iniciar. Igual nos dois modos (os textos do Modo DJ, os recursos do Modo Dev).
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';

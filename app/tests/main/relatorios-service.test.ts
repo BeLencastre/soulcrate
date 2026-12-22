@@ -105,7 +105,12 @@ function criar(): RelatoriosService {
     );
     return OK();
   });
-  const listas = new ListasService({ executor, agora: () => AGORA });
+  const listas = new ListasService({
+    executor,
+    agora: () => AGORA,
+    node: 'soulcrate.exe',
+    motorDoApp: null,
+  });
   return new RelatoriosService({
     projeto: () => ({ dir, origem: 'configurada' }),
     agora: () => AGORA,
@@ -239,7 +244,12 @@ describe('listar', () => {
       agora: () => AGORA,
       processoVivo: () => false,
       pastas: () => ({ musica: null, downloads: null }),
-      listas: new ListasService({ executor: new ExecutorFalso(() => OK()), agora: () => AGORA }),
+      listas: new ListasService({
+        executor: new ExecutorFalso(() => OK()),
+        agora: () => AGORA,
+        node: 'soulcrate.exe',
+        motorDoApp: null,
+      }),
       descartar: () => Promise.resolve(),
       aoErro: () => undefined,
     });
@@ -355,8 +365,8 @@ describe('caminhos que o app abre', () => {
 });
 
 describe('número da linha na lista', () => {
-  it('pede ao script a posição das faixas que não vieram', async () => {
-    escrever('baixar-lista.ps1', '# script');
+  it('pede ao motor a posição das faixas que não vieram', async () => {
+    escrever('baixar-lista.mjs', '// motor');
     escrever('lista.txt', '# c\r\nAzyr - No Escape\r\nVendex - Plague\r\nFulano Inexistente - Nada Aqui\r\n');
     linhasDaAnalise = [
       { sourceLine: 2, key: 'azyr no escape' },
@@ -377,7 +387,7 @@ describe('corrigir pela sugestão ("talvez seja")', () => {
   const ID = '20261010-100000';
   /** uma execução com "Vendex - Plage" (erro de digitação) que o catálogo do artista corrige */
   function montar(lista = '# minha lista\r\nAzyr - No Escape\r\nVendex - Plage\r\nOutro - Faixa\r\n') {
-    escrever('baixar-lista.ps1', '# script');
+    escrever('baixar-lista.mjs', '// motor');
     escrever('lista.txt', lista);
     escrever(
       `lotes/eventos-${ID}.jsonl`,

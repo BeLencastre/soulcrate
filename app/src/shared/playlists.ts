@@ -286,7 +286,7 @@ const RE_HD = /\s*[([](?:hd|hq|4k|explicit|clean)[)\]]/gi;
 /** "(Remastered 2015)", "- Remasterizado": o lote não procura pela remasterização */
 const RE_REMASTER =
   /\s*(?:[([][^()[\]]*\bremaster(?:ed|izad[oa])?\b[^()[\]]*[)\]]|\s-\s[^-]*\bremaster(?:ed|izad[oa])?\b.*$)/gi;
-/** "Título - X Remix" (como o Spotify escreve) vira "Título (X Remix)", a mesma regra do baixar-lista.ps1 para CSV */
+/** "Título - X Remix" (como o Spotify escreve) vira "Título (X Remix)", a mesma regra do baixar-lista.mjs para CSV */
 const RE_MIX_COM_TRACO = /\s+-\s+((?:[^-]*?)\b(?:Remix|Mix|Edit|Version|Rework|Dub|VIP|Bootleg)\b.*)$/i;
 
 export function limparTitulo(titulo: string): string {

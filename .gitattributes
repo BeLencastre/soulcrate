@@ -14,6 +14,9 @@ Dockerfile text eol=lf
 
 * text=auto
 
+# Motor do lote empacotado (app/scripts/motor.mjs): sempre LF, para a conferência comparar igual
+baixar-lista.mjs text eol=lf
+
 # App: sempre LF, inclusive no checkout do Windows (o Prettier confere o fim de linha)
 app/** text=auto eol=lf
 

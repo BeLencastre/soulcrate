@@ -92,7 +92,7 @@ describe('decidirAcao', () => {
     expect(exigeReconstruir('docker-compose.yml')).toBe(true);
     expect(exigeReconstruir('soulbeet/Dockerfile')).toBe(true);
     expect(exigeReconstruir('soulbeet/config/config.yaml')).toBe(true);
-    expect(exigeReconstruir('baixar-lista.ps1')).toBe(false);
+    expect(exigeReconstruir('baixar-lista.mjs')).toBe(false);
     expect(exigeReconstruir('README.md')).toBe(false);
   });
 });
@@ -111,7 +111,7 @@ describe('StackAtualizacaoService', () => {
 
   it('substitui o que ninguém editou, copia o que sumiu e atualiza o manifesto e a versão', async () => {
     criarVersaoDoApp('1.1.0', {
-      'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0',
+      'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0',
       'soulbeet/Dockerfile': 'Dockerfile@1.1.0',
     });
     rmSync(p(dir, 'subir.bat')); // o usuário apagou um arquivo
@@ -121,18 +121,18 @@ describe('StackAtualizacaoService', () => {
     expect(r.ok && r.resultado).toMatchObject({
       versaoAnterior: '1.0.0',
       versaoNova: '1.1.0',
-      atualizados: ['VERSION', 'baixar-lista.ps1', 'soulbeet/Dockerfile'],
+      atualizados: ['VERSION', 'baixar-lista.mjs', 'soulbeet/Dockerfile'],
       copiados: ['subir.bat'],
       mantidos: [],
       precisaReconstruir: true,
       dispensado: false,
     });
-    expect(ler(dir, 'baixar-lista.ps1')).toBe('baixar-lista.ps1@1.1.0');
+    expect(ler(dir, 'baixar-lista.mjs')).toBe('baixar-lista.mjs@1.1.0');
     expect(ler(dir, 'VERSION')).toBe('1.1.0\n');
     expect(ler(dir, 'subir.bat')).toBe('subir.bat@1.0.0');
     expect(manifesto().versaoDaStack).toBe('1.1.0');
-    expect(manifesto().arquivos['baixar-lista.ps1']).toBeDefined();
-    expect(existsSync(p(dir, 'baixar-lista.ps1.soulcrate-tmp'))).toBe(false);
+    expect(manifesto().arquivos['baixar-lista.mjs']).toBeDefined();
+    expect(existsSync(p(dir, 'baixar-lista.mjs.soulcrate-tmp'))).toBe(false);
     // e a pasta passa a estar em dia
     expect(await s.estado()).toMatchObject({ pendente: false, versaoDaPasta: '1.1.0' });
     expect(await s.aplicar()).toEqual({ ok: true, resultado: null, esperando: false });
@@ -142,13 +142,13 @@ describe('StackAtualizacaoService', () => {
     gravar(dir, 'soulbeet/config/config.yaml', 'meu beets personalizado');
     criarVersaoDoApp('1.1.0', {
       'soulbeet/config/config.yaml': 'beets novo do app',
-      'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0',
+      'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0',
     });
     const s = servico();
     const r = await s.aplicar();
     expect(r.ok && r.resultado).toMatchObject({
       mantidos: ['soulbeet/config/config.yaml'],
-      atualizados: expect.arrayContaining(['baixar-lista.ps1']),
+      atualizados: expect.arrayContaining(['baixar-lista.mjs']),
     });
     expect(ler(dir, 'soulbeet/config/config.yaml')).toBe('meu beets personalizado');
     expect(ler(dir, 'soulbeet/config/config.yaml.novo')).toBe('beets novo do app');
@@ -169,7 +169,7 @@ describe('StackAtualizacaoService', () => {
 
   it('o usuário editou um arquivo que o app não mudou: nada a fazer, nem .novo', async () => {
     gravar(dir, 'subir.bat', 'meu subir.bat');
-    criarVersaoDoApp('1.1.0', { 'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0' });
+    criarVersaoDoApp('1.1.0', { 'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0' });
     await servico().aplicar();
     expect(ler(dir, 'subir.bat')).toBe('meu subir.bat');
     expect(existsSync(p(dir, 'subir.bat.novo'))).toBe(false);
@@ -213,34 +213,34 @@ describe('StackAtualizacaoService', () => {
   });
 
   it('um lote rodando (ou ligar/desligar em curso) adia a atualização, sem mexer em nada', async () => {
-    criarVersaoDoApp('1.1.0', { 'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0' });
+    criarVersaoDoApp('1.1.0', { 'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0' });
     const s = servico();
     ocupado.lote = true;
     expect(await s.estado()).toMatchObject({ pendente: true, esperando: true });
     expect(await s.aplicar()).toEqual({ ok: true, resultado: null, esperando: true });
-    expect(ler(dir, 'baixar-lista.ps1')).toBe('baixar-lista.ps1@1.0.0');
+    expect(ler(dir, 'baixar-lista.mjs')).toBe('baixar-lista.mjs@1.0.0');
     ocupado = { lote: false, operacao: true };
     expect(await s.aplicar()).toEqual({ ok: true, resultado: null, esperando: true });
     ocupado.operacao = false;
     const r = await s.aplicar();
-    expect(r.ok && r.resultado?.atualizados).toContain('baixar-lista.ps1');
+    expect(r.ok && r.resultado?.atualizados).toContain('baixar-lista.mjs');
   });
 
   it('uma pasta que o app só adotou (clone do Git, sem manifesto) nunca é atualizada', async () => {
     rmSync(p(dir, ARQUIVO_MANIFESTO));
-    criarVersaoDoApp('1.1.0', { 'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0' });
+    criarVersaoDoApp('1.1.0', { 'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0' });
     const s = servico();
     expect(await s.estado()).toMatchObject({ gerenciada: false, motivoSemGestao: 'pasta-existente', pendente: false });
     expect(await s.aplicar()).toEqual({ ok: true, resultado: null, esperando: false });
-    expect(ler(dir, 'baixar-lista.ps1')).toBe('baixar-lista.ps1@1.0.0');
+    expect(ler(dir, 'baixar-lista.mjs')).toBe('baixar-lista.mjs@1.0.0');
   });
 
   it('manifesto corrompido: o app não arrisca e não mexe em nada', async () => {
     writeFileSync(p(dir, ARQUIVO_MANIFESTO), '{ isto não é json');
-    criarVersaoDoApp('1.1.0', { 'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0' });
+    criarVersaoDoApp('1.1.0', { 'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0' });
     expect(await servico().estado()).toMatchObject({ gerenciada: false, motivoSemGestao: 'pasta-existente' });
     await servico().aplicar();
-    expect(ler(dir, 'baixar-lista.ps1')).toBe('baixar-lista.ps1@1.0.0');
+    expect(ler(dir, 'baixar-lista.mjs')).toBe('baixar-lista.mjs@1.0.0');
   });
 
   it('sem pasta do Soulcrate, ou sem os arquivos no app, não há gestão', async () => {
@@ -297,7 +297,7 @@ describe('StackAtualizacaoService', () => {
   });
 
   it('o aviso fica até ser dispensado', async () => {
-    criarVersaoDoApp('1.1.0', { 'baixar-lista.ps1': 'baixar-lista.ps1@1.1.0' });
+    criarVersaoDoApp('1.1.0', { 'baixar-lista.mjs': 'baixar-lista.mjs@1.1.0' });
     const s = servico();
     await s.aplicar();
     expect((await s.estado()).aviso).toMatchObject({ versaoNova: '1.1.0', dispensado: false });

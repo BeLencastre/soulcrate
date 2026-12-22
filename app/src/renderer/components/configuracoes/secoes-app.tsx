@@ -60,7 +60,8 @@ function GrupoDeOpcoes<T extends string>({
 
 /**
  * As preferências do app: interruptores, onde abrir as Web UIs e o tema. Gravam na hora (sem "Salvar"). Iguais nos
- * dois modos; o modo se troca só na barra lateral (ou Ctrl+Shift+D).
+ * dois modos, menos o motor do lote, que é detalhe técnico e fica só no Modo Dev; o modo se troca só na barra lateral
+ * (ou Ctrl+Shift+D).
  */
 export function SecaoAplicativo() {
   const { data, isError, refetch } = useSettings();

@@ -971,6 +971,8 @@ export const msg = {
       ligarEComecar: 'Ligar e começar',
       ligandoTitulo: 'Ligando a stack…',
       ligandoCorpo: 'Esperando os serviços ficarem saudáveis. O lote começa sozinho em seguida.',
+      conferindoTitulo: 'Conferindo a stack…',
+      conferindoCorpo: 'Um instante: o app ainda está vendo se o slskd responde.',
       naoDaTitulo: 'Não dá para ligar a stack agora',
       naoDaCorpo: (motivo: string) =>
         `${motivo}. Resolva isso no Início e volte aqui; sua lista e seus ajustes ficam como estão.`,
@@ -2159,7 +2161,7 @@ export const msg = {
     },
     loteNaoIniciou: {
       titulo: 'Não consegui iniciar o lote',
-      mensagem: 'O PowerShell não chegou a rodar o baixar-lista.ps1. Os detalhes explicam o motivo.',
+      mensagem: 'O lote não chegou a começar. Os detalhes explicam o motivo.',
     },
     loteSlskdFora: {
       titulo: 'O slskd não respondeu',

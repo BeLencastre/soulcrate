@@ -274,7 +274,13 @@ async function principal(): Promise<void> {
   };
 
   // download em lote (Fase 3)
-  const listas = new ListasService({ executor, agora: Date.now });
+  // quem roda o lote e a análise: o motor em TypeScript (o próprio app como Node) que roda com o app fechado (ADR 0009)
+  const listas = new ListasService({
+    executor,
+    agora: Date.now,
+    node: process.execPath,
+    motorDoApp: origemStack,
+  });
   // importação de playlist (só playlists públicas, pelo link): a única conexão do app com os streamings
   // (nos testes ponta a ponta, as respostas vêm de um arquivo: nada sai para a internet)
   const playlistsDuble = !app.isPackaged ? process.env[VAR_PLAYLISTS_DUBLE] : undefined;
@@ -302,6 +308,8 @@ async function principal(): Promise<void> {
   };
   const lote = new LoteService({
     lancador: new LancadorReal(),
+    node: process.execPath,
+    motorDoApp: origemStack,
     projeto,
     // sem sondagem ainda (atualizadoEm 0) não dá para dizer que está fora: o próprio script confere (código 3)
     slskdNoAr: () => health.atual.atualizadoEm === 0 || servicoSaudavel(servicoDe(health.atual, 'slskd')),

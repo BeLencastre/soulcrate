@@ -158,7 +158,7 @@ export class DockerService {
 
   /**
    * `docker compose exec -T <serviço> ...` (sem TTY: o status.bat rodava num console, o app não). `workdir` é o `-w`
-   * (o baixar-lista.ps1 roda o beets em `/data`).
+   * (o baixar-lista.mjs roda o beets em `/data`).
    */
   exec(
     dir: string,

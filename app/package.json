@@ -17,6 +17,7 @@
     "preview": "electron-vite preview",
     "icones": "node scripts/gerar-icones.mjs",
     "capturas": "npm run build && playwright test -c playwright.capturas.config.ts",
+    "motor": "node scripts/motor.mjs",
     "stack:preparar": "node scripts/preparar-stack.mjs",
     "pack:dir": "npm run stack:preparar && npm run build && electron-builder --dir",
     "dist": "npm run stack:preparar && npm run build && electron-builder --win nsis --publish never",
