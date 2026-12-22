@@ -1,6 +1,8 @@
-# Protocolo do download em lote (`baixar-lista.ps1`)
+# Protocolo do download em lote
 
 Referência de como um programa (o app do Soulcrate, ou qualquer outro) controla e acompanha o download em lote sem interpretar o texto da tela. Para o uso pelo `baixar-lista.bat`, veja o [README](../README.md#download-em-lote): **sem os parâmetros abaixo, o script se comporta exatamente como antes**.
+
+Há dois motores com o mesmo contrato ([ADR 0009](adr/0009-motor-do-lote-em-typescript.md)): o `baixar-lista.mjs` (TypeScript, o padrão) e o `baixar-lista.ps1` (PowerShell, a volta). Parâmetros, códigos de saída, eventos, arquivos de `lotes/` e a trava são os mesmos; onde este documento diz "script", vale para os dois. A única diferença de entrada: o motor novo recusa um parâmetro que não conhece (código `1`), e o script o ignora.
 
 Exemplos reais de tudo o que está aqui ficam em [`app/tests/fixtures/lote/`](../app/tests/fixtures/lote/), gerados por [`tests/Gerar-Fixtures.ps1`](../tests/Gerar-Fixtures.ps1).
 
@@ -29,11 +31,18 @@ Sem os dois, a versão segue a regra de sempre. A linha que pede um mix (`(Azyr 
 ## Como rodar a partir de outro programa
 
 ```text
+node <pasta>\baixar-lista.mjs
+  -Lista <lista> -IdExecucao <id> -Eventos lotes\eventos-<id>.jsonl -ArquivoParada lotes\parar-<id>.flag [opções]
+```
+
+O `node` precisa ser 24 ou mais novo. O `Soulcrate.exe` instalado serve, com a variável `ELECTRON_RUN_AS_NODE=1`. Pelo script:
+
+```text
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File <pasta>\baixar-lista.ps1
   -Lista <lista> -IdExecucao <id> -Eventos lotes\eventos-<id>.jsonl -ArquivoParada lotes\parar-<id>.flag [opções]
 ```
 
-- Chame o `.ps1` direto: o `.bat` tem `pause` e abre o Bloco de Notas.
+- Chame o motor ou o `.ps1` direto: o `.bat` tem `pause` e abre o Bloco de Notas.
 - Escolha o `-IdExecucao` antes de iniciar: assim todos os nomes de arquivo são conhecidos de antemão (tabela abaixo).
 - Para a execução sobreviver ao fechamento do programa que a iniciou, inicie o processo destacado e mande stdout/stderr para um **arquivo**, não para um pipe.
 - Para parar, crie o arquivo de `-ArquivoParada` (o conteúdo não importa). **Não mate o processo**: isso pula a gravação dos relatórios e deixa a trava para trás. A trava abandonada é reconhecida e ignorada na próxima execução, mas os relatórios daquela execução se perdem.
@@ -67,7 +76,7 @@ O evento `run.start` traz esses caminhos em `files`; o `run.end` traz só os que
 
 ## Trava
 
-Ao começar, o script cria `lotes/estado-<lista>.lock` com uma linha `PID<TAB>início<TAB>id` e a apaga ao terminar, também quando há erro, parada ou Ctrl+C. Se a trava já existe e o PID nela é de um processo `powershell`/`pwsh` vivo, o script se recusa a rodar (código `5`). Se o processo não existe mais, a trava é considerada abandonada e substituída. Vale tanto para o app quanto para o `.bat`.
+Ao começar, o script cria `lotes/estado-<lista>.lock` com uma linha `PID<TAB>início<TAB>id` (o motor novo acrescenta `<TAB>processo`, o nome do executável: `node` ou `Soulcrate`) e a apaga ao terminar, também quando há erro, parada ou Ctrl+C. Se a trava já existe e o PID nela é de um processo vivo que se chama `powershell`, `pwsh` ou o nome da quarta coluna, o script se recusa a rodar (código `5`). Se o processo não existe mais, a trava é considerada abandonada e substituída. Vale entre o app e o `.bat` e entre os dois motores.
 
 ## Eventos
 
@@ -92,7 +101,7 @@ Regras:
 
 | `type` | Quando | Campos |
 | --- | --- | --- |
-| `run.start` | Lista lida, trava obtida | `id`, `pid`, `list`, `listName`, `total` (faixas únicas), `options` (todas as opções do lote, com os valores efetivos), `files`, `powershell` |
+| `run.start` | Lista lida, trava obtida | `id`, `pid`, `list`, `listName`, `total` (faixas únicas), `options` (todas as opções do lote, com os valores efetivos), `files`, `powershell` (vazio no motor novo), `engine` (só no motor novo: `name` = `typescript`, `version` da stack e `node`) |
 | `run.skip` | Depois de conferir estado e biblioteca | `alreadyDone`, `inLibrary`, `toProcess`, `libraryChecked` |
 | `catalog.progress` | Conferência no MusicBrainz (no início, a cada faixa e no fim) | `done`, `total` |
 | `catalog.result` | Resultado de cada faixa conferida | `key`, `line`, `result` (`OK`, `CORRIGIDO`, `NAO EXISTE`, `NAO CONFIRMADO`, `SEM DADOS`, `INDISPONIVEL`), `searchLine` (linha usada na busca, se corrigida), `similar` (títulos parecidos), `detail` |

@@ -11,6 +11,7 @@ O Soulcrate é um app desktop para Windows (Electron, React e TypeScript, em `ap
 | Onde | O quê |
 | --- | --- |
 | `app/src/shared/` | Contratos e modelos que main e renderer compartilham: IPC, estados, catálogo de erros e mensagens, protocolo do lote. Não depende de Node nem de DOM. |
+| `app/src/motor/` | O motor do download em lote, sem Electron, empacotado em `baixar-lista.mjs` (`npm run motor`): `regras/` puras, `lote/` o laço, `adaptadores/` rede, disco e beets |
 | `app/src/main/services/` | Regras de negócio, um serviço por assunto |
 | `app/src/main/infra/` | Adaptadores sem regra de negócio: processos, parsers do Docker, segurança e filtro de segredos, log, .zip |
 | `app/src/preload/` | `window.soulcrate`, a única API que o renderer enxerga |

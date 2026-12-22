@@ -15,13 +15,22 @@ cd app && npm run test:e2e                                # app: ponta a ponta (
 
 | Arquivo | O que cobre |
 | --- | --- |
+| `tests/baixar-lista.casos.Tests.ps1` | Os casos das regras sem rede (`app/tests/fixtures/lote/regras.json`), que o `app/tests/motor/regras.test.ts` também lê |
 | `tests/baixar-lista.lib.Tests.ps1` | Limpeza e leitura da lista, comparação de arquivos, formato, grafia e catálogo, com os exemplos do README |
-| `tests/baixar-lista.Integracao.Tests.ps1` | O lote inteiro contra um slskd falso: relatórios, eventos, parada segura, trava, códigos de saída, análise |
+| `tests/baixar-lista.Integracao.Tests.ps1` | O lote inteiro (nos dois motores) contra um slskd falso: relatórios, eventos, parada segura, trava, códigos de saída, análise |
 | `tests/validar-config.Tests.ps1` | Regras do `.env` e do `slskd.yml` (casos em `app/tests/fixtures/config/casos.json`) |
 | `tests/Repositorio.Tests.ps1` | Codificação: `.ps1` com acento precisa de BOM; `.bat` só com ASCII |
 | `tests/soulbeet/test_pastas.py` | Nome das pastas do beets (`pastas.py`): primeiro artista e gênero unificado. Roda com `python -m unittest discover -s tests/soulbeet` (Python 3.11+, sem o contêiner) |
 
-**Mudou o `baixar-lista.ps1`?** Sem os parâmetros novos (`-Eventos`, `-ArquivoParada`, `-IdExecucao`, `-SoAnalisar`), a tela e os arquivos de `lotes/` precisam continuar iguais. Se o protocolo de eventos mudar, atualize [`docs/eventos-lote.md`](docs/eventos-lote.md), os tipos em `app/src/shared/` e regenere as fixtures:
+**Mudou o download em lote?** Enquanto os dois motores existirem ([ADR 0009](docs/adr/0009-motor-do-lote-em-typescript.md)), toda mudança vai nos dois: `app/src/motor/` e `baixar-lista.ps1`/`baixar-lista.lib.ps1`. Depois de mexer em `app/src/motor/`, rode `npm run motor` e commite o `baixar-lista.mjs` gerado (um teste confere). Os testes de integração rodam contra o motor novo com:
+
+```powershell
+$env:SOULCRATE_TESTE_MOTOR = 'typescript'; powershell -File tests\Invoke-Testes.ps1; $env:SOULCRATE_TESTE_MOTOR = $null
+```
+
+As regras sem rede têm os casos num arquivo só, lido pelos dois: mudou uma, ajuste `tests/CasosRegras.ps1` e rode `powershell -File tests\Gerar-Casos-Regras.ps1`.
+
+Sem os parâmetros novos (`-Eventos`, `-ArquivoParada`, `-IdExecucao`, `-SoAnalisar`), a tela e os arquivos de `lotes/` precisam continuar iguais. Se o protocolo de eventos mudar, atualize [`docs/eventos-lote.md`](docs/eventos-lote.md), os tipos em `app/src/shared/` e regenere as fixtures:
 
 ```bash
 powershell -File tests\Gerar-Fixtures.ps1

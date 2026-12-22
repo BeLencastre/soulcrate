@@ -317,7 +317,7 @@ Confira se está tudo de pé com `status.bat` (ou `docker compose ps`). Cada ser
 
 ## O app desktop
 
-O app (Windows, feito em Electron) é uma camada de orquestração e visualização sobre a mesma stack: a busca, os filtros e a escolha do arquivo continuam no `baixar-lista.ps1`, e a organização das faixas continua no beets. Por isso dá para **alternar entre o app e os `.bat`** na mesma pasta, sem perder nada: usam o mesmo `.env`, os mesmos `lotes/` e o mesmo estado das listas. A mesma lista não roda duas vezes ao mesmo tempo, nem entre o app e o `.bat`.
+O app (Windows, feito em Electron) é uma camada de orquestração e visualização sobre a mesma stack: a busca, os filtros e a escolha do arquivo são do motor do lote (`baixar-lista.mjs`, o mesmo do `.bat`), e a organização das faixas continua no beets. Por isso dá para **alternar entre o app e os `.bat`** na mesma pasta, sem perder nada: usam o mesmo `.env`, os mesmos `lotes/` e o mesmo estado das listas. A mesma lista não roda duas vezes ao mesmo tempo, nem entre o app e o `.bat`.
 
 ### Modo DJ e Modo Dev
 
@@ -459,7 +459,9 @@ Use o Soulbeet para faixas avulsas ou quando quiser escolher o arquivo na mão. 
 
 ## Download em lote
 
-O `baixar-lista.bat` (que chama o `baixar-lista.ps1`) lê uma lista de faixas, busca cada uma no slskd, escolhe o melhor arquivo, baixa em paralelo e importa no beets. No app, a tela **Baixar lista** roda o mesmo script, com editor, opções e painel ao vivo; o que está abaixo vale para os dois.
+O `baixar-lista.bat` lê uma lista de faixas, busca cada uma no slskd, escolhe o melhor arquivo, baixa em paralelo e importa no beets. No app, a tela **Baixar lista** roda o mesmo motor, com editor, opções e painel ao vivo; o que está abaixo vale para os dois.
+
+O motor do lote é o `baixar-lista.mjs`, escrito em TypeScript ([ADR 0009](docs/adr/0009-motor-do-lote-em-typescript.md)). O `.bat` o roda com o próprio app, se instalado, ou com o Node.js 24 ou mais novo; sem nenhum dos dois, usa o script `baixar-lista.ps1`, que continua na pasta com as mesmas opções e os mesmos arquivos. No app, se o motor novo der problema, troque em **Configurações → Aplicativo → Motor do download em lote** (Modo Dev).
 
 ### Escrevendo a lista
 
@@ -519,11 +521,14 @@ Cloudy - Yeah (Cloudy Remix)
   baixar-lista.bat minhas.txt -Paralelo 8 -AceitarAacAiff
   ```
 - **No app:** tela **Baixar lista** → escolha ou cole a lista → **Ajustes** → iniciar.
-- **Linux/macOS:** `pwsh ./baixar-lista.ps1 -Lista lista.txt`.
+- **Linux/macOS:** `node ./baixar-lista.mjs -Lista lista.txt` (Node.js 24 ou mais novo) ou `pwsh ./baixar-lista.ps1 -Lista lista.txt`.
+- **Pelo script PowerShell**, se o motor novo der problema no Windows: `powershell -ExecutionPolicy Bypass -File baixar-lista.ps1 -Lista lista.txt`.
 
 O Docker precisa estar no ar (o `.bat` avisa se não estiver). Pode **fechar a janela no meio**: ao rodar de novo a mesma lista, ele continua de onde parou. Downloads já enfileirados no slskd continuam por lá. Enquanto roda, o PC não entra em suspensão.
 
 A **mesma lista não roda duas vezes ao mesmo tempo**: se você abrir o `baixar-lista.bat` com uma lista que já está rodando em outra janela, ele avisa e sai. Listas diferentes podem rodar juntas (mas dividem o limite de buscas do Soulseek). Se a janela foi fechada à força, a trava é ignorada na próxima vez.
+
+**Instalar ou desinstalar o app durante um lote encerra o lote**, porque o motor roda dentro do app. O instalador avisa antes; os relatórios daquela execução se perdem, e a lista continua de onde parou na próxima vez. A atualização automática espera o lote terminar.
 
 **O que acontece, em ordem:**
 
@@ -760,8 +765,9 @@ soulcrate/                      # repositório (código)
 ├── subir.bat / parar.bat       # sobe / derruba a stack
 ├── validar-config.ps1          # confere o .env e o slskd.yml (usado pelo subir.bat)
 ├── status.bat                  # saúde dos contêineres e plugins
-├── baixar-lista.bat / .ps1     # download em lote
-├── baixar-lista.lib.ps1        # funções do lote sem rede (lista, comparação, catálogo)
+├── baixar-lista.bat            # download em lote
+├── baixar-lista.mjs            # motor do lote (gerado de app/src/motor)
+├── baixar-lista.ps1 / .lib.ps1 # motor anterior, em PowerShell (a volta)
 ├── lista.exemplo.txt           # modelo da lista (copiado para lista.txt na 1ª vez)
 ├── slskd/slskd.example.yml     # modelo (o slskd.yml fica na instalação)
 ├── soulbeet/
@@ -1162,8 +1168,8 @@ Plugins do beets ativos (`soulbeet/config/config.yaml`): `musicbrainz`, `mbtwopa
 | -------------- | --------------- | --------------------------------------------------------------------- |
 | Docker Engine  | `29.8.2`        | Docker Desktop com Compose v2 (`docker compose`, sem hífen)           |
 | Docker Compose | `5.5.1`         | v2 ou mais novo (o que vem no Docker Desktop)                         |
-| PowerShell     | `5.1` (Windows) | 5.1 no Windows, ou `pwsh` 7+ no Linux/macOS para o `baixar-lista.ps1` |
-| Node.js        | `24.15`         | Só para desenvolver: testes de integração e o app (`app/.nvmrc`)      |
+| PowerShell     | `5.1` (Windows) | 5.1 no Windows (mantém o PC acordado durante o lote), ou `pwsh` 7+ para o `baixar-lista.ps1` |
+| Node.js        | `24.15`         | 24+ para rodar o `baixar-lista.mjs` sem o app; e para desenvolver (`app/.nvmrc`) |
 | Electron       | `44.x`          | O app (`app/package.json`), com React 19 e TypeScript; já vem no instalador |
 | App Soulcrate  | `1.4.0`         | Versão própria, independente da `VERSION` da stack (`app/package.json`) |
 
