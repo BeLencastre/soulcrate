@@ -6,6 +6,8 @@ O **app desktop** e a **stack** (Docker Compose, scripts e configuração do bee
 
 ## Não lançado
 
+## App 1.5.0 (2026-12-22)
+
 Traz a lista fechada de gêneros, a escolha do gênero pelo DJ ([ADR 0008](docs/adr/0008-lista-fechada-de-generos-e-subgeneros.md)), o motor do download em lote em TypeScript ([ADR 0009](docs/adr/README.md)) e a stack 1.7.0.
 
 ### Adicionado

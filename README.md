@@ -17,7 +17,7 @@ flowchart LR
     D --> E[Rekordbox, pendrive, CDJ/XDJ]
 ```
 
-> **Status:** o **app desktop para Windows** está na versão `1.4.0` e a stack (Docker Compose, scripts e configuração do beets) na `1.5.0` (veja o [`CHANGELOG.md`](CHANGELOG.md)). O instalador está na página de [Releases](https://github.com/BeLencastre/soulcrate/releases) (veja [Instalação pelo app](#instalação-pelo-app-windows)). Os `.bat` continuam funcionando em qualquer caso.
+> **Status:** o **app desktop para Windows** está na versão `1.5.0` e a stack (Docker Compose, scripts e configuração do beets) na `1.7.0` (veja o [`CHANGELOG.md`](CHANGELOG.md)). O instalador está na página de [Releases](https://github.com/BeLencastre/soulcrate/releases) (veja [Instalação pelo app](#instalação-pelo-app-windows)). Os `.bat` continuam funcionando sem ele (o `baixar-lista.bat` precisa então do Node.js 24 ou mais novo).
 
 ![O app do Soulcrate: a tela Baixar lista, com o editor e a pré-visualização do que o lote vai ler](docs/img/03-lista.png)
 
@@ -777,7 +777,7 @@ soulcrate/                      # repositório (código)
 │   │                           #   rotas do Navidrome e do Soulbeet, ADRs e img/ (as capturas de tela do README)
 ├── tests/                      # testes (Pester) e o slskd falso usado por eles
 ├── .github/                    # workflows (CI e release do instalador) e modelos de issue
-└── app/                        # app desktop (Electron, React, TypeScript), versão 1.4.0
+└── app/                        # app desktop (Electron, React, TypeScript), versão 1.5.0
     ├── src/main/               # processo principal: entrada, IPC, janela, bandeja e menu
     │   ├── services/           #   um serviço por assunto (Docker, lote, biblioteca, configuração, atualização…)
     │   ├── infra/              #   peças sem regra de negócio: processos, parsers do Docker, segredos, log, .zip
@@ -1169,7 +1169,7 @@ Plugins do beets ativos (`soulbeet/config/config.yaml`): `musicbrainz`, `mbtwopa
 | PowerShell     | `5.1` (Windows) | 5.1 no Windows (o `subir.bat` confere a configuração e o lote não deixa o PC dormir)  |
 | Node.js        | `24.15`         | 24+ para rodar o `baixar-lista.mjs` sem o app; e para desenvolver (`app/.nvmrc`) |
 | Electron       | `44.x`          | O app (`app/package.json`), com React 19 e TypeScript; já vem no instalador |
-| App Soulcrate  | `1.4.0`         | Versão própria, independente da `VERSION` da stack (`app/package.json`) |
+| App Soulcrate  | `1.5.0`         | Versão própria, independente da `VERSION` da stack (`app/package.json`) |
 
 
 > [!TIP]
