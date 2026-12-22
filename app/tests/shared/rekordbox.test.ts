@@ -30,7 +30,10 @@ const faixa = (id: number, arquivo: string, extra: Partial<FaixaDaBiblioteca> = 
   formato: 'FLAC',
   arquivo,
   semGenero: false,
+  classificado: null,
   subgenero: null,
+  origem: null,
+  artistaPrincipal: extra.artista ?? 'Azyr',
   ...extra,
 });
 
@@ -173,7 +176,8 @@ describe('a árvore', () => {
         {
           nome: 'Techno',
           ids: [3, 1, 4, 2],
-          filhos: [folha('_Sem Subgenero', [4]), folha('Hard Techno', [3]), folha('Peak Time', [1, 2])],
+          // a sem subgênero não ganha playlist própria: está em Todas
+          filhos: [folha('Hard Techno', [3]), folha('Peak Time', [1, 2])],
         },
       ]);
       expect(de(SUBGENERO_E_ARTISTA)).toEqual([
@@ -181,11 +185,34 @@ describe('a árvore', () => {
           nome: 'Techno',
           ids: [3, 1, 4, 2],
           filhos: [
-            { nome: '_Sem Subgenero', ids: [4], filhos: [folha('Luciid', [4])] },
             { nome: 'Hard Techno', ids: [3], filhos: [folha('Azyr', [3])] },
+            // sem subgênero: o artista fica direto no gênero, como no disco
+            folha('Luciid', [4]),
             { nome: 'Peak Time', ids: [1, 2], filhos: [folha('Azyr', [1]), folha('Vendex', [2])] },
           ],
         },
+      ]);
+    });
+
+    it('o gênero e o subgênero vêm da classificação, não da pasta em que o arquivo ainda está', () => {
+      const f = faixa(1, 'Bouncy/Azyr/Power.flac', { classificado: 'Techno', subgenero: 'Bounce', origem: 'tag' });
+      expect(montarArvore([f], [], SUBGENERO_E_ARTISTA).generos).toEqual([
+        { nome: 'Techno', ids: [1], filhos: [{ nome: 'Bounce', ids: [1], filhos: [folha('Azyr', [1])] }] },
+      ]);
+    });
+
+    it('nenhuma faixa do gênero com subgênero: o gênero é uma playlist simples', () => {
+      expect(montarArvore([faixa(1, 'House/A/x.flac')], [], SUBGENERO).generos).toEqual([folha('House', [1])]);
+    });
+
+    it('um artista com o nome de um subgênero vizinho ganha um sufixo', () => {
+      const mistas = [
+        faixa(1, 'Trap/Trap/A/x.flac', { artista: 'A', subgenero: 'Trap' }),
+        faixa(2, 'Trap/Trap/y.flac', { artista: 'Trap' }),
+      ];
+      expect(montarArvore(mistas, [], SUBGENERO_E_ARTISTA).generos[0]?.filhos?.map((n) => n.nome)).toEqual([
+        'Trap',
+        'Trap (artista)',
       ]);
     });
 
@@ -200,6 +227,10 @@ describe('a árvore', () => {
       expect(artistaDaPasta('Techno/_Sem Subgenero/Azyr/No Escape.flac')).toBe('Azyr');
       expect(artistaDaPasta('Techno/Peak Time/Azyr - No Escape.flac', 'Peak Time')).toBe('Azyr');
       expect(artistaDaPasta('Techno/_Sem Subgenero/Azyr - No Escape.flac')).toBe('Azyr');
+      // a classificação mudou e o arquivo ainda está na pasta do subgênero antigo
+      expect(artistaDaPasta('Techno/Raw/Azyr/No Escape.flac', 'Bounce', 'Azyr')).toBe('Azyr');
+      expect(artistaDaPasta('Techno/Raw/Azyr - No Escape.flac', 'Bounce', 'Azyr')).toBe('Azyr');
+      expect(artistaDaPasta('Techno/Azyr/Azyr - No Escape.flac', 'Bounce', 'Azyr')).toBe('Azyr');
       // sem subgênero no disco, a segunda pasta continua sendo o artista
       expect(artistaDaPasta('Techno/Azyr/No Escape.flac', 'Peak Time')).toBe('Azyr');
       expect(artistaDaPasta('Techno/Azyr/No Escape.flac')).toBe('Azyr');
@@ -377,14 +408,6 @@ describe('o XML', () => {
         '              <TRACK Key="1" />',
         '              <TRACK Key="2" />',
         '            </NODE>',
-        '            <NODE Type="0" Name="_Sem Subgenero" Count="2">',
-        '              <NODE Type="1" Name="Todas" KeyType="0" Entries="1">',
-        '                <TRACK Key="2" />',
-        '              </NODE>',
-        '              <NODE Type="1" Name="Vendex" KeyType="0" Entries="1">',
-        '                <TRACK Key="2" />',
-        '              </NODE>',
-        '            </NODE>',
         '            <NODE Type="0" Name="Peak Time" Count="2">',
         '              <NODE Type="1" Name="Todas" KeyType="0" Entries="1">',
         '                <TRACK Key="1" />',
@@ -392,6 +415,9 @@ describe('o XML', () => {
         '              <NODE Type="1" Name="Azyr" KeyType="0" Entries="1">',
         '                <TRACK Key="1" />',
         '              </NODE>',
+        '            </NODE>',
+        '            <NODE Type="1" Name="Vendex" KeyType="0" Entries="1">',
+        '              <TRACK Key="2" />',
         '            </NODE>',
         '          </NODE>',
         '        </NODE>',

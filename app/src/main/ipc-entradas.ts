@@ -3,6 +3,7 @@
 import { ehTarefaDeManutencao, type TarefaManutencao } from '@shared/biblioteca';
 import type { ConfigEntrada, EntradaPasta, LoginNavidrome, OpcoesSetup, PastasConfig } from '@shared/configuracao';
 import type { ArquivoRelatorio, CriterioLimpeza } from '@shared/historico';
+import type { EscolhaDeGenero } from '@shared/generos';
 import type { FinalidadePasta } from '@shared/ipc';
 import {
   ehIdDeExecucao,
@@ -234,5 +235,32 @@ export function exigirTokenOuNulo(valor: unknown): string | null {
 
 export function exigirIdDeFaixa(valor: unknown): number {
   if (typeof valor !== 'number' || !Number.isSafeInteger(valor) || valor < 0) throw new Error('Faixa inválida.');
+  return valor;
+}
+
+/** Uma biblioteca de DJ não passa disto; acima, é entrada estranha. */
+const LIMITE_FAIXAS = 200_000;
+
+export function exigirIdsDeFaixas(valor: unknown): number[] {
+  if (!Array.isArray(valor) || valor.length === 0 || valor.length > LIMITE_FAIXAS) throw new Error('Faixas inválidas.');
+  return [...new Set(valor.map(exigirIdDeFaixa))];
+}
+
+/** Só o formato: se o gênero e o subgênero são da lista, quem confere é o `GenerosService`. */
+export function exigirEscolhaDeGenero(bruto: unknown): EscolhaDeGenero {
+  const o = objeto(bruto, 'escolha');
+  return {
+    genero: exigirNomeCurto(o.genero, 'genero'),
+    subgenero: o.subgenero === null ? null : exigirNomeCurto(o.subgenero, 'subgenero'),
+  };
+}
+
+export const exigirArtista = (valor: unknown): string => exigirNomeCurto(valor, 'artista');
+
+function exigirNomeCurto(valor: unknown, campo: string): string {
+  // eslint-disable-next-line no-control-regex -- caracteres de controle não existem num nome
+  if (typeof valor !== 'string' || !valor.trim() || valor.length > 300 || /[\u0000-\u001f]/.test(valor)) {
+    throw new Error(`Campo inválido: ${campo}.`);
+  }
   return valor;
 }

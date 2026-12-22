@@ -3,10 +3,18 @@
 // ficam aqui, sem React, para os testes conferirem.
 import { useQuery } from '@tanstack/react-query';
 import { create } from 'zustand';
-import type { ParadoEmDownloads, TarefaManutencao } from '@shared/biblioteca';
+import {
+  pastaDaFaixa,
+  type FaixaDaBiblioteca,
+  type ParadoEmDownloads,
+  type TarefaManutencao,
+} from '@shared/biblioteca';
 import type { AppError } from '@shared/erros';
+import { chaveDoArtista, type OrigemDaClassificacao } from '@shared/generos';
 import { rotuloDoMomento } from '@shared/historico';
 import type { MainEvent } from '@shared/ipc';
+import { msg } from '@shared/mensagens';
+import { msgDj } from '@shared/mensagens-dj';
 import { api } from './api';
 
 /** Todas as consultas da biblioteca começam por aqui: um `invalidateQueries` com esta chave refaz todas. */
@@ -24,6 +32,41 @@ export const CHAVE_ORGANIZACAO = [...CHAVE_BIBLIOTECA, 'organizacao'] as const;
 export function useOrganizacao() {
   return useQuery({ queryKey: CHAVE_ORGANIZACAO, queryFn: () => api.library.organization(), retry: false });
 }
+
+/** A lista fechada de gêneros e as regras por artista (ADR 0008), lidas dos arquivos da pasta do Soulcrate. */
+export const CHAVE_GENEROS = [...CHAVE_BIBLIOTECA, 'generos'] as const;
+
+export function useGeneros() {
+  return useQuery({ queryKey: CHAVE_GENEROS, queryFn: () => api.library.genres(), retry: false });
+}
+
+/** "Techno / Bounce"; a tag, para a faixa que ainda não foi classificada; o texto de "sem gênero" quando não há. */
+export function rotuloDaClassificacao(f: FaixaDaBiblioteca): string {
+  if (f.semGenero) return msg.biblioteca.semGenero;
+  return [f.classificado ?? f.genero, f.subgenero].filter(Boolean).join(' / ');
+}
+
+export function rotuloDaOrigem(origem: OrigemDaClassificacao | null, dj: boolean): string {
+  return (dj ? msgDj.biblioteca.origem : msg.biblioteca.genero.origem)[origem ?? 'pendente'];
+}
+
+/** O artista principal comum às faixas; null quando há mais de um. */
+export function artistaDaSelecao(faixas: readonly FaixaDaBiblioteca[]): string | null {
+  const primeiro = faixas[0]?.artistaPrincipal;
+  if (!primeiro) return null;
+  return faixas.every((f) => chaveDoArtista(f.artistaPrincipal) === chaveDoArtista(primeiro)) ? primeiro : null;
+}
+
+/** As pastas que contêm todas as faixas, da mais ampla à mais funda: `['Techno', 'Techno/Azyr']`. */
+export function pastasDaSelecao(faixas: readonly FaixaDaBiblioteca[]): string[] {
+  const [primeira, ...outras] = faixas.map((f) => pastaDaFaixa(f).split('/').filter(Boolean));
+  if (!primeira) return [];
+  const comum = primeira.findIndex((parte, i) => outras.some((p) => p[i] !== parte));
+  const partes = comum < 0 ? primeira : primeira.slice(0, comum);
+  return partes.map((_, i) => partes.slice(0, i + 1).join('/'));
+}
+
+export const estaNaPasta = (f: FaixaDaBiblioteca, pasta: string): boolean => f.arquivo.startsWith(`${pasta}/`);
 
 /** As abas da lateral da Biblioteca, na ordem em que aparecem; a aberta fica no endereço (`?painel=`). */
 export const PAINEIS = ['cuidar', 'organizacao', 'rekordbox', 'compartilhar'] as const;

@@ -232,6 +232,9 @@ interface FaixaFalsa {
   bitrate: string;
   arquivo: string;
   calcular?: { bpm?: number; tom?: string };
+  classificado: string;
+  subgenero?: string;
+  origem: string;
 }
 
 const faixa = (
@@ -248,6 +251,8 @@ const faixa = (
   bpm,
   tom,
   generos: 'Hard Techno',
+  classificado: 'Hard Techno',
+  origem: 'beatport-exata',
   formato: 'FLAC',
   bitrate: '1000kbps',
   arquivo: `Hard Techno/${artista}/${titulo}.flac`,
@@ -255,14 +260,23 @@ const faixa = (
 });
 
 const BIBLIOTECA: FaixaFalsa[] = [
-  faixa(1, 'Azyr', 'No Escape', 150, 'Am'),
-  faixa(2, 'Azyr', 'Power', 152, 'Gm'),
+  faixa(1, 'Azyr', 'No Escape', 150, 'Am', { subgenero: 'Schranz', origem: 'dj-artista' }),
+  faixa(2, 'Azyr', 'Power', 152, 'Gm', { subgenero: 'Schranz', origem: 'dj-artista' }),
   faixa(3, 'Charlie Sparks', 'Tatakai', null, 'Fm', { calcular: { bpm: 140 } }),
-  faixa(4, 'Creeds', 'Push Up (Original Mix)', 148, 'Cm'),
-  faixa(5, 'Luciid', 'Bye Bye', 145, 'Dm', { generos: '', arquivo: '_Sem Genero/Luciid/Bye Bye.flac' }),
-  faixa(6, 'Novah', 'ACID', 155, 'Em', { generos: 'Acid Techno', arquivo: 'Acid Techno/Novah/ACID.flac' }),
+  faixa(4, 'Creeds', 'Push Up (Original Mix)', 148, 'Cm', {
+    classificado: 'Techno',
+    subgenero: 'Bounce',
+    origem: 'dj',
+  }),
+  faixa(5, 'Luciid', 'Bye Bye', 145, 'Dm', {
+    generos: '',
+    classificado: '_Sem Genero',
+    origem: 'nenhuma',
+    arquivo: '_Sem Genero/Luciid/Bye Bye.flac',
+  }),
+  faixa(6, 'Novah', 'ACID', 155, 'Em', { generos: 'Acid Techno', subgenero: 'Acid', origem: 'tag' }),
   faixa(7, 'RIOT CODE', 'Direct It To The Roof (Azyr Remix)', 150, 'Bm'),
-  faixa(8, 'Vendex', 'Abaddon', 154, 'Am'),
+  faixa(8, 'Vendex', 'Abaddon', 154, 'Am', { origem: 'beatport-aproximada' }),
   faixa(9, 'Vendex', 'Plague', 150, null, { calcular: { tom: 'Gm' } }),
   faixa(10, 'Vendex', 'Vengeance Of The Masked', 147, 'Dm', {
     formato: 'MP3 320',

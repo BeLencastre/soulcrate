@@ -125,6 +125,29 @@ Entre as cinco respostas, a melhor vira `exata` (artista e mix conferem), `aprox
 
 **Para repetir o teste:** rode `beet beatport-testar` no contêiner do Soulbeet com a conta conectada (é o que o botão **Testar login** faz) e confira o código. Se o fluxo mudou, ajuste `beatport_cliente.py`, o servidor falso dos testes (`tests/soulbeet/`) e este documento juntos.
 
+## Classificação: os subcomandos do plugin `pastas`
+
+O app fala com o plugin `soulbeet/beets-plugins/pastas.py` por subcomandos do beets, com `docker compose exec` e os argumentos em lista ([ADR 0008](adr/0008-lista-fechada-de-generos-e-subgeneros.md)). Mudou um lado, mude o outro: quem lê é `app/src/shared/biblioteca.ts` e `app/src/main/services/biblioteca-service.ts`.
+
+| Subcomando | O que faz | Saída (stdout) |
+| --- | --- | --- |
+| `beatport-testar` | testa a conta | `soulcrate-beatport: ok` ou o código do erro |
+| `beatport-classificar` | recalcula todas as faixas e consulta o Beatport só para as que faltam; retomável | `soulcrate-beatport: total=N conta=0\|1`, linhas `soulcrate-beatport: n/N Gênero / Subgênero\|-` e `soulcrate-beatport: fim classificadas=N mudaram=N dj=N beatport=N tag=N sem-genero=N sem-subgenero=N freio=0\|1` |
+| `genero-recalcular` | recalcula todas as faixas, sem rede | `soulcrate-genero: ok=N` (N = quantas mudaram) |
+| `genero-escolher GENERO SUBGENERO\|- ID...` | grava a escolha do DJ; fora da lista, falha com código 1 | `soulcrate-genero: ok=N` |
+| `genero-desfazer ID...` | apaga a escolha do DJ | `soulcrate-genero: ok=N` |
+| `genero-revisar` | só lê: os arquivos que `beet move` mudaria de lugar | `soulcrate-mudanca: {"id": 1, "para": "Techno/Azyr/No Escape.mp3"}` por arquivo e `soulcrate-mudanca: fim=N`; sem a linha `fim`, ou com outra conta, a saída está incompleta |
+
+Com um plugin antigo, o beets responde `error: unknown command '...'` e código 1; o app explica que os arquivos da stack precisam ser atualizados.
+
+**Campos no banco do beets** (nunca na tag): `genero_resolvido`, `subgenero_resolvido` (vazio quando não há), `origem_resolvida` (`dj`, `dj-artista`, `beatport-exata`, `beatport-aproximada`, `tag` ou `nenhuma`) e a escolha do DJ em `genero_manual` e `subgenero_manual`.
+
+**Regras por artista:** o app grava e o plugin lê `soulbeet/data/generos-por-artista.json` (`/data` no contêiner). Uma regra fora da lista é ignorada. O artista é comparado sem diferenciar maiúsculas nem espaços repetidos.
+
+```json
+{ "versao": 1, "artistas": [{ "artista": "Azyr", "genero": "Hard Techno", "subgenero": "Schranz" }] }
+```
+
 ## Como repetir o teste
 
 1. Suba um Navidrome e um Soulbeet descartáveis, sem volumes (a imagem do Soulbeet é a que o `soulbeet/Dockerfile` constrói; as rotas aparecem no log de inicialização, `Registering: ...`).

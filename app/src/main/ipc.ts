@@ -32,7 +32,10 @@ import {
   exigirEntradaPasta,
   exigirFiltro,
   exigirFinalidade,
+  exigirArtista,
+  exigirEscolhaDeGenero,
   exigirIdDeFaixa,
+  exigirIdsDeFaixas,
   exigirInicioDeLote,
   exigirLinkDePlaylist,
   exigirLogin,
@@ -64,6 +67,7 @@ import type { LogsService } from './services/logs-service';
 import type { OperacoesService } from './services/operacoes-service';
 import type { PastaService } from './services/pasta-service';
 import type { PlaylistsService } from './services/playlists-service';
+import type { GenerosService } from './services/generos-service';
 import type { OrganizacaoService } from './services/organizacao-service';
 import type { RekordboxService } from './services/rekordbox-service';
 import type { RelatoriosService } from './services/relatorios-service';
@@ -96,6 +100,7 @@ export interface ContextoIpc {
   relatorios: RelatoriosService;
   biblioteca: BibliotecaService;
   organizacao: OrganizacaoService;
+  generos: GenerosService;
   rekordbox: RekordboxService;
   slskd: SlskdService;
   sobre: SobreService;
@@ -475,6 +480,14 @@ export function registrarIpc(ctx: ContextoIpc): void {
   tratar('library:organization', () => ctx.organizacao.estado());
   tratar('library:setOrganization', (_e, alvo, niveis) =>
     ctx.organizacao.definir(exigirAlvoDaOrganizacao(alvo), exigirNiveisDaOrganizacao(niveis)),
+  );
+  tratar('library:genres', () => ctx.generos.estado());
+  tratar('library:chooseGenre', (_e, ids, escolha) =>
+    ctx.generos.escolher(exigirIdsDeFaixas(ids), exigirEscolhaDeGenero(escolha)),
+  );
+  tratar('library:undoGenre', (_e, ids) => ctx.generos.desfazer(exigirIdsDeFaixas(ids)));
+  tratar('library:setArtistRule', (_e, artista, escolha) =>
+    ctx.generos.definirRegra(exigirArtista(artista), escolha === null ? null : exigirEscolhaDeGenero(escolha)),
   );
   tratar('rekordbox:state', () => ctx.rekordbox.estado());
   tratar('rekordbox:generate', () => ctx.rekordbox.gerar());

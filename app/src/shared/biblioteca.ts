@@ -1,6 +1,7 @@
 // Biblioteca (Fase 5): tipos e regras puras compartilhadas entre o main (que fala com o beets) e o renderer (que mostra
 // a tabela). Nada aqui toca em disco, em Docker ou em React, para os testes conferirem sem nenhum dos três.
 import type { AppError } from './erros.js';
+import { ehOrigem, type OrigemDaClassificacao } from './generos.js';
 import { normalizar } from './texto.js';
 
 // ---------------------------------------------------------------- Modelo
@@ -13,19 +14,24 @@ export interface FaixaDaBiblioteca {
   /** null quando o beets guarda 0 (sem BPM) */
   bpm: number | null;
   tom: string | null;
-  /** o primeiro gênero (o que dá nome à pasta); null quando não há */
+  /** o primeiro gênero da tag do arquivo, como foi escrito; null quando não há */
   genero: string | null;
   /** FLAC, WAV, MP3 320... */
   formato: string;
   /** caminho relativo a `music/`, com `/` (`Hard Techno/Azyr/No Escape.flac`) */
   arquivo: string;
-  /** a pasta raiz é `_Sem Genero` */
+  /** nenhuma fonte diz um gênero da lista (ou, se ainda não foi classificada, falta a tag ou a pasta é `_Sem Genero`) */
   semGenero: boolean;
   /**
-   * O subgênero que o plugin `pastas.py` decidiu (campo `subgenero_resolvido` do banco do beets, nunca da tag; ADR
-   * 0007), já com o nome seguro de pasta. null quando a faixa ainda não passou pelo resolvedor (importada antes).
+   * A classificação que o plugin `pastas.py` guardou no banco do beets, nunca na tag (ADR 0008): o gênero da lista
+   * fechada (ou `_Sem Genero`), o subgênero e de onde vieram. `origem` null = a faixa ainda não foi classificada.
    */
+  classificado: string | null;
+  /** null = sem subgênero conhecido: a faixa fica direto na pasta do gênero */
   subgenero: string | null;
+  origem: OrigemDaClassificacao | null;
+  /** o primeiro artista, como o plugin o entende: é dele a pasta e a regra por artista */
+  artistaPrincipal: string;
 }
 
 /** O que sobrou em `downloads/` (a pasta ou o arquivo solto, no primeiro nível) e o beets não importou. */
@@ -58,7 +64,7 @@ export type ResultadoLeitura = { ok: true; leitura: LeituraBiblioteca } | { ok: 
 
 /**
  * Formato do `ls -f`: campos separados por tabulação (nenhum deles costuma ter uma). O caminho fica por último, porque
- * é o único que pode ter tabulação; o subgênero (ADR 0007) entrou antes dele.
+ * é o único que pode ter tabulação; a classificação (ADR 0007 e 0008) vem antes dele.
  */
 export const FORMATO_LS = [
   '$id',
@@ -70,6 +76,9 @@ export const FORMATO_LS = [
   '$format',
   '$bitrate',
   '$subgenero_resolvido',
+  '$genero_resolvido',
+  '$origem_resolvida',
+  '$artista_pasta',
   '$path',
 ].join('\t');
 
@@ -86,6 +95,8 @@ function campoFlexivel(valor: string, nome: string): string | null {
 export const MUSICA_NO_CONTEINER = '/music';
 export const DOWNLOADS_NO_CONTEINER = '/downloads';
 export const PASTA_SEM_GENERO = '_Sem Genero';
+/** O que uma versão antiga do plugin gravava no lugar do subgênero; deixou de ser pasta e playlist (ADR 0008). */
+export const SEM_SUBGENERO_ANTIGO = '_Sem Subgenero';
 
 // eslint-disable-next-line no-control-regex -- é justamente a sequência de escape ANSI que o beets colore a saída
 const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
@@ -120,16 +131,18 @@ export function lerLinhaDeFaixa(linha: string): FaixaDaBiblioteca | null {
     string,
     string,
   ];
-  // linha de antes do subgênero (9 campos, o 9º já é o caminho): continua valendo, sem subgênero
-  const comSubgenero = campos.length >= 10 && !(campos[8] ?? '').startsWith(`${MUSICA_NO_CONTEINER}/`);
-  const subgenero = comSubgenero ? campoFlexivel(campos[8] ?? '', 'subgenero_resolvido') : null;
-  const inicioDoCaminho = comSubgenero ? 9 : 8;
   const numero = Number(id);
   if (!Number.isInteger(numero) || numero < 0) return null;
   const prefixo = `${MUSICA_NO_CONTEINER}/`;
-  // o caminho pode ter tabulação (muito raro): o que sobra depois dele também faz parte
+  // o caminho é o primeiro campo, dali em diante, que está em /music; ele pode ter tabulação (muito raro), e o que
+  // sobra depois também faz parte. Uma linha de antes da classificação não tem os campos do meio.
+  const inicioDoCaminho = campos.findIndex((c, i) => i >= 8 && c.startsWith(prefixo));
+  if (inicioDoCaminho < 0) return null;
   const completo = campos.slice(inicioDoCaminho).join('\t');
-  if (!completo.startsWith(prefixo)) return null;
+  const [sub = '', gen = '', ori = '', principal = ''] = campos.slice(8, inicioDoCaminho);
+  const subgenero = campoFlexivel(sub, 'subgenero_resolvido');
+  const classificado = campoFlexivel(gen, 'genero_resolvido');
+  const origem = campoFlexivel(ori, 'origem_resolvida');
   const arquivo = completo.slice(prefixo.length);
   const bpmNumero = Math.round(Number(bpm));
   // vários gêneros vêm separados por "; " (ponto e vírgula e espaço); um ";" colado é parte de um gênero só
@@ -146,9 +159,15 @@ export function lerLinhaDeFaixa(linha: string): FaixaDaBiblioteca | null {
     genero: primeiroGenero || null,
     formato: rotuloDoFormato(formato, bitrate),
     arquivo,
-    // "sem gênero": sem a tag ou na pasta `_Sem Genero` (as duas coisas costumam andar juntas, mas nem sempre)
-    semGenero: !primeiroGenero || arquivo.split('/')[0] === PASTA_SEM_GENERO,
-    subgenero,
+    // classificada: vale a decisão. Antes disso, "sem gênero" é sem a tag ou na pasta `_Sem Genero` (as duas coisas
+    // costumam andar juntas, mas nem sempre)
+    semGenero: classificado
+      ? classificado === PASTA_SEM_GENERO
+      : !primeiroGenero || arquivo.split('/')[0] === PASTA_SEM_GENERO,
+    classificado,
+    subgenero: subgenero === SEM_SUBGENERO_ANTIGO ? null : subgenero,
+    origem: ehOrigem(origem) ? origem : null,
+    artistaPrincipal: campoFlexivel(principal, 'artista_pasta') ?? artista.trim(),
   };
 }
 
@@ -198,11 +217,33 @@ export function contarIndicadores(
   };
 }
 
-/** Busca por artista ou título (sem acento, sem maiúsculas, todas as palavras) e, se houver, um indicador. */
+/** O filtro por origem da tabela; "dj" junta a escolha da faixa e a do artista, e "pendente" é a não classificada. */
+export type FiltroDeOrigem = 'dj' | 'beatport-exata' | 'beatport-aproximada' | 'tag' | 'nenhuma' | 'pendente';
+export const FILTROS_DE_ORIGEM: readonly FiltroDeOrigem[] = [
+  'dj',
+  'beatport-exata',
+  'beatport-aproximada',
+  'tag',
+  'nenhuma',
+  'pendente',
+];
+
+export function filtroDaOrigem(origem: OrigemDaClassificacao | null): FiltroDeOrigem {
+  if (origem === null) return 'pendente';
+  return origem === 'dj-artista' ? 'dj' : origem;
+}
+
+/** A pasta em que a faixa está agora (`Hard Techno/Azyr`); vazia na raiz de `music/`. */
+export function pastaDaFaixa(f: Pick<FaixaDaBiblioteca, 'arquivo'>): string {
+  return f.arquivo.split('/').slice(0, -1).join('/');
+}
+
+/** Busca por artista ou título (sem acento, sem maiúsculas, todas as palavras) e, se houver, indicador e origem. */
 export function filtrarFaixas(
   faixas: readonly FaixaDaBiblioteca[],
   busca: string,
   indicador: IndicadorId | null,
+  origem: FiltroDeOrigem | null = null,
 ): FaixaDaBiblioteca[] {
   // o indicador "Parados em downloads/" olha para fora da biblioteca: a tabela fica vazia e a tela lista os parados
   if (indicador === 'dl') return [];
@@ -211,6 +252,7 @@ export function filtrarFaixas(
     if (indicador === 'bpm' && f.bpm !== null) return false;
     if (indicador === 'tom' && f.tom !== null) return false;
     if (indicador === 'gen' && !f.semGenero) return false;
+    if (origem !== null && filtroDaOrigem(f.origem) !== origem) return false;
     if (palavras.length === 0) return true;
     const texto = normalizar(`${f.artista} ${f.titulo}`);
     return palavras.every((p) => texto.includes(p));
@@ -323,8 +365,9 @@ export type ResultadoRemocao = { ok: true; remocao: RemocaoFeita } | { ok: false
 /**
  * As tarefas de manutenção que o app sabe pedir ao beets (sem comando livre na v1):
  * `update`, `move`, `keyfinder` + `autobpm` das faixas sem, `import -q -s` do que sobrou em `downloads/` e
- * `beatport-classificar` (o subgênero das faixas que ainda não têm, ADR 0007; só grava no banco do beets e pode ser
- * interrompida e retomada, por isso não pede prévia).
+ * `beatport-classificar` (recalcula gênero e subgênero de todas, ADR 0008; só grava no banco do beets e pode ser
+ * interrompida e retomada, por isso não pede prévia). Classificar e mover são os dois passos de um fluxo só: a pessoa
+ * classifica, revisa o que mudaria de pasta e confirma.
  */
 export type TarefaManutencao = 'update' | 'move' | 'tomEBpm' | 'importLeftovers' | 'classificar';
 
@@ -339,9 +382,9 @@ export const TAREFAS_DE_MANUTENCAO: readonly TarefaManutencao[] = [
 /** Cerca de 2 s por faixa com o Beatport (1 s de pausa mais a busca); só as regras locais são quase instantâneas. */
 export const SEGUNDOS_POR_FAIXA_COM_BEATPORT = 2;
 
-/** As faixas que a classificação ainda vai olhar: as que nunca passaram pelo resolvedor do subgênero. */
+/** Quantas faixas nunca foram classificadas (importadas antes, ou por um plugin antigo). */
 export function faixasSemClassificacao(faixas: readonly FaixaDaBiblioteca[]): number {
-  return faixas.filter((f) => f.subgenero === null).length;
+  return faixas.filter((f) => f.origem === null).length;
 }
 
 /** Minutos estimados (arredondados para cima) para classificar `n` faixas pelo Beatport. */
@@ -364,7 +407,7 @@ export function andamentoDaClassificacao(linhas: readonly string[]): { feitas: n
 export const ehTarefaDeManutencao = (v: unknown): v is TarefaManutencao =>
   typeof v === 'string' && (TAREFAS_DE_MANUTENCAO as readonly string[]).includes(v);
 
-/** As tarefas que mexem na biblioteca sem volta fácil: pedem a pré-visualização (o beets com `-p`) e o token. */
+/** As tarefas que mexem na biblioteca sem volta fácil: pedem a pré-visualização e o token. */
 export const TAREFAS_COM_PREVIA: readonly TarefaManutencao[] = ['update', 'move'];
 
 export interface PreviaManutencao {
@@ -379,6 +422,15 @@ export interface PreviaManutencao {
   totalDeLinhas: number;
   /** `update`: faixas cujo arquivo sumiu e que o banco esqueceria */
   esquecidas: number;
+  /** `move`: cada arquivo que mudaria de lugar */
+  mudancas: MudancaDePasta[];
+}
+
+export interface MudancaDePasta {
+  /** `$id` do beets */
+  id: number;
+  /** o caminho novo, relativo a `music/`, com `/` */
+  para: string;
 }
 
 export type ResultadoPreviaManutencao = { ok: true; previa: PreviaManutencao } | { ok: false; erro: AppError };
@@ -387,25 +439,47 @@ export type ResultadoManutencao = { ok: true; id: string; tarefa: TarefaManutenc
 
 const LINHAS_NA_PREVIA = 40;
 
-/** Lê o que `update -p` e `move -p` disseram: quantas faixas seriam alteradas, movidas ou esquecidas. */
-export function lerPrevia(tarefa: 'update' | 'move', saida: string): Omit<PreviaManutencao, 'token' | 'tarefa'> {
+/** Lê o que `update -p` disse: quantas faixas seriam alteradas ou esquecidas. */
+export function lerPreviaDoUpdate(saida: string): Omit<PreviaManutencao, 'token' | 'tarefa' | 'mudancas'> {
   const todas = semAnsi(saida)
     .split('\n')
     .map((l) => l.replace(/\s+$/, ''))
     .filter((l) => l.trim() !== '');
-  const base = { linhas: todas.slice(0, LINHAS_NA_PREVIA), totalDeLinhas: todas.length };
-  if (tarefa === 'move') {
-    // "Moving 3 items (12 already in place)." / "Moving 1 item (1 already in place)." O beets escreve esse resumo no
-    // stderr e a lista das mudanças no stdout: quem chama junta as duas saídas. Sem o resumo, cada "-> destino"
-    // é um arquivo a mover.
-    const m = /Moving\s+(\d+)\s+items?/i.exec(todas.join('\n'));
-    const setas = todas.filter((l) => /^\s*->\s/.test(l)).length;
-    return { ...base, afetadas: m?.[1] ? Number(m[1]) : setas, esquecidas: 0 };
-  }
-  // update -p: uma linha por faixa mexida (sem recuo); "  deleted" logo abaixo = o arquivo não existe mais
+  // uma linha por faixa mexida (sem recuo); "  deleted" logo abaixo = o arquivo não existe mais
   const esquecidas = todas.filter((l) => /^\s+deleted$/i.test(l)).length;
   const cabecalhos = todas.filter((l) => !/^\s/.test(l)).length;
-  return { ...base, afetadas: cabecalhos, esquecidas: Math.min(esquecidas, cabecalhos) };
+  return {
+    linhas: todas.slice(0, LINHAS_NA_PREVIA),
+    totalDeLinhas: todas.length,
+    afetadas: cabecalhos,
+    esquecidas: Math.min(esquecidas, cabecalhos),
+  };
+}
+
+const PREFIXO_DAS_MUDANCAS = 'soulcrate-mudanca: ';
+
+function lerMudanca(json: string): MudancaDePasta | null {
+  try {
+    const m: unknown = JSON.parse(json);
+    if (typeof m !== 'object' || m === null) return null;
+    const id: unknown = Reflect.get(m, 'id');
+    const para: unknown = Reflect.get(m, 'para');
+    return typeof id === 'number' && Number.isInteger(id) && typeof para === 'string' ? { id, para } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Lê o que `genero-revisar` disse; null se a saída não veio inteira (a linha `fim=N` confere a conta). */
+export function lerMudancas(saida: string): MudancaDePasta[] | null {
+  const linhas = saida
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith(PREFIXO_DAS_MUDANCAS))
+    .map((l) => l.slice(PREFIXO_DAS_MUDANCAS.length));
+  const fim = /^fim=(\d+)$/.exec(linhas.pop() ?? '');
+  const mudancas = linhas.map(lerMudanca).filter((m) => m !== null);
+  return fim && Number(fim[1]) === mudancas.length && linhas.length === mudancas.length ? mudancas : null;
 }
 
 // ---------------------------------------------------------------- Compartilhamento (slskd)

@@ -17,6 +17,9 @@
 //                     "generos": "Hard Techno", "formato": "FLAC", "bitrate": "1000kbps",
 //                     "arquivo": "Hard Techno/Azyr/No Escape.flac",   // relativo a music/
 //                     "destino": "…",       //   se existir: `move` leva o arquivo para lá
+//                     "classificado": "Hard Techno", "subgenero": "Schranz", "origem": "tag",   // o que está no banco
+//                     "traduz": { "genero": "Techno", "subgenero": "Bounce" },  //   o que a classificação automática acha (padrão: "generos")
+//                     "escolha": { "genero": "Hard Techno", "subgenero": "" }, //   a escolha do DJ (genero-escolher / genero-desfazer)
 //                     "calcular": { "bpm": 140, "tom": "Am" } } ],   // o que `keyfinder`/`autobpm` descobrem
 //       "importaveis": { "f_hard": [ { …faixa… } ] },   // o que `import -s /downloads/f_hard` traz para a biblioteca
 //       "falha": null,                      //   texto: todo comando do beets falha com ele (exit 1)
@@ -112,11 +115,28 @@ function formatar(f, formato) {
     format: f.formato === 'WAV' ? 'WAVE' : (f.formato ?? '').split(' ')[0],
     bitrate: f.bitrate ?? '0kbps',
     path: `/music/${f.arquivo}`,
-    // campo flexível do plugin pastas.py (ADR 0007): como no beets, fica `$subgenero_resolvido` se a faixa não o tem
-    ...(f.subgenero ? { subgenero_resolvido: f.subgenero } : {}),
+    artista_pasta: f.artista,
+    // campos flexíveis do plugin pastas.py (ADR 0008): como no beets, ficam `$genero_resolvido` se a faixa não os tem
+    ...(f.classificado
+      ? { genero_resolvido: f.classificado, subgenero_resolvido: f.subgenero ?? '', origem_resolvida: f.origem }
+      : {}),
   };
   return formato.replace(/\$([a-z_]+)/g, (m, nome) => (nome in valores ? String(valores[nome]) : m));
 }
+
+/** A classificação sem rede: a escolha do DJ, ou o que o teste diz que a tag traduz (`traduz`), ou a própria tag. */
+function classificar(f) {
+  const c = f.escolha ?? f.traduz ?? { genero: f.generos || '_Sem Genero' };
+  const antes = `${f.classificado}/${f.subgenero ?? ''}/${f.origem}`;
+  f.classificado = c.genero;
+  f.subgenero = c.subgenero ?? '';
+  f.origem = f.escolha ? 'dj' : c.genero === '_Sem Genero' ? 'nenhuma' : 'tag';
+  return antes !== `${f.classificado}/${f.subgenero}/${f.origem}`;
+}
+
+/** Onde a faixa deveria estar: o `destino` do teste ou, classificada, a pasta do gênero (o disco sem subgênero). */
+const destinoDe = (f) =>
+  f.destino ?? (f.classificado ? [f.classificado, ...f.arquivo.split('/').slice(1)].join('/') : f.arquivo);
 
 async function beets(args) {
   const atual = ler();
@@ -145,18 +165,42 @@ async function beets(args) {
     return;
   }
 
-  // classificar sem rede: as faixas sem subgênero ganham `_Sem Subgenero`, uma linha de andamento por faixa
+  // classificar sem rede: uma linha de andamento por faixa que mudou
   if (cmd === 'beatport-classificar') {
-    const pendentes = lib.faixas.filter((f) => !f.subgenero);
-    console.log(`soulcrate-beatport: total=${pendentes.length} conta=0`);
-    pendentes.forEach((f, i) => {
-      f.subgenero = '_Sem Subgenero';
-      console.log(`soulcrate-beatport: ${i + 1}/${pendentes.length} ${f.generos || '_Sem Genero'} / _Sem Subgenero`);
+    const total = lib.faixas.length;
+    console.log(`soulcrate-beatport: total=${total} conta=0`);
+    let mudaram = 0;
+    lib.faixas.forEach((f, i) => {
+      if (!classificar(f)) return;
+      mudaram += 1;
+      console.log(`soulcrate-beatport: ${i + 1}/${total} ${f.classificado} / ${f.subgenero || '-'}`);
     });
+    const de = (origem) => lib.faixas.filter((f) => f.origem === origem).length;
     console.log(
-      `soulcrate-beatport: fim classificadas=${pendentes.length} beatport=0 local=0 sem-subgenero=${pendentes.length} freio=0`,
+      `soulcrate-beatport: fim classificadas=${total} mudaram=${mudaram} dj=${de('dj')} beatport=0 tag=${de('tag')} sem-genero=${de('nenhuma')} sem-subgenero=${lib.faixas.filter((f) => !f.subgenero).length} freio=0`,
     );
     salvar();
+    return;
+  }
+
+  // a escolha do DJ (ADR 0008): só no banco, nenhum arquivo se move
+  if (cmd === 'genero-escolher' || cmd === 'genero-desfazer' || cmd === 'genero-recalcular') {
+    const [genero, subgenero, ...ids] = cmd === 'genero-escolher' ? resto : ['', '', ...resto];
+    const alvo = lib.faixas.filter((f) => cmd === 'genero-recalcular' || ids.includes(String(f.id)));
+    for (const f of alvo) {
+      if (cmd === 'genero-escolher') f.escolha = { genero, subgenero: subgenero === '-' ? '' : subgenero };
+      if (cmd === 'genero-desfazer') delete f.escolha;
+      classificar(f);
+    }
+    console.log(`soulcrate-genero: ok=${alvo.length}`);
+    salvar();
+    return;
+  }
+
+  if (cmd === 'genero-revisar') {
+    const fora = lib.faixas.filter((f) => destinoDe(f) !== f.arquivo);
+    for (const f of fora) console.log(`soulcrate-mudanca: ${JSON.stringify({ id: f.id, para: destinoDe(f) })}`);
+    console.log(`soulcrate-mudanca: fim=${fora.length}`);
     return;
   }
 
@@ -200,22 +244,20 @@ async function beets(args) {
   }
 
   if (cmd === 'move') {
-    const pretend = resto.includes('-p');
-    const fora = lib.faixas.filter((f) => f.destino && f.destino !== f.arquivo);
-    // como o beets: o resumo vai para o stderr e a lista das mudanças para o stdout
+    const fora = lib.faixas.filter((f) => destinoDe(f) !== f.arquivo);
+    // como o beets: o resumo vai para o stderr
     console.error(
       `Moving ${fora.length} item${fora.length === 1 ? '' : 's'} (${lib.faixas.length - fora.length} already in place).`,
     );
     for (const f of fora) {
-      console.log(`/music/${f.arquivo} \n  -> /music/${f.destino}`);
-      if (pretend) continue;
+      const destino = destinoDe(f);
       if (lib.musicaDir && existsSync(join(lib.musicaDir, f.arquivo))) {
-        mkdirSync(dirname(join(lib.musicaDir, f.destino)), { recursive: true });
-        renameSync(join(lib.musicaDir, f.arquivo), join(lib.musicaDir, f.destino));
+        mkdirSync(dirname(join(lib.musicaDir, destino)), { recursive: true });
+        renameSync(join(lib.musicaDir, f.arquivo), join(lib.musicaDir, destino));
       }
-      f.arquivo = f.destino;
+      f.arquivo = destino;
     }
-    if (!pretend) salvar();
+    salvar();
     return;
   }
 

@@ -44,6 +44,7 @@ import { LoteService, processoVivoReal, type NotificacaoLote } from './services/
 import { OperacoesService } from './services/operacoes-service';
 import { PastaService } from './services/pasta-service';
 import { PlaylistsService } from './services/playlists-service';
+import { GenerosService } from './services/generos-service';
 import { OrganizacaoService } from './services/organizacao-service';
 import { fsRekordboxReal, RekordboxService } from './services/rekordbox-service';
 import { RelatoriosService } from './services/relatorios-service';
@@ -358,11 +359,19 @@ async function principal(): Promise<void> {
   const beatport = new BeatportService({ docker, health, projeto });
   // playlists para o Rekordbox (rekordbox XML): uma por gênero e uma por lista baixada; refeito sozinho depois da
   // primeira vez que a pessoa o gera
+  const fsDasEscolhas = { lerTexto: lerArquivo, escreverAtomico: fsRekordboxReal.escreverAtomico };
   const organizacao = new OrganizacaoService({
     projeto,
-    fs: { lerTexto: lerArquivo, escreverAtomico: fsRekordboxReal.escreverAtomico },
+    fs: fsDasEscolhas,
     aoMudarRekordbox: () => aoMudarBiblioteca?.(),
     contaBeatport: (dir) => contaBeatportConectada(lerArquivo(join(dir, '.env'))),
+    aoErro,
+  });
+  const generos = new GenerosService({
+    projeto,
+    fs: fsDasEscolhas,
+    biblioteca,
+    aoMudar: () => aoMudarBiblioteca?.(),
     aoErro,
   });
   const rekordbox = new RekordboxService({
@@ -542,6 +551,7 @@ async function principal(): Promise<void> {
     relatorios,
     biblioteca,
     organizacao,
+    generos,
     rekordbox,
     slskd,
     sobre,

@@ -514,9 +514,21 @@ export const msgDj = {
       },
     },
   },
+  /** de onde veio o gênero de cada música (ADR 0008) */
+  biblioteca: {
+    origem: {
+      dj: 'Escolha sua',
+      'dj-artista': 'Escolha sua (artista)',
+      'beatport-exata': 'Beatport',
+      'beatport-aproximada': 'Beatport (música parecida)',
+      tag: 'Gravado na música',
+      nenhuma: 'Sem gênero',
+      pendente: 'Ainda não classificada',
+    },
+  },
   /** o cartão Organização da Biblioteca (ADR 0007): o mesmo cartão, sem falar em regras, arquivos nem banco */
   organizacao: {
     semConta:
-      'Sem a conta, o Soulcrate só reconhece o subgênero de algumas músicas (como Techno que já diz Peak Time), e muitas ficam em _Sem Subgenero.',
+      'Sem a conta, o Soulcrate só reconhece o subgênero de algumas músicas (como Techno que já diz Peak Time), e muitas ficam direto na pasta do gênero.',
   },
 };

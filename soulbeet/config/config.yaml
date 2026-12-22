@@ -103,32 +103,31 @@ max_filename_length: 200
 # subgênero desligado, então o caminho fica idêntico ao de antes) para o %if abaixo.
 # Os campos $genero_pasta, $subgenero_pasta, $artista_pasta e $albumartista_pasta vêm do mesmo
 # plugin (soulbeet/beets-plugins). Só o nome da pasta muda; as tags ficam.
-#   - Gênero: o primeiro da tag, sem o qualificador entre parênteses e na grafia
-#     canônica: "Hard Dance / Hardcore / Neo Rave" e "Hard Dance;Hardcore" -> Hard Dance,
-#     "Techno (Peak Time / Driving)" -> Techno, "psytrance" e "Psy Trance" -> Psy-Trance.
-#     Sem gênero (ou com o site de onde o arquivo veio no lugar dele): _Sem Genero.
-#   - Subgênero: o campo `subgenero_resolvido`, gravado no banco do beets na importação (nunca
-#     na tag): o sub-gênero do Beatport (com a conta conectada), senão o qualificador do gênero
-#     ("Techno (Peak Time / Driving)" -> Peak Time - Driving) ou um alias ("Peak Time Techno"),
-#     senão _Sem Subgenero. A taxonomia está em beatport-generos.json. Faixa que ainda não foi
-#     classificada vale _Sem Subgenero até rodar "Classificar a biblioteca" (beet beatport-classificar).
+#   - Gênero e subgênero: só nomes da lista fechada de beatport-generos.json (os do Beatport e
+#     alguns acréscimos) viram pasta. Quem decide, na ordem: a escolha do DJ no app (da faixa, depois
+#     do artista), o Beatport (com a conta conectada) e a tag traduzida para a lista: "psytrance" ->
+#     Psy-Trance, "Techno (Peak Time / Driving)" -> Techno / Peak Time - Driving, "Schranz" -> Hard
+#     Techno / Schranz. Sem gênero na lista: _Sem Genero. Sem subgênero conhecido, a faixa fica direto
+#     na pasta do gênero. A decisão fica no banco do beets, nunca na tag.
 #   - Artista: o primeiro da faixa. "KUKO, 9inebro, NEUF" e "KUKO feat. NEUF" -> KUKO.
 #     "&" não separa ("Above & Beyond" é um artista só).
 # A "/" dentro dos argumentos do %if vira separador de pasta, que é o que queremos em
 # "%if{$subgenero_pasta,$subgenero_pasta/}".
-# Depois de mudar esta seção, rode "Reorganizar as pastas" (beet move) no app.
+# Depois de mudar esta seção, use "Reorganizar as pastas" (beet move) no app.
 paths:
   singleton: '$genero_pasta/%if{$subgenero_pasta,$subgenero_pasta/}%if{$organizar_por_artista,$artista_pasta/$title,$artista_pasta - $title}'
   default:   '$genero_pasta/%if{$subgenero_pasta,$subgenero_pasta/}%if{$organizar_por_artista,$albumartista_pasta/$title,$albumartista_pasta - $title}'
   comp:      '$genero_pasta/%if{$subgenero_pasta,$subgenero_pasta/}%if{$organizar_por_artista,Various Artists/}$artist - $title'
 
-# Outras grafias que são o mesmo gênero, além das que o plugin já conhece
-# (veja GENEROS_CANONICOS em pastas.py). Formato:  'como vem na tag': 'pasta'
+# Como um texto da tag deve virar pasta, além do que o plugin já traduz (veja "aliases" em
+# beatport-generos.json). Formato:  'como vem na tag': 'pasta'
+# O nome da pasta pode estar fora da lista: é a única exceção a ela, e é sua. Para escolher o gênero
+# de uma faixa ou de um artista, use o app (Suas músicas), sem mexer aqui.
 pastas:
   apelidos: {}
   # apelidos:
-  #   'Psychedelic': 'Psy-Trance'
-  #   'Bouncy': 'Bounce'
+  #   'Leftfield Techno': 'Techno'
+  #   'Trilha Sonora': 'Trilhas'
 
 # =============================================================================
 #  Análise: BPM e Tom

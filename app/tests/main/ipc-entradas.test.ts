@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   exigirArquivoRelatorio,
+  exigirArtista,
   exigirChaveDeFaixa,
   exigirCriterioDeLimpeza,
   exigirEntrada,
   exigirEntradaPasta,
+  exigirEscolhaDeGenero,
   exigirFiltro,
   exigirFinalidade,
   exigirIdDeFaixa,
+  exigirIdsDeFaixas,
   exigirLinkDePlaylist,
   exigirLogin,
   exigirNomeSugerido,
@@ -197,5 +200,36 @@ describe('importação de playlist', () => {
     for (const ruim of ['', '   ', null, 'x'.repeat(201)]) {
       expect(() => exigirNomeSugerido(ruim), String(ruim)).toThrow();
     }
+  });
+});
+
+describe('gênero (ADR 0008)', () => {
+  it('ids: uma lista não vazia de números de faixa, sem repetir', () => {
+    expect(exigirIdsDeFaixas([3, 1, 3])).toEqual([3, 1]);
+    for (const ruim of [null, [], ['1'], [-1], [1.5], [1, null], 'id:1', { 0: 1 }]) {
+      expect(() => exigirIdsDeFaixas(ruim), JSON.stringify(ruim)).toThrow();
+    }
+  });
+
+  it('escolha: gênero em texto e subgênero em texto ou null, sem caractere de controle', () => {
+    expect(exigirEscolhaDeGenero({ genero: 'Techno', subgenero: 'Bounce', extra: 1 })).toEqual({
+      genero: 'Techno',
+      subgenero: 'Bounce',
+    });
+    expect(exigirEscolhaDeGenero({ genero: 'Jazz', subgenero: null })).toEqual({ genero: 'Jazz', subgenero: null });
+    const ruins = [
+      null,
+      'Techno',
+      {},
+      { genero: '', subgenero: null },
+      { genero: 'Techno' },
+      { genero: 'a\nb', subgenero: null },
+    ];
+    for (const ruim of ruins) expect(() => exigirEscolhaDeGenero(ruim), JSON.stringify(ruim)).toThrow();
+  });
+
+  it('artista: um nome', () => {
+    expect(exigirArtista('Azyr')).toBe('Azyr');
+    for (const ruim of [null, '', '  ', 3, 'x'.repeat(301), 'a\u0000']) expect(() => exigirArtista(ruim)).toThrow();
   });
 });
