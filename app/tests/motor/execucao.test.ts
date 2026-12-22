@@ -331,6 +331,21 @@ describe('executarLote: buscas vazias e a busca de teste', () => {
   });
 });
 
+describe('executarLote: o motivo quando nada serve', () => {
+  it('avisa do formato recusado mesmo quando o arquivo chega depois de centenas de outros recusados', async () => {
+    const mundo = new Mundo([HORA]);
+    const previas = Array.from({ length: 300 }, (_, i) => arquivo(`previas${i}`, 'Vendex - Hora.flac', { length: 30 }));
+    const soOFormato = arquivo('mp3', 'Vendex - Hora.mp3', { bitRate: 320 });
+    mundo.slskd.responder = () => [resposta('ana', [...previas, soOFormato])];
+
+    expect(await mundo.rodar(['-SemBuscaArtista'])).toBe(0);
+
+    expect(mundo.resultado().join()).toContain('existe, mas so em formato/qualidade recusados');
+    const [diagnostico] = mundo.eventosDe('item.diagnostic');
+    expect(diagnostico?.closest[0]).toMatchObject({ score: 4, file: soOFormato.filename });
+  });
+});
+
 describe('executarLote: downloads', () => {
   it.each([
     ['ainda não apareceu', false],

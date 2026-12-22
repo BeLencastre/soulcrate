@@ -254,6 +254,8 @@ export interface Parecido {
   texto: string;
 }
 
+const LIMITE_DE_PARECIDOS = 300;
+
 /** O que já se recusou para uma faixa: a contagem de motivos e os arquivos que chegaram perto. */
 export class Diagnostico {
   readonly motivos = new Contador();
@@ -261,7 +263,17 @@ export class Diagnostico {
 
   anotar(motivo: string, score: number, usuario: string, arquivo: string): void {
     this.motivos.somar(motivo);
-    if (score < 1 || this.parecidos.length >= 300) return; // sem título nem artista: lixo da busca
+    if (score < 1) return; // sem título nem artista: lixo da busca
+    if (this.parecidos.length >= LIMITE_DE_PARECIDOS) {
+      // Cheia, sai o menos parecido e não o que chegou por último: a faixa certa, recusada só pelo formato,
+      // decide a mensagem da faixa e pode vir depois de centenas de outros arquivos.
+      const pior = Math.min(...this.parecidos.map((x) => x.score));
+      if (score <= pior) return;
+      this.parecidos.splice(
+        this.parecidos.findLastIndex((x) => x.score === pior),
+        1,
+      );
+    }
     const texto = `${motivo.padEnd(40)} ${usuario} :: ${arquivo}`;
     this.parecidos.push({ score, motivo, usuario, arquivo, texto });
   }

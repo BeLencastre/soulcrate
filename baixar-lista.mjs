@@ -1263,12 +1263,21 @@ function avaliarFormato(ext, f, regras) {
       return nao(`formato ${ext}`);
   }
 }
+const LIMITE_DE_PARECIDOS = 300;
 class Diagnostico {
   motivos = new Contador();
   parecidos = [];
   anotar(motivo, score, usuario, arquivo) {
     this.motivos.somar(motivo);
-    if (score < 1 || this.parecidos.length >= 300) return;
+    if (score < 1) return;
+    if (this.parecidos.length >= LIMITE_DE_PARECIDOS) {
+      const pior = Math.min(...this.parecidos.map((x) => x.score));
+      if (score <= pior) return;
+      this.parecidos.splice(
+        this.parecidos.findLastIndex((x) => x.score === pior),
+        1
+      );
+    }
     const texto2 = `${motivo.padEnd(40)} ${usuario} :: ${arquivo}`;
     this.parecidos.push({ score, motivo, usuario, arquivo, texto: texto2 });
   }

@@ -31,6 +31,7 @@ Traz a lista fechada de gêneros, a escolha do gênero pelo DJ ([ADR 0008](docs/
 
 ### Corrigido
 
+- **"Nenhuma compatível" para faixa que só existe em outro formato.** Em buscas com centenas de arquivos, o download em lote podia não notar que a faixa apareceu num formato recusado (MP3 320, por exemplo). Agora o relatório avisa, e a opção para aceitá-lo aparece.
 - **Faixa baixada e não importada.** O slskd avisa que o download terminou antes de terminar de mover o arquivo, e o lote marcava a faixa como "baixada" sem mandá-la para a biblioteca. Agora ele espera o arquivo chegar inteiro. Para as que ficaram assim, os arquivos continuam na pasta de downloads.
 - **"Iniciar lote" logo depois de abrir o app** podia mostrar "Não dá para ligar a stack agora" com a stack no ar. Agora o diálogo diz que está conferindo e acompanha a stack: assim que o slskd responde, o lote começa.
 
