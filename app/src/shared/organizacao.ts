@@ -31,11 +31,8 @@ export type Organizacoes = Record<AlvoDaOrganizacao, NiveisDaOrganizacao>;
 /** Sem escolha gravada vale o jeito de sempre (`Gênero/Artista/Título`): quem já usava não vê nada mudar. */
 export const ORGANIZACAO_PADRAO: OrganizacaoDasPastas = 'genero-artista';
 
-/** O subgênero vem desligado: sem a conta do Beatport, a maior parte das faixas cairia em `_Sem Subgenero`. */
+/** O subgênero vem desligado: quem já usava não vê nada mudar sem escolher. */
 export const NIVEIS_PADRAO: NiveisDaOrganizacao = { subgenero: false, artista: true };
-
-/** A pasta (e a playlist) das faixas sem subgênero conhecido, no estilo de `_Sem Genero` (sem acento). */
-export const SEM_SUBGENERO = '_Sem Subgenero';
 
 /** Dentro da pasta do Soulcrate. É dado do usuário: a atualização dos arquivos da stack não toca nele. */
 export const ARQUIVO_ORGANIZACAO = ['soulbeet', 'data', 'pastas.json'] as const;

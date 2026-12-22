@@ -1,22 +1,26 @@
 // BibliotecaService: o beets visto pelo app. Encapsula o prefixo `BEET` do README
 // (`docker compose exec -T -w /data soulbeet python3 -c "…main(sys.argv[1:])" -c /config/config.yaml -l …`) e só monta
-// comandos de uma lista fechada: `ls`, `remove -d -f`, `update`, `move`, `keyfinder`, `autobpm` e `import -q -s`.
+// comandos de uma lista fechada: `ls`, `remove -d -f`, `update`, `move`, `keyfinder`, `autobpm`, `import -q -s` e os do
+// plugin `pastas.py` (classificar, escolher o gênero, revisar).
 // Não existe comando livre na v1. O único texto do usuário que chega a um comando é o filtro de `ls` e `remove`, e ele
 // é quebrado em termos (cada um um argumento, nunca uma string de shell) e validado antes (`termosDoFiltro`).
 //
 // O que apaga ou move arquivos exige duas coisas do renderer: a pré-visualização (o mesmo filtro com `ls`, ou o
-// `update -p`/`move -p` do beets) e o token que ela devolveu. O token vale para aquele filtro e para aquele conjunto
-// de faixas, expira e só funciona uma vez; na hora de apagar, o app lê o filtro de novo e recusa se o resultado mudou.
+// `update -p`, ou o `genero-revisar` antes do `move`) e o token que ela devolveu. O token vale para aquele filtro e para
+// aquele conjunto de faixas, expira e só funciona uma vez; na hora de apagar ou de mover, o app confere de novo e recusa
+// se o resultado mudou.
 import { isAbsolute, join, relative } from 'node:path';
 import {
   DOWNLOADS_NO_CONTEINER,
   FORMATO_LS,
   lerFaixas,
-  lerPrevia,
+  lerMudancas,
+  lerPreviaDoUpdate,
   ordenarFaixas,
   semAnsi,
   termosDoFiltro,
   type LeituraBiblioteca,
+  type MudancaDePasta,
   type ParadoEmDownloads,
   type PreviaManutencao,
   type PreviaRemocao,
@@ -29,6 +33,7 @@ import {
   TAREFAS_COM_PREVIA,
 } from '@shared/biblioteca';
 import { criarErro, erroInesperado, type AppError } from '@shared/erros';
+import type { EscolhaDeGenero, ResultadoGenero } from '@shared/generos';
 import type { MainEvent } from '@shared/ipc';
 import { servicoDe, type ProjetoStatus, type StackStatus } from '@shared/stack';
 import { redigirSegredos } from '../infra/seguranca';
@@ -44,7 +49,7 @@ export const PREFIXO_BEET: readonly string[] = [
   '-l',
   '/music/.beets_library.db',
 ];
-/** Onde o baixar-lista.ps1 roda o beets dentro do contêiner. */
+/** Onde o baixar-lista.mjs roda o beets dentro do contêiner. */
 export const PASTA_DE_TRABALHO = '/data';
 
 /** Os únicos subcomandos do beets que o app pede (`version` só lê, para a tela Sobre). */
@@ -57,9 +62,14 @@ export const COMANDOS_PERMITIDOS: readonly string[] = [
   'keyfinder',
   'autobpm',
   'import',
-  // ADR 0007: login e uma busca de teste no Beatport; classificar o subgênero das faixas (retomável)
+  // ADR 0007: login e uma busca de teste no Beatport; classificar as faixas (retomável)
   'beatport-testar',
   'beatport-classificar',
+  // ADR 0008: a escolha do DJ, refazer a classificação sem rede e o que o `move` mudaria de lugar (só lê)
+  'genero-escolher',
+  'genero-desfazer',
+  'genero-recalcular',
+  'genero-revisar',
 ];
 
 /** Monta o comando do beets; recusa qualquer subcomando fora da lista (defesa em profundidade: a lista é fixa no código). */
@@ -77,12 +87,16 @@ const TIMEOUT_LS_MS = 180_000;
 const TIMEOUT_PREVIA_MS = 180_000;
 const LINHAS_DE_DETALHE = 40;
 const MAX_TOKENS = 20;
+/** O Windows limita a linha de comando a 32 mil caracteres: uma seleção grande vai em partes. */
+export const IDS_POR_COMANDO = 1500;
+/** Como o plugin escreve "sem subgênero" na linha de comando. */
+const SEM_SUBGENERO = '-';
 
 type TipoToken = 'remover' | TarefaManutencao;
 
 interface Token {
   tipo: TipoToken;
-  /** o que o token autoriza: os termos do filtro, ou nada (update e move valem para a biblioteca toda) */
+  /** o que o token autoriza: os termos do filtro, as mudanças revisadas (`move`) ou nada (`update` vale para tudo) */
   chave: string;
   /** as faixas que a prévia mostrou (só `remover`) */
   ids: number[];
@@ -221,7 +235,7 @@ export class BibliotecaService {
 
   // ------------------------------------------------------------ manutenção
 
-  /** `update -p` e `move -p` (o que o beets faria, sem fazer); as outras tarefas só confirmam, sem consultar o beets. */
+  /** `update -p` e `genero-revisar` (o que mudaria, sem mudar); as outras tarefas só confirmam, sem consultar o beets. */
   async previaManutencao(tarefa: TarefaManutencao): Promise<ResultadoPreviaManutencao> {
     const pre = await this.precondicoes(true);
     if ('codigo' in pre) return { ok: false, erro: pre };
@@ -233,14 +247,22 @@ export class BibliotecaService {
         linhas: [],
         totalDeLinhas: 0,
         esquecidas: 0,
+        mudancas: [],
       };
       return { ok: true, previa };
     }
-    const r = await this.beet(pre.dir, [tarefa, '-p'], 'conferir o que seria feito', TIMEOUT_PREVIA_MS);
+    if (tarefa === 'move') {
+      const r = await this.mudancasDePasta(pre.dir);
+      if (!r.ok) return r;
+      const token = this.criarToken({ tipo: tarefa, chave: chaveDasMudancas(r.mudancas), ids: [] });
+      const vazia = { linhas: [], totalDeLinhas: 0, esquecidas: 0 };
+      return { ok: true, previa: { tarefa, token, afetadas: r.mudancas.length, mudancas: r.mudancas, ...vazia } };
+    }
+    const r = await this.beet(pre.dir, ['update', '-p'], 'conferir o que seria feito', TIMEOUT_PREVIA_MS);
     if (!r.ok) return { ok: false, erro: r.erro };
-    const lida = lerPrevia(tarefa, [r.avisos, r.saida].join('\n'));
+    const lida = lerPreviaDoUpdate([r.avisos, r.saida].join('\n'));
     const token = this.criarToken({ tipo: tarefa, chave: '', ids: [] });
-    return { ok: true, previa: { tarefa, token, ...lida } };
+    return { ok: true, previa: { tarefa, token, mudancas: [], ...lida } };
   }
 
   /**
@@ -252,10 +274,17 @@ export class BibliotecaService {
     if (jaRodando) return { ok: true, ...jaRodando };
     const pre = await this.precondicoes(true);
     if ('codigo' in pre) return { ok: false, erro: pre };
+    // o `move` só leva o que a pessoa revisou: a classificação pode ter mudado desde então (outra janela, o Soulbeet)
+    let chave = '';
+    if (tarefa === 'move' && this.tokens.get(token ?? '')?.tipo === 'move') {
+      const r = await this.mudancasDePasta(pre.dir);
+      if (!r.ok) return r;
+      chave = chaveDasMudancas(r.mudancas);
+    }
     const depois = this.atual as { id: string; tarefa: TarefaManutencao } | null;
     if (depois) return { ok: true, ...depois }; // dois cliques durante a conferência
 
-    if ((TAREFAS_COM_PREVIA as readonly string[]).includes(tarefa) && !this.consumirToken(token ?? '', tarefa, '')) {
+    if ((TAREFAS_COM_PREVIA as readonly string[]).includes(tarefa) && !this.consumirToken(token ?? '', tarefa, chave)) {
       return {
         ok: false,
         erro: criarErro('biblioteca.mudou', { detalhes: 'Token de confirmação ausente, usado ou expirado.' }),
@@ -272,7 +301,71 @@ export class BibliotecaService {
     return { ok: true, ...op };
   }
 
+  // ------------------------------------------------------------ gênero (ADR 0008)
+
+  /** Grava a escolha do DJ nas faixas, no banco do beets. Quem chama já conferiu que ela é da lista (o plugin também). */
+  escolherGenero(ids: readonly number[], { genero, subgenero }: EscolhaDeGenero): Promise<ResultadoGenero> {
+    return this.gravarGenero(ids, ['genero-escolher', genero, subgenero ?? SEM_SUBGENERO], 'guardar o gênero');
+  }
+
+  /** Apaga a escolha: as faixas voltam para a classificação automática. */
+  desfazerGenero(ids: readonly number[]): Promise<ResultadoGenero> {
+    return this.gravarGenero(ids, ['genero-desfazer'], 'desfazer a escolha do gênero');
+  }
+
+  /** Refaz a classificação de todas as faixas com o que já se sabe, sem rede (uma regra de artista mudou). */
+  async recalcularGeneros(): Promise<ResultadoGenero> {
+    const pre = await this.precondicoesDoGenero();
+    if ('codigo' in pre) return { ok: false, erro: pre };
+    return this.comandoDeGenero(pre.dir, ['genero-recalcular'], 'refazer a classificação');
+  }
+
+  /** O erro que impediria gravar agora; null se pode. */
+  async conferirQuePodeGravar(): Promise<AppError | null> {
+    const pre = await this.precondicoesDoGenero();
+    return 'codigo' in pre ? pre : null;
+  }
+
   // ------------------------------------------------------------ internos
+
+  private async precondicoesDoGenero(): Promise<{ dir: string } | AppError> {
+    const pre = await this.precondicoes(true);
+    if ('codigo' in pre) return pre;
+    return this.atual ? criarErro('biblioteca.em-tarefa') : pre;
+  }
+
+  private async gravarGenero(ids: readonly number[], comando: string[], oQue: string): Promise<ResultadoGenero> {
+    const pre = await this.precondicoesDoGenero();
+    if ('codigo' in pre) return { ok: false, erro: pre };
+    let faixas = 0;
+    for (let i = 0; i < ids.length; i += IDS_POR_COMANDO) {
+      const parte = ids.slice(i, i + IDS_POR_COMANDO).map(String);
+      const r = await this.comandoDeGenero(pre.dir, [...comando, ...parte], oQue);
+      if (!r.ok) return r;
+      faixas += r.faixas;
+    }
+    return { ok: true, faixas };
+  }
+
+  private async comandoDeGenero(dir: string, args: string[], oQue: string): Promise<ResultadoGenero> {
+    const r = await this.beet(dir, args, oQue, TIMEOUT_LS_MS);
+    if (!r.ok) return r;
+    const m = /^soulcrate-genero: ok=(\d+)\s*$/m.exec(r.saida);
+    if (m) return { ok: true, faixas: Number(m[1]) };
+    return { ok: false, erro: criarErro('biblioteca.falhou', { tarefa: oQue, detalhes: redigirSegredos(r.saida) }) };
+  }
+
+  private async mudancasDePasta(
+    dir: string,
+  ): Promise<{ ok: true; mudancas: MudancaDePasta[] } | { ok: false; erro: AppError }> {
+    const oQue = 'conferir o que mudaria de pasta';
+    const r = await this.beet(dir, ['genero-revisar'], oQue, TIMEOUT_PREVIA_MS);
+    if (!r.ok) return r;
+    const mudancas = lerMudancas(r.saida);
+    if (mudancas) return { ok: true, mudancas };
+    const detalhes = 'A resposta do beets veio incompleta.';
+    return { ok: false, erro: criarErro('biblioteca.falhou', { tarefa: oQue, detalhes }) };
+  }
 
   private async executar(dir: string, op: { id: string; tarefa: TarefaManutencao }): Promise<void> {
     const etapas = await this.etapasDe(dir, op.tarefa);
@@ -310,6 +403,9 @@ export class BibliotecaService {
       if (r.erroSpawn) return this.terminar(op, criarErro('docker.ausente'));
       if (r.codigo !== 0) {
         const detalhes = redigirSegredos(ultimas.join('\n'));
+        if (COMANDO_DESCONHECIDO.test(detalhes)) {
+          return this.terminar(op, criarErro('biblioteca.plugin-antigo', { detalhes }));
+        }
         return this.terminar(op, criarErro('biblioteca.falhou', { tarefa: TITULO_DA_TAREFA[op.tarefa], detalhes }));
       }
     }
@@ -382,7 +478,11 @@ export class BibliotecaService {
         .filter((l) => l.trim())
         .slice(-LINHAS_DE_DETALHE)
         .join('\n');
-      return { ok: false, erro: criarErro('biblioteca.falhou', { tarefa: oQue, detalhes: redigirSegredos(texto) }) };
+      const detalhes = redigirSegredos(texto);
+      if (COMANDO_DESCONHECIDO.test(texto)) {
+        return { ok: false, erro: criarErro('biblioteca.plugin-antigo', { detalhes }) };
+      }
+      return { ok: false, erro: criarErro('biblioteca.falhou', { tarefa: oQue, detalhes }) };
     }
     // o beets escreve o resultado (a lista) no stdout, mas os resumos ("Moving 1 item (1 already in place).") no stderr
     return { ok: true, saida: r.stdout, avisos: r.stderr };
@@ -436,11 +536,19 @@ export class BibliotecaService {
   }
 }
 
+/** O beets não conhece um subcomando do plugin: o `pastas.py` da pasta foi editado e a versão nova ficou ao lado. */
+const COMANDO_DESCONHECIDO = /unknown command/i;
+
+/** O que o token do `move` autoriza: exatamente estas faixas para estes lugares. */
+function chaveDasMudancas(mudancas: readonly MudancaDePasta[]): string {
+  return JSON.stringify(mudancas.map((m) => [m.id, m.para]).sort((a, b) => Number(a[0]) - Number(b[0])));
+}
+
 /** "Não consegui <tarefa>" no cartão de erro. */
 const TITULO_DA_TAREFA: Record<TarefaManutencao, string> = {
   update: 'sincronizar a biblioteca com o disco',
   move: 'reorganizar as pastas',
   tomEBpm: 'recalcular o tom e o BPM',
   importLeftovers: 'importar o que sobrou em downloads/',
-  classificar: 'classificar o subgênero da biblioteca',
+  classificar: 'classificar a biblioteca',
 };

@@ -45,7 +45,7 @@ O app precisa do [Docker Desktop](https://www.docker.com/products/docker-desktop
 
 | O quê | Onde | Quem mexe |
 | --- | --- | --- |
-| O app (programa) | `%LOCALAPPDATA%\Programs\Soulcrate` | instalador e atualizações |
+| O app (programa) | `%LOCALAPPDATA%\Programs\soulcrate-app` | instalador e atualizações |
 | Preferências e logs do app | `%APPDATA%\Soulcrate` (`settings.json`, `logs\main.log`) | o app |
 | A **pasta do Soulcrate** | a que você escolheu no assistente (padrão `%USERPROFILE%\Soulcrate`) | você e o app |
 

@@ -1,10 +1,9 @@
-// Fase 4, ponta a ponta: o histórico e o diagnóstico no app de verdade (Electron), com o baixar-lista.ps1 de verdade e o
-// PowerShell de verdade, contra um slskd falso (o mesmo da suíte Pester) e o dublê do docker. Nada aqui toca em Docker,
+// Fase 4, ponta a ponta: o histórico e o diagnóstico no app de verdade (Electron), com o motor do lote (baixar-lista.mjs) de
+// verdade, contra um slskd falso (o mesmo da suíte Pester) e o dublê do docker. Nada aqui toca em Docker,
 // na rede, na Lixeira ou nos dados do usuário. Critérios de aceite (Fase 4):
 //   - para cada motivo da tabela do README, o app mostra a ação correspondente (conferido por tabela em
 //     tests/shared/motivos.test.ts; aqui, o motivo real de um lote real);
 //   - corrigir um título pela sugestão e tentar de novo baixa a faixa sem editar arquivo à mão.
-import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -22,6 +21,7 @@ import {
   type AppAberto,
   type SlskdFalso,
   capturar,
+  rodarMotor,
 } from './ajudantes';
 
 let amb: Ambiente;
@@ -39,7 +39,7 @@ test.afterEach(async () => {
 
 /** Sem Lixeira de verdade (apagar é rm) e sem lote de beets: o app que o teste abre. */
 const extrasDoHistorico = (a: Ambiente, s: SlskdFalso): Record<string, string> => ({
-  ...ambienteDoLote(a, s),
+  ...ambienteDoLote(s),
   SOULCRATE_DUBLE_LIXEIRA: '1',
 });
 
@@ -47,26 +47,6 @@ const contador = (janela: Page, k: string) => janela.locator(`[data-contador="${
 const lotes = (a: Ambiente) => join(a.projeto, 'lotes');
 const arquivosEm = (a: Ambiente, prefixo: string): string[] =>
   existsSync(lotes(a)) ? readdirSync(lotes(a)).filter((f) => f.startsWith(prefixo)) : [];
-
-/** Roda o baixar-lista.ps1 direto, como o .bat faz (sem eventos), e espera terminar. */
-function rodarScript(a: Ambiente, args: string[], path: string): Promise<number | null> {
-  return new Promise((resolve) => {
-    const filho = spawn(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-File',
-        join(a.projeto, 'baixar-lista.ps1'),
-        ...args,
-      ],
-      { cwd: a.projeto, env: { ...process.env, PATH: path }, windowsHide: true, stdio: 'ignore' },
-    );
-    filho.once('exit', (status) => resolve(status));
-  });
-}
 
 /** Registra os caminhos que o app mandou mostrar no Explorer (nenhuma janela do Explorer abre durante o teste). */
 async function registrarReveladas(app: AppAberto['app']): Promise<void> {
@@ -227,11 +207,14 @@ test('as execuções do .bat aparecem (lidas do resultado-*.txt), e apagar as an
   writeFileSync(join(amb.projeto, 'antiga.txt'), ['Alfa - Ouro', 'Fulano - Inexistente'].join('\r\n'));
 
   // uma execução do .bat de verdade (sem eventos) e duas bem antigas (de 2024)
-  const codigo = await rodarScript(
-    amb,
-    ['-Lista', 'antiga.txt', '-SlskdUrl', slskd.url, '-SemCatalogo', '-SemBeets'],
-    extras.PATH as string,
-  );
+  const { status: codigo } = await rodarMotor(amb, [
+    '-Lista',
+    'antiga.txt',
+    '-SlskdUrl',
+    slskd.url,
+    '-SemCatalogo',
+    '-SemBeets',
+  ]);
   expect(codigo).toBe(0);
   expect(arquivosEm(amb, 'eventos-')).toHaveLength(0);
   for (const id of ['20240101-100000', '20240215-180000']) {

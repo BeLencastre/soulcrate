@@ -32,6 +32,10 @@ export type ErroCodigo =
   | 'biblioteca.filtro-invalido'
   | 'biblioteca.mudou'
   | 'biblioteca.falhou'
+  | 'biblioteca.em-tarefa'
+  | 'biblioteca.plugin-antigo'
+  | 'genero.fora-da-lista'
+  | 'genero.nao-gravou'
   | 'suporte.nao-gerou'
   | 'atualizacao.falhou'
   | 'atualizacao.lote-rodando'
@@ -293,6 +297,23 @@ export function criarErro(codigo: ErroCodigo, ctx: ContextoErro = {}): AppError 
         codigo,
         titulo: e.bibliotecaFalhou.titulo(ctx.tarefa ?? 'falar com o beets'),
         mensagem: e.bibliotecaFalhou.mensagem,
+        acoes: [
+          acao('tentarDeNovo', A.tentarDeNovo, true),
+          acao('copiarDetalhes', A.copiarDetalhes),
+          acao('abrirLog', A.abrirLog),
+        ],
+        detalhes,
+      };
+    case 'biblioteca.em-tarefa':
+      return { codigo, ...e.bibliotecaEmTarefa, acoes: [], detalhes };
+    case 'biblioteca.plugin-antigo':
+      return { codigo, ...e.bibliotecaPluginAntigo, acoes: [], detalhes };
+    case 'genero.fora-da-lista':
+      return { codigo, ...e.generoForaDaLista, acoes: [], detalhes };
+    case 'genero.nao-gravou':
+      return {
+        codigo,
+        ...e.generoNaoGravou,
         acoes: [
           acao('tentarDeNovo', A.tentarDeNovo, true),
           acao('copiarDetalhes', A.copiarDetalhes),

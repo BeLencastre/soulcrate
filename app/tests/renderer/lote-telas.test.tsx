@@ -86,7 +86,7 @@ function montar(inicial: string, s: StackStatus = stack(), modo: 'dj' | 'dev' | 
     qc.setQueryData(chaveSettings, preferencias);
     api.app.getSettings.mockResolvedValue(preferencias);
   }
-  return render(
+  const tela = render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[inicial]}>
         <BarraLateral />
@@ -99,6 +99,7 @@ function montar(inicial: string, s: StackStatus = stack(), modo: 'dj' | 'dev' | 
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return { ...tela, qc };
 }
 
 const ref = (nome = 'set.txt', modificadaEm = Date.now() - 12_000): ListaRef => ({
@@ -505,6 +506,68 @@ describe('iniciar o lote', () => {
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
     await waitFor(() => expect(screen.queryByTestId('dialogo-iniciar')).toBeNull());
     expect(api.stack.up).not.toHaveBeenCalled();
+    expect(api.batch.start).not.toHaveBeenCalled();
+  });
+
+  /** Abre a lista com o estado `s`, clica em "Iniciar" e devolve como o estado muda depois do clique. */
+  async function clicarComEstado(s: StackStatus, modo: 'dj' | null = null) {
+    await abrirLista();
+    api.batch.start.mockResolvedValue({ ok: true, runId: 'exemplo' });
+    api.batch.attach.mockResolvedValue(null);
+    const { qc } = montar('/lista', s, modo);
+    await screen.findByTestId('previa-lista');
+    await waitFor(() => expect(screen.getByTestId('iniciar-lote')).toBeEnabled());
+    fireEvent.click(screen.getByTestId('iniciar-lote'));
+    return (novo: StackStatus) => act(() => void qc.setQueryData(chaveStatus, novo));
+  }
+  const semResposta = (): StackStatus => {
+    const s = stack();
+    return { ...s, servicos: s.servicos.map((x) => ({ ...x, saude: 'unhealthy', http: false })) };
+  };
+
+  it('clique antes da primeira sondagem: espera conferir, sem dizer que não dá, e começa sozinho', async () => {
+    const mudarEstado = await clicarComEstado(statusInicial());
+    const dialogo = await screen.findByTestId('dialogo-iniciar');
+    expect(dialogo).toHaveTextContent('Conferindo a stack');
+    expect(dialogo).not.toHaveTextContent('Não dá para ligar');
+    expect(api.batch.start).not.toHaveBeenCalled();
+
+    mudarEstado(stack());
+    await waitFor(() => expect(api.batch.start).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('dialogo-iniciar')).toBeNull());
+  });
+
+  it('no Modo DJ, o clique antes da primeira sondagem não fala em stack nem em slskd', async () => {
+    await clicarComEstado(statusInicial(), 'dj');
+    const dialogo = await screen.findByTestId('dialogo-iniciar');
+    expect(dialogo).toHaveTextContent('Conferindo o Soulcrate');
+    expect(dialogo.textContent).not.toMatch(/stack|slskd/i);
+  });
+
+  it('primeira sondagem diz que a stack está desligada: aí sim pergunta se liga', async () => {
+    const mudarEstado = await clicarComEstado(statusInicial());
+    mudarEstado(stack('exited'));
+    expect(await screen.findByRole('button', { name: 'Ligar e começar' })).toBeInTheDocument();
+    expect(api.batch.start).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['"não dá para ligar"', semResposta()],
+    ['"a stack não está no ar"', stack('exited')],
+  ])('o slskd passa a responder com o diálogo %s aberto: começa o lote e fecha o diálogo', async (_qual, antes) => {
+    const mudarEstado = await clicarComEstado(antes);
+    await screen.findByTestId('dialogo-iniciar');
+    mudarEstado(stack());
+    await waitFor(() => expect(api.batch.start).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('dialogo-iniciar')).toBeNull());
+  });
+
+  it('cancelar enquanto confere não inicia nada quando o estado chega', async () => {
+    const mudarEstado = await clicarComEstado(statusInicial());
+    const dialogo = await screen.findByTestId('dialogo-iniciar');
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    mudarEstado(stack());
+    await waitFor(() => expect(screen.getByTestId('iniciar-lote')).toBeEnabled());
     expect(api.batch.start).not.toHaveBeenCalled();
   });
 

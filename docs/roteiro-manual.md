@@ -53,6 +53,8 @@
 - [ ] A faixa com título errado cai no **Histórico → diagnóstico** com o motivo certo; o "talvez seja" corrige a linha com um clique, e **Tentar de novo** baixa a faixa.
 - [ ] **Parar** no meio gera o `resultado-*.txt` e o `nao-baixadas-*.txt`, e rodar de novo continua de onde parou.
 - [ ] **Fechar o app no meio de um lote:** o lote continua (confira em Serviços → slskd), e o painel volta de onde estava ao reabrir.
+- [ ] O `baixar-lista.bat` da pasta roda o motor pela janela, com os acentos certos, com o app instalado.
+- [ ] Com um lote rodando, abrir o instalador (ou desinstalar) **avisa** antes de encerrar; cancelar deixa o lote seguir. Sem lote, não há aviso.
 - [ ] **Suspender o PC** durante um lote e retomar: o lote segue (ou termina com a explicação no resultado), sem travar o app.
 - [ ] Rodar a **mesma lista** pelo `baixar-lista.bat` enquanto o app a executa é **recusado** com a mensagem clara (código de saída 5).
 - [ ] Uma lista rodada pelo `.bat` aparece no Histórico do app.
@@ -62,7 +64,7 @@
 - [ ] A tela Biblioteca lista as faixas do lote com BPM, tom, gênero e formato; os indicadores (sem BPM, sem tom, `_Sem Genero`, parados) batem com a realidade.
 - [ ] **Remover** mostra tudo o que o filtro pega, pede confirmação e **só então** apaga (conferir que o arquivo sumiu do disco).
 - [ ] Com um lote rodando, as operações que escrevem na biblioteca ficam bloqueadas ("Há um lote rodando").
-- [ ] Sincronizar com o disco e Reorganizar pastas mostram a pré-visualização antes de rodar.
+- [ ] Sincronizar com o disco mostra a pré-visualização antes de rodar, e Reorganizar as pastas mostra a revisão antes de mover.
 - [ ] Recalcular tom e BPM e Importar o que sobrou em `downloads/` rodam com a saída ao vivo.
 
 ### E3. Playlists no Rekordbox
@@ -76,7 +78,7 @@ Com o Rekordbox instalado e um backup da biblioteca dele (**Arquivo → Bibliote
 - [ ] Depois de um lote, o cartão diz que as playlists foram atualizadas sozinhas; atualizar *rekordbox xml* e importar `Soulcrate` de novo traz as faixas novas **sem duplicar** as playlists e **sem perder** a análise nem os cues das faixas antigas.
 - [ ] Exportar `Soulcrate` para o pendrive mantém as pastas e as playlists no CDJ/XDJ.
 - [ ] Nada disso exige fechar o Rekordbox.
-- [ ] Em **Suas músicas → Organizar → No disco**, trocar para **Só por gênero** e rodar **Reorganizar as pastas**: a prévia mostra os arquivos indo para `Gênero/Artista - Título` e as pastas de artista vazias somem. O *rekordbox xml* não muda de desenho.
+- [ ] Em **Suas músicas → Organizar → No disco**, trocar para **Só por gênero** e usar **Reorganizar as pastas**: a revisão mostra os arquivos indo para `Gênero/Artista - Título` e as pastas de artista vazias somem. O *rekordbox xml* não muda de desenho.
 - [ ] Com o disco só por gênero, **No Rekordbox → Por gênero e artista**: o *rekordbox xml* tem uma pasta por gênero com `Todas` e uma playlist por artista (o artista do começo do nome do arquivo). **No Rekordbox → Só por gênero**: uma playlist por gênero. As pastas do disco não mudam.
 - [ ] Depois de reorganizar, uma faixa que já estava na Coleção do Rekordbox aparece como não encontrada, como o cartão avisa (confira como apontar o lugar novo no Rekordbox instalado).
 - [ ] Um download feito pelo próprio Soulbeet (sem o app) cai na pasta da organização escolhida.
@@ -88,18 +90,28 @@ Com a stack real, uma **conta do Beatport** (a sua) e uma biblioteca com pelo me
 - [ ] Em **Configurações → Conta Beatport**, o texto de consentimento diz que artista e título são enviados e que o acesso não é oficial. Sem conta, o chip mostra "Sem conta".
 - [ ] Salvar usuário **sem** senha avisa "preencha os dois ou deixe os dois vazios".
 - [ ] Salvar usuário e senha reinicia o Soulbeet (o aviso da seção diz isso), e o chip passa a "Conectada". **Testar login** responde "Funcionou". Com uma senha errada de propósito: a mensagem de login recusado, sem a senha aparecer em lugar nenhum.
-- [ ] Antes de conectar (ou depois de **Desconectar**), em **Suas músicas → Organizar**, marcar **Subgênero** mostra o painel **Conectar conta / Continuar sem conta**. **Continuar sem conta** liga só com as regras locais, e o cartão avisa que muitas faixas ficam em `_Sem Subgenero`. **Conectar conta** leva à seção Conta Beatport.
+- [ ] Antes de conectar (ou depois de **Desconectar**), em **Suas músicas → Organizar**, marcar **Subgênero** mostra o painel **Conectar conta / Continuar sem conta**. **Continuar sem conta** liga só com as tags e as escolhas do DJ, e o cartão diz quantas faixas ficam direto na pasta do gênero. **Conectar conta** leva à seção Conta Beatport.
 - [ ] Com a conta conectada, marcar **Subgênero** liga direto. O exemplo ao vivo troca conforme as caixas (`Techno / Peak Time / Azyr / No Escape`, `Techno / Peak Time`, `Techno / Azyr`, `Techno`), no disco e no Rekordbox.
 - [ ] **Classificar a biblioteca** mostra a estimativa (cerca de 2 s por faixa), roda com progresso e pode ser interrompido e retomado: interrompa no meio, rode de novo e confira que ele continua das faixas que faltam. Classifique **30 faixas**.
-- [ ] **Reorganizar as pastas** mostra a prévia com os arquivos indo para `Gênero/Subgênero/...` (e `_Sem Subgenero` onde não houver). Rode e confira no Explorer. O gênero de alguma faixa pode mudar de pasta se o Beatport discordar da tag: confira que a prévia mostrou isso.
+- [ ] Terminada a classificação, a **revisão** lista cada arquivo indo para `Gênero/Subgênero/...` (ou direto em `Gênero/...` quando não há subgênero), com a origem. **Cancelar** não move nada. Confirme e confira no Explorer. O gênero de alguma faixa pode mudar de pasta se o Beatport discordar da tag: confira que a revisão mostrou isso.
 - [ ] Com **Subgênero** ligado **só No Rekordbox** e o disco sem o nível, as pastas do disco não mudam, mas o `rekordbox\soulcrate.xml` tem `Soulcrate › Gêneros › <Gênero> › <Subgênero>` (com `Todas` e uma playlist por subgênero). Com o artista também ligado, o último nível são as playlists de artista. Importe no Rekordbox e confira.
 - [ ] **A tag do arquivo não mudou:** compare gênero, artista e BPM das 3 faixas anotadas (Explorer, Rekordbox ou `beet ls -f`) com o que você anotou: iguais. Os campos `beatport_*` e `subgenero_resolvido` só aparecem no banco do beets (`beet ls -f '$title $subgenero_resolvido $beatport_situacao'`).
 - [ ] Um download novo feito pelo Soulbeet (sem o app) com o subgênero ligado cai já na pasta do subgênero.
-- [ ] **Desconectar** apaga as duas variáveis do `.env` e o `soulbeet/data/beatport-token.json`, o chip volta a "Sem conta", os subgêneros já descobertos continuam nas faixas e uma importação nova funciona sem erro (cai nas regras locais).
+- [ ] **Desconectar** apaga as duas variáveis do `.env` e o `soulbeet/data/beatport-token.json`, o chip volta a "Sem conta", e uma importação nova funciona sem erro (usa as tags). Ao classificar de novo, nenhuma faixa fica com origem Beatport.
 - [ ] **Pacote de suporte:** procure no `.zip` a senha do Beatport e o conteúdo do `beatport-token.json`. **Não pode haver nenhum.**
 - [ ] Sem internet, ou com a conta desconectada: a importação de uma faixa nova **não falha** por causa do Beatport.
 
 Se o Beatport bloquear (verificação de navegador, limite), isso **não** reprova a release do app: o plugin cai nas regras locais. Mas registre o código que o **Testar login** mostrou.
+
+### E5. O gênero escolhido pelo DJ
+
+Com a stack 1.6.0 no ar e um backup da pasta `music` (ou uma biblioteca de teste).
+
+- [ ] Em **Suas músicas**, cada faixa mostra gênero, subgênero e origem, e o filtro **Origem** funciona. No Modo DJ os textos não falam em tag nem em beets.
+- [ ] Marcar uma faixa mostra **Marcar a pasta…** e **Marcar tudo de…**. **Escolher gênero** só oferece nomes da lista. Depois de guardar, a origem vira **DJ** e o arquivo **não** muda de pasta.
+- [ ] Com **Valer para tudo de** um artista, a regra aparece em **Organizar** e um download novo dele cai no gênero escolhido, também pelo Soulbeet, sem o app. **Remover** devolve as faixas ao automático.
+- [ ] **Reorganizar as pastas**: classificar, corrigir uma faixa na revisão e cancelar: nada se moveu. De novo, confirmando: só o que a revisão mostrou se moveu, e as pastas vazias sumiram.
+- [ ] As tags das faixas mexidas continuam iguais (Explorer ou `beet ls -f`).
 
 ### E2. Modo DJ e Modo Dev
 
@@ -160,12 +172,13 @@ Para não repetir à mão o que o CI faz a cada push (`.github/workflows/ci.yml`
 | --- | --- |
 | Instalar → atualizar por cima → desinstalar, com os instaladores de verdade, sem perder a pasta do Soulcrate nem os dados do app | Job `instalador`: `app/scripts/testar-instalador.ps1` |
 | O app instalado abre, o preload e o IPC respondem (`--smoke-test`) | Job `instalador` |
-| Assistente, ligar/desligar/reconstruir, lote de 30 faixas com o PowerShell e o `baixar-lista.ps1` de verdade contra um slskd falso, histórico, diagnóstico, biblioteca com um "beets" falso | `app/tests/e2e/` |
+| Assistente, ligar/desligar/reconstruir, lote de 30 faixas pelo app, comparado com o motor rodado direto, contra um slskd falso, histórico, diagnóstico, biblioteca com um "beets" falso | `app/tests/e2e/` |
 | Importar playlist: reconhecimento do link, leitores de cada streaming (com respostas gravadas), revisão, lista gerada e "Atualizar da playlist", sem sair para a internet | `app/tests/shared/playlists.test.ts`, `app/tests/main/playlists-service.test.ts`, `app/tests/e2e/playlist.spec.ts` |
 | Acessibilidade (axe-core, WCAG 2.1 AA) em todas as telas, nos dois temas, e navegação por teclado | `app/tests/e2e/acessibilidade.spec.ts` |
 | Atualização do app e dos arquivos da stack (contra um `electron-updater` de mentira) | `app/tests/main/` e `app/tests/e2e/fase-6-7.spec.ts` |
 | Segredos fora do pacote de suporte, do renderer e dos logs | `app/tests/main/` |
-| O script do lote: leitura da lista, filtros, relatórios, parada segura, trava e códigos de saída | `tests/` (Pester, no PowerShell 5.1 e no 7) |
+| O motor do lote: regras, laço, trava, adaptadores, relatórios, parada segura e códigos de saída | `app/tests/motor/` |
+| O `validar-config.ps1` e a codificação dos arquivos | `tests/` (Pester, no PowerShell 5.1 e no 7) |
 
 ## Registro de execuções
 

@@ -1,5 +1,6 @@
 // Tela Biblioteca (protótipo "Biblioteca", Fase 5): o caixote. A tabela das faixas (artista, título, BPM, tom, gênero,
-// formato) lida do beets, que vai até o fim da janela, e os indicadores que filtram o que está faltando. Na lateral, em
+// de onde ele veio, formato) lida do beets, que vai até o fim da janela, e os indicadores que filtram o que está
+// faltando. As faixas marcadas podem ter o gênero escolhido pelo DJ (ADR 0008). Na lateral, em
 // abas: a manutenção, a organização, as playlists para o Rekordbox e o compartilhamento do slskd. Remover e as tarefas
 // que mexem nos arquivos passam por diálogos com pré-visualização. A tela é a mesma nos dois modos (Modo DJ e Modo Dev).
 import { useMemo, useState } from 'react';
@@ -9,18 +10,23 @@ import {
   contarIndicadores,
   faixasSemClassificacao,
   filtrarFaixas,
+  FILTROS_DE_ORIGEM,
+  type FiltroDeOrigem,
   type FaixaDaBiblioteca,
   type IndicadorId,
   type LeituraBiblioteca,
   type TarefaManutencao,
   tomCamelot,
 } from '@shared/biblioteca';
+import { chaveDoArtista } from '@shared/generos';
 import { msg } from '@shared/mensagens';
+import { msgDj } from '@shared/mensagens-dj';
 import { servicoDe, servicoSaudavel } from '@shared/stack';
 import { DialogoManutencao } from '../components/biblioteca/DialogoManutencao';
 import { CartaoCompartilhamento } from '../components/biblioteca/CartaoCompartilhamento';
 import { CartaoOrganizacao } from '../components/biblioteca/CartaoOrganizacao';
 import { CartaoRekordbox } from '../components/biblioteca/CartaoRekordbox';
+import { DialogoGenero } from '../components/biblioteca/FormularioGenero';
 import { DialogoRemover } from '../components/biblioteca/DialogoRemover';
 import { PainelLateral } from '../components/biblioteca/PainelLateral';
 import { CartaoErro } from '../components/CartaoErro';
@@ -31,16 +37,22 @@ import { Botao, CabecalhoPagina, Cartao, Chip, classeBotao, Rotulo } from '../co
 import { seguro } from '../lib/acoes';
 import { api } from '../lib/api';
 import {
+  artistaDaSelecao,
   CHAVE_BIBLIOTECA,
   desdeQuandoParado,
+  estaNaPasta,
   manutencaoRodando,
   nomeCurtoDaPasta,
+  pastasDaSelecao,
+  rotuloDaClassificacao,
+  rotuloDaOrigem,
   useLeituraDaBiblioteca,
   useManutencao,
 } from '../lib/biblioteca';
 import { useAgora, useStackStatus } from '../lib/estado';
+import { useModoDj } from '../lib/modo';
 
-const COLUNAS = 'minmax(150px,1.2fr) minmax(220px,2.2fr) 70px 96px minmax(120px,1.1fr) 96px 84px';
+const COLUNAS = '40px minmax(110px,1.1fr) minmax(130px,1.8fr) 56px 76px minmax(164px,1.6fr) 80px 84px';
 const FALTA = 'font-bold text-chip-laranja';
 /** a tabela nunca fica mais baixa que isto (era a altura fixa); em janela alta, cresce até o fim da página */
 const ALTURA_MINIMA_DA_TABELA = 560;
@@ -108,22 +120,89 @@ function Tom({ tom }: { tom: string | null }) {
   );
 }
 
+/** O que dá para fazer com as faixas marcadas: marcar mais (a pasta, o artista) e escolher o gênero delas. */
+function BarraDaSelecao({
+  selecionadas,
+  aoMarcar,
+  aoEscolherGenero,
+  aoLimpar,
+}: {
+  selecionadas: readonly FaixaDaBiblioteca[];
+  aoMarcar(quais: (f: FaixaDaBiblioteca) => boolean): void;
+  aoEscolherGenero(): void;
+  aoLimpar(): void;
+}) {
+  const t = msg.biblioteca.selecao;
+  const artista = artistaDaSelecao(selecionadas);
+  return (
+    <div
+      role="group"
+      aria-label={t.grupo}
+      className="flex flex-wrap items-center gap-2 border-b border-borda-fraca bg-painel px-4 py-2"
+      data-testid="barra-da-selecao"
+    >
+      <span role="status" className="mr-1 text-[13px] font-semibold">
+        {t.quantas(selecionadas.length)}
+      </span>
+      {pastasDaSelecao(selecionadas).map((p) => (
+        <Botao key={p} pequeno onClick={() => aoMarcar((f) => estaNaPasta(f, p))}>
+          {t.pasta(p)}
+        </Botao>
+      ))}
+      {artista ? (
+        <Botao pequeno onClick={() => aoMarcar((f) => chaveDoArtista(f.artistaPrincipal) === chaveDoArtista(artista))}>
+          {t.artista(artista)}
+        </Botao>
+      ) : null}
+      <span className="ml-auto flex gap-2">
+        <Botao pequeno variante="fantasma" onClick={aoLimpar}>
+          {t.limpar}
+        </Botao>
+        <Botao pequeno variante="primario" onClick={aoEscolherGenero} data-testid="escolher-genero-da-selecao">
+          {t.escolherGenero}
+        </Botao>
+      </span>
+    </div>
+  );
+}
+
 function TabelaDeFaixas({
   leitura,
   indicador,
   aoRemover,
   aoImportar,
+  aoMudarGenero,
 }: {
   leitura: LeituraBiblioteca;
   indicador: IndicadorId | null;
   aoRemover(f: FaixaDaBiblioteca): void;
   aoImportar(): void;
+  aoMudarGenero(): void;
 }) {
   const t = msg.biblioteca;
+  const dj = useModoDj();
+  const nomeDaOrigem = dj ? msgDj.biblioteca.origem : t.genero.origem;
   const [busca, setBusca] = useState('');
   const [refDaTabela, alturaDaTabela] = useAlturaAteOFim(ALTURA_MINIMA_DA_TABELA, FOLGA_ABAIXO_DA_TABELA);
   const [aviso, setAviso] = useState<string | null>(null);
-  const visiveis = useMemo(() => filtrarFaixas(leitura.faixas, busca, indicador), [leitura.faixas, busca, indicador]);
+  const [origem, setOrigem] = useState<FiltroDeOrigem | null>(null);
+  const [marcadas, setMarcadas] = useState<ReadonlySet<number>>(new Set());
+  const [escolhendo, setEscolhendo] = useState(false);
+  const visiveis = useMemo(
+    () => filtrarFaixas(leitura.faixas, busca, indicador, origem),
+    [leitura.faixas, busca, indicador, origem],
+  );
+  const selecionadas = useMemo(() => leitura.faixas.filter((f) => marcadas.has(f.id)), [leitura.faixas, marcadas]);
+  const todasMarcadas = visiveis.length > 0 && visiveis.every((f) => marcadas.has(f.id));
+
+  function marcar(faixas: readonly FaixaDaBiblioteca[], sim: boolean) {
+    const novas = new Set(marcadas);
+    for (const f of faixas) {
+      if (sim) novas.add(f.id);
+      else novas.delete(f.id);
+    }
+    setMarcadas(novas);
+  }
 
   async function mostrar(f: FaixaDaBiblioteca) {
     setAviso(null);
@@ -183,10 +262,34 @@ function TabelaDeFaixas({
             data-testid="busca"
           />
         </label>
+        <label className="flex items-center gap-2 text-[13px] text-texto-suave">
+          {t.genero.filtro}
+          <select
+            className="h-10 rounded-md border border-borda-forte bg-campo px-2 text-sm text-texto"
+            value={origem ?? ''}
+            onChange={(e) => setOrigem(FILTROS_DE_ORIGEM.find((o) => o === e.target.value) ?? null)}
+            data-testid="filtro-origem"
+          >
+            <option value="">{t.genero.todas}</option>
+            {FILTROS_DE_ORIGEM.map((o) => (
+              <option key={o} value={o}>
+                {nomeDaOrigem[o]}
+              </option>
+            ))}
+          </select>
+        </label>
         <span className="font-mono text-xs text-texto-mudo" data-testid="contagem">
           {t.contagem(visiveis.length, leitura.faixas.length)}
         </span>
       </div>
+      {selecionadas.length > 0 ? (
+        <BarraDaSelecao
+          selecionadas={selecionadas}
+          aoMarcar={(quais) => marcar(leitura.faixas.filter(quais), true)}
+          aoEscolherGenero={() => setEscolhendo(true)}
+          aoLimpar={() => setMarcadas(new Set())}
+        />
+      ) : null}
       {aviso ? (
         <p role="status" className="m-0 border-b border-borda-fraca px-4 py-2 text-[13px] text-chip-laranja">
           {aviso}
@@ -197,6 +300,16 @@ function TabelaDeFaixas({
           rotulo={t.tabela}
           colunas={COLUNAS}
           cabecalho={[
+            <input
+              key="todas"
+              type="checkbox"
+              className="block accent-ambar"
+              aria-label={t.selecao.todas}
+              checked={todasMarcadas}
+              disabled={visiveis.length === 0}
+              onChange={(e) => marcar(visiveis, e.target.checked)}
+              data-testid="marcar-todas"
+            />,
             t.colunas.artista,
             t.colunas.titulo,
             t.colunas.bpm,
@@ -208,11 +321,19 @@ function TabelaDeFaixas({
           linhas={visiveis}
           alturaLinha={46}
           alturaMax={alturaDaTabela}
-          larguraMinima={760}
+          larguraMinima={744}
           chave={(f) => String(f.id)}
           vazio={vazio}
           testId="tabela-biblioteca"
           celulas={(f) => [
+            <input
+              key="s"
+              type="checkbox"
+              className="block accent-ambar"
+              aria-label={t.selecao.faixa(f.titulo)}
+              checked={marcadas.has(f.id)}
+              onChange={(e) => marcar([f], e.target.checked)}
+            />,
             <span
               key="a"
               className={`block truncate ${f.artista ? 'font-semibold' : 'text-texto-mudo'}`}
@@ -229,10 +350,15 @@ function TabelaDeFaixas({
             <Tom key="k" tom={f.tom} />,
             <span
               key="g"
-              className={`block truncate ${f.semGenero ? 'text-chip-laranja' : 'text-texto-claro'}`}
-              title={f.genero ?? t.semGenero}
+              className="flex flex-col leading-tight"
+              title={`${rotuloDaClassificacao(f)} · ${rotuloDaOrigem(f.origem, dj)}`}
             >
-              {f.genero ?? t.semGenero}
+              <span className={`truncate ${f.semGenero ? 'text-chip-laranja' : 'text-texto-claro'}`}>
+                {rotuloDaClassificacao(f)}
+              </span>
+              <span className="truncate text-[11.5px] text-texto-suave" data-origem={f.origem ?? 'pendente'}>
+                {rotuloDaOrigem(f.origem, dj)}
+              </span>
             </span>,
             <span key="f" className="block font-mono text-texto-suave">
               {f.formato}
@@ -262,6 +388,14 @@ function TabelaDeFaixas({
           ]}
         />
       </div>
+      <DialogoGenero
+        faixas={escolhendo ? selecionadas : []}
+        aoFechar={() => setEscolhendo(false)}
+        aoMudar={() => {
+          setMarcadas(new Set());
+          aoMudarGenero();
+        }}
+      />
     </section>
   );
 }
@@ -399,6 +533,7 @@ export function Biblioteca() {
               indicador={indicador}
               aoRemover={setRemovendo}
               aoImportar={() => setTarefa('importLeftovers')}
+              aoMudarGenero={recarregar}
             />
             <PainelLateral
               paineis={{
@@ -427,10 +562,12 @@ export function Biblioteca() {
       <DialogoManutencao
         tarefa={tarefa}
         indicadores={indicadores}
+        faixas={lida?.faixas ?? []}
         semClassificacao={lida ? faixasSemClassificacao(lida.faixas) : 0}
         parados={lida?.parados ?? []}
         agora={agora}
         aoFechar={() => setTarefa(null)}
+        aoMudar={recarregar}
       />
     </div>
   );

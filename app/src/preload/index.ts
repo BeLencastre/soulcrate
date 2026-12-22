@@ -119,6 +119,10 @@ const api: SoulcrateApi = {
     rescanSharing: () => chamar('library:rescanSharing'),
     organization: () => chamar('library:organization'),
     setOrganization: (alvo, niveis) => chamar('library:setOrganization', alvo, niveis),
+    genres: () => chamar('library:genres'),
+    chooseGenre: (ids, escolha) => chamar('library:chooseGenre', ids, escolha),
+    undoGenre: (ids) => chamar('library:undoGenre', ids),
+    setArtistRule: (artista, escolha) => chamar('library:setArtistRule', artista, escolha),
   },
   rekordbox: {
     state: () => chamar('rekordbox:state'),

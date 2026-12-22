@@ -6,11 +6,11 @@
 // que é independente da do disco, e uma playlist por lista baixada), o caminho de cada faixa (`Location`) e o texto do
 // XML. Nada de disco, processo ou DOM.
 //
-// O gênero e o artista vêm do caminho no disco, que sempre os tem; o subgênero vem do banco do beets
-// (`subgenero_resolvido`, ADR 0007), para o Rekordbox poder tê-lo mesmo com o disco sem esse nível.
-import { ordenarFaixas, type FaixaDaBiblioteca } from './biblioteca.js';
+// O gênero e o subgênero vêm da classificação guardada no banco do beets (ADR 0008), juntos, para não misturar uma
+// decisão nova com a pasta antiga; o gênero de uma faixa ainda não classificada e o artista vêm do caminho no disco.
+import { ordenarFaixas, SEM_SUBGENERO_ANTIGO, type FaixaDaBiblioteca } from './biblioteca.js';
 import type { AppError } from './erros.js';
-import { SEM_SUBGENERO, type NiveisDaOrganizacao } from './organizacao.js';
+import type { NiveisDaOrganizacao } from './organizacao.js';
 
 /** Onde o arquivo fica, dentro da pasta do Soulcrate. É dado do usuário: a atualização da stack não toca nele. */
 export const PASTA_REKORDBOX = 'rekordbox';
@@ -80,7 +80,7 @@ export type ResultadoRekordbox = { ok: true; estado: EstadoRekordbox } | { ok: f
 const chave = (nome: string) => nome.normalize('NFC').toLocaleLowerCase('pt-BR');
 const porNome = (a: PlaylistRekordbox, b: PlaylistRekordbox) => a.nome.localeCompare(b.nome, 'pt-BR');
 
-/** A pasta de gênero da faixa: a primeira parte do caminho em `music/` (o mesmo nome do disco, sem copiar regras). */
+/** A pasta de gênero da faixa: a primeira parte do caminho em `music/`. */
 export function generoDaPasta(arquivo: string): string {
   const partes = arquivo.split('/').filter(Boolean);
   return partes.length >= 2 && partes[0] ? partes[0] : PLAYLIST_FORA_DAS_PASTAS;
@@ -95,17 +95,27 @@ export function generoDaPasta(arquivo: string): string {
  * Sem nenhum dos dois (arquivo solto na raiz, nome sem " - "), `_Outras`.
  *
  * Com o nível de subgênero no disco (ADR 0007), a segunda pasta é o subgênero e é pulada:
- * `Techno/Peak Time/Azyr/No Escape.flac` e `Techno/Peak Time/Azyr - No Escape.flac` → `Azyr`. Ela é reconhecida por ser
- * o subgênero da própria faixa (ou `_Sem Subgenero`), e não pela escolha do disco: a escolha vale só para o que for
- * importado depois dela, e as faixas antigas ficam onde estão até "Reorganizar as pastas".
+ * `Techno/Peak Time/Azyr/No Escape.flac` e `Techno/Peak Time/Azyr - No Escape.flac` → `Azyr`. A escolha do disco não
+ * serve para saber: ela vale só para o que for importado depois dela. No primeiro caso, são três pastas. No segundo, a
+ * pasta é o subgênero da própria faixa ou, se a classificação mudou e o arquivo ainda não, o nome do arquivo já começa
+ * pelo artista e a pasta não é dele.
  */
-export function artistaDaPasta(arquivo: string, subgenero: string | null = null): string {
+export function artistaDaPasta(
+  arquivo: string,
+  subgenero: string | null = null,
+  artistaPrincipal: string | null = null,
+): string {
   const todas = arquivo.split('/').filter(Boolean);
   const segunda = todas[1] !== undefined ? chave(todas[1]) : null;
   const ehSubgenero =
     todas.length >= 3 &&
     segunda !== null &&
-    (segunda === chave(SEM_SUBGENERO) || (subgenero !== null && segunda === chave(subgenero)));
+    (todas.length >= 4 ||
+      segunda === chave(SEM_SUBGENERO_ANTIGO) ||
+      (subgenero !== null && segunda === chave(subgenero)) ||
+      (!!artistaPrincipal &&
+        segunda !== chave(artistaPrincipal) &&
+        chave(todas[2] ?? '').startsWith(`${chave(artistaPrincipal)} - `)));
   const partes = ehSubgenero ? [todas[0] ?? '', ...todas.slice(2)] : todas;
   if (partes.length >= 3 && partes[1]) return partes[1];
   if (partes.length !== 2 || !partes[1]) return PLAYLIST_FORA_DAS_PASTAS;
@@ -137,16 +147,17 @@ function agrupar(entradas: Iterable<{ nome: string; ids: Iterable<number> }>): P
   return [...grupos.values()].map(({ nome, ids }) => ({ nome, ids }));
 }
 
-/** O nome de cada nível abaixo do gênero, tirado de uma faixa. */
-type Nivel = (f: FaixaDaBiblioteca) => string;
+/** O nome de cada nível abaixo do gênero, tirado de uma faixa; null = a faixa pula o nível, como no disco. */
+type Nivel = (f: FaixaDaBiblioteca) => string | null;
 
-/** O subgênero da faixa (as que nunca passaram pelo resolvedor ficam em `_Sem Subgenero`, como no disco). */
-const subgeneroDaFaixa: Nivel = (f) => f.subgenero ?? SEM_SUBGENERO;
-const artistaDaFaixa: Nivel = (f) => artistaDaPasta(f.arquivo, f.subgenero);
+const generoDaFaixa = (f: FaixaDaBiblioteca): string => f.classificado ?? generoDaPasta(f.arquivo);
+const subgeneroDaFaixa: Nivel = (f) => f.subgenero;
+const artistaDaFaixa: Nivel = (f) => artistaDaPasta(f.arquivo, f.subgenero, f.artistaPrincipal);
 
 /**
- * Os nós de um nível, por nome, e os dos níveis abaixo dentro de cada um. Um nome igual a "Todas" ganha um sufixo
- * (`Todas (artista)`) para não colidir com a playlist do nó de cima.
+ * Os nós de um nível, por nome, e os dos níveis abaixo dentro de cada um. Faixa que pula o nível (sem subgênero
+ * conhecido) entra direto nos níveis de baixo, ao lado dos nós deste; sem nenhum nível abaixo, fica só em "Todas".
+ * Um nome que colidiria com "Todas" ou com um nó vizinho ganha um sufixo (`Todas (artista)`). null = nenhum nó.
  */
 function nosDoNivel(
   faixas: readonly FaixaDaBiblioteca[],
@@ -154,20 +165,31 @@ function nosDoNivel(
 ): NoRekordbox[] | null {
   if (!nivel) return null;
   const porId = new Map(faixas.map((f) => [f.id, f]));
-  return agrupar(
-    faixas.map((f) => {
-      const nome = nivel.nome(f);
-      return { nome: chave(nome) === chave(PLAYLIST_TODAS) ? `${nome} (${nivel.sufixo})` : nome, ids: [f.id] };
-    }),
-  )
-    .sort(porNome)
-    .map((p) => ({
-      ...p,
-      filhos: nosDoNivel(
-        p.ids.map((id) => porId.get(id)).filter((f): f is FaixaDaBiblioteca => f !== undefined),
-        abaixo,
-      ),
-    }));
+  const comNome = faixas.map((f) => ({ f, nome: nivel.nome(f) }));
+  const nos = agrupar(
+    comNome.flatMap(({ f, nome }) =>
+      nome === null
+        ? []
+        : [{ nome: chave(nome) === chave(PLAYLIST_TODAS) ? `${nome} (${nivel.sufixo})` : nome, ids: [f.id] }],
+    ),
+  ).map((p) => ({
+    ...p,
+    filhos: nosDoNivel(
+      p.ids.map((id) => porId.get(id)).filter((f): f is FaixaDaBiblioteca => f !== undefined),
+      abaixo,
+    ),
+  }));
+  const nomes = new Set(nos.map((n) => chave(n.nome)));
+  const direto =
+    nosDoNivel(
+      comNome.filter((x) => x.nome === null).map((x) => x.f),
+      abaixo,
+    ) ?? [];
+  const todos = [
+    ...nos,
+    ...direto.map((n) => (nomes.has(chave(n.nome)) ? { ...n, nome: `${n.nome} (${abaixo[0]?.sufixo ?? ''})` } : n)),
+  ];
+  return todos.length > 0 ? todos.sort(porNome) : null;
 }
 
 /** Sem escolha, o Rekordbox fica como era antes das escolhas: uma playlist por gênero. */
@@ -190,15 +212,13 @@ export function montarArvore(
     ...(niveis.subgenero ? [{ nome: subgeneroDaFaixa, sufixo: 'subgênero' }] : []),
     ...(niveis.artista ? [{ nome: artistaDaFaixa, sufixo: 'artista' }] : []),
   ];
-  const generos = agrupar(ordenadas.map((f) => ({ nome: generoDaPasta(f.arquivo), ids: [f.id] }))).map(
-    (g): NoRekordbox => ({
-      ...g,
-      filhos: nosDoNivel(
-        g.ids.map((id) => porId.get(id)).filter((f): f is FaixaDaBiblioteca => f !== undefined),
-        abaixo,
-      ),
-    }),
-  );
+  const generos = agrupar(ordenadas.map((f) => ({ nome: generoDaFaixa(f), ids: [f.id] }))).map((g): NoRekordbox => ({
+    ...g,
+    filhos: nosDoNivel(
+      g.ids.map((id) => porId.get(id)).filter((f): f is FaixaDaBiblioteca => f !== undefined),
+      abaixo,
+    ),
+  }));
   const naBiblioteca = new Set(faixas.map((f) => f.id));
   const dasListas = agrupar(
     listas.map((l) => ({

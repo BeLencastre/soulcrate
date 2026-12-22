@@ -1,5 +1,5 @@
 // A parte pura da Fase 5 (src/shared/biblioteca.ts), conferida contra saídas REAIS do beets 2.11 gravadas em
-// tests/fixtures/biblioteca/ (o `ls -f`, o `update -p` e o `move -p` rodados na imagem local/soulbeet-dj
+// tests/fixtures/biblioteca/ (o `ls -f` e o `update -p` rodados na imagem local/soulbeet-dj
 // contra uma biblioteca descartável): o formato que o app lê é o que o beets de verdade escreve.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,11 +14,13 @@ import {
   TAREFAS_COM_PREVIA,
   filtrarFaixas,
   filtroDaFaixa,
+  filtroDaOrigem,
   FORMATO_LS,
   lerCompartilhamento,
   lerFaixas,
   lerLinhaDeFaixa,
-  lerPrevia,
+  lerMudancas,
+  lerPreviaDoUpdate,
   ordenarFaixas,
   rotuloDoFormato,
   semAnsi,
@@ -39,12 +41,15 @@ const faixa = (extra: Partial<FaixaDaBiblioteca> = {}): FaixaDaBiblioteca => ({
   formato: 'FLAC',
   arquivo: 'Hard Techno/Azyr/No Escape.flac',
   semGenero: false,
+  classificado: null,
   subgenero: null,
+  origem: null,
+  artistaPrincipal: 'Azyr',
   ...extra,
 });
 
 describe('o formato do ls', () => {
-  it('pede os dez campos, separados por tabulação, com o subgênero antes do caminho', () => {
+  it('pede os campos separados por tabulação, com a classificação antes do caminho', () => {
     expect(FORMATO_LS.split('\t')).toEqual([
       '$id',
       '$artist',
@@ -55,6 +60,9 @@ describe('o formato do ls', () => {
       '$format',
       '$bitrate',
       '$subgenero_resolvido',
+      '$genero_resolvido',
+      '$origem_resolvida',
+      '$artista_pasta',
       '$path',
     ]);
   });
@@ -73,7 +81,10 @@ describe('o formato do ls', () => {
       formato: 'WAV',
       arquivo: 'Hard Techno/Azyr/No Escape.wav',
       semGenero: false,
+      classificado: null,
       subgenero: null,
+      origem: null,
+      artistaPrincipal: 'Azyr',
     });
   });
 
@@ -129,12 +140,65 @@ describe('o formato do ls', () => {
       expect(lerLinhaDeFaixa(nova('$subgenero_resolvido'))?.subgenero).toBeNull();
       expect(lerLinhaDeFaixa(nova(''))?.subgenero).toBeNull();
       expect(lerLinhaDeFaixa(nova('  '))?.subgenero).toBeNull();
-      expect(lerLinhaDeFaixa(nova('_Sem Subgenero'))?.subgenero).toBe('_Sem Subgenero');
+      // o que uma versão antiga do plugin gravava no lugar de "sem subgênero"
+      expect(lerLinhaDeFaixa(nova('_Sem Subgenero'))?.subgenero).toBeNull();
     });
 
     it('com a linha nova, um caminho com tabulação continua inteiro; fora de /music, é ignorada', () => {
       expect(lerLinhaDeFaixa(nova('Peak Time', '/music/Techno/A/B\tC.flac'))?.arquivo).toBe('Techno/A/B\tC.flac');
       expect(lerLinhaDeFaixa(nova('Peak Time', '/outro/B.flac'))).toBeNull();
+    });
+  });
+
+  describe('a classificação (ADR 0008)', () => {
+    const linha = (campos: string[], generos = 'Bouncy') =>
+      ['1', 'Azyr, Vendex', 'B', '150', 'Am', generos, 'FLAC', '900kbps', ...campos, '/music/Bouncy/A/B.flac'].join(
+        '\t',
+      );
+
+    it('traz o gênero da lista, o subgênero, a origem e o artista principal; a tag continua como está', () => {
+      expect(lerLinhaDeFaixa(linha(['Bounce', 'Techno', 'tag', 'Azyr']))).toMatchObject({
+        genero: 'Bouncy',
+        classificado: 'Techno',
+        subgenero: 'Bounce',
+        origem: 'tag',
+        artistaPrincipal: 'Azyr',
+        semGenero: false,
+        arquivo: 'Bouncy/A/B.flac',
+      });
+    });
+
+    it('sem classificação ainda: os campos literais do beets viram null, e o artista é o da faixa', () => {
+      const f = lerLinhaDeFaixa(linha(['$subgenero_resolvido', '$genero_resolvido', '$origem_resolvida', '']));
+      expect(f).toMatchObject({ classificado: null, subgenero: null, origem: null, artistaPrincipal: 'Azyr, Vendex' });
+    });
+
+    it('classificada como sem gênero: conta em "Sem gênero" mesmo com texto na tag; uma origem desconhecida é null', () => {
+      expect(lerLinhaDeFaixa(linha(['', '_Sem Genero', 'nenhuma', 'Azyr'], 'Blues'))).toMatchObject({
+        semGenero: true,
+        origem: 'nenhuma',
+      });
+      expect(lerLinhaDeFaixa(linha(['', 'Techno', 'futuro', 'Azyr']))?.origem).toBeNull();
+    });
+
+    it('classificada com gênero: não conta em "Sem gênero" mesmo com a pasta antiga `_Sem Genero` e sem tag', () => {
+      const f = lerLinhaDeFaixa('1\tA\tB\t0\t\t\tMP3\t320kbps\t\tTechno\tdj\tA\t/music/_Sem Genero/A/B.mp3');
+      expect(f).toMatchObject({ semGenero: false, classificado: 'Techno', origem: 'dj' });
+    });
+
+    it('filtra por origem: "dj" junta a escolha da faixa e a do artista, e "pendente" é a não classificada', () => {
+      const faixas = [
+        faixa({ id: 1, origem: 'dj' }),
+        faixa({ id: 2, origem: 'dj-artista' }),
+        faixa({ id: 3, origem: 'tag' }),
+        faixa({ id: 4 }),
+      ];
+      const ids = (o: Parameters<typeof filtrarFaixas>[3]) => filtrarFaixas(faixas, '', null, o).map((f) => f.id);
+      expect(ids('dj')).toEqual([1, 2]);
+      expect(ids('tag')).toEqual([3]);
+      expect(ids('pendente')).toEqual([4]);
+      expect(ids(null)).toEqual([1, 2, 3, 4]);
+      expect(filtroDaOrigem('beatport-aproximada')).toBe('beatport-aproximada');
     });
   });
 
@@ -302,15 +366,15 @@ describe('filtroDaFaixa', () => {
   });
 });
 
-describe('lerPrevia (o `-p` do beets)', () => {
+describe('lerPreviaDoUpdate (o `-p` do beets)', () => {
   it('update -p real: uma faixa cujo arquivo sumiu será esquecida', () => {
-    const p = lerPrevia('update', fixture('update-p.txt'));
+    const p = lerPreviaDoUpdate(fixture('update-p.txt'));
     expect(p).toMatchObject({ afetadas: 1, esquecidas: 1, totalDeLinhas: 2 });
     expect(p.linhas).toEqual(['Azyr -  - No Escape', '  deleted']);
   });
 
   it('update -p sem nada a fazer', () => {
-    expect(lerPrevia('update', '')).toMatchObject({ afetadas: 0, esquecidas: 0, totalDeLinhas: 0, linhas: [] });
+    expect(lerPreviaDoUpdate('')).toMatchObject({ afetadas: 0, esquecidas: 0, totalDeLinhas: 0, linhas: [] });
   });
 
   it('update -p: tags editadas por fora contam como relidas, não como esquecidas', () => {
@@ -320,41 +384,35 @@ describe('lerPrevia (o `-p` do beets)', () => {
       'Cloudy -  - Yeah',
       '\u001b[1;31m  deleted\u001b[39;49;00m',
     ].join('\n');
-    expect(lerPrevia('update', saida)).toMatchObject({ afetadas: 2, esquecidas: 1 });
-  });
-
-  it('move -p real: nada fora do lugar', () => {
-    expect(lerPrevia('move', fixture('move-p.txt'))).toMatchObject({ afetadas: 0, esquecidas: 0 });
-  });
-
-  it('move -p real: o resumo vem no stderr e a lista no stdout; juntos dizem o que seria movido', () => {
-    const stdout = fixture('move-p-1-stdout.txt');
-    const stderr = fixture('move-p-1-stderr.txt');
-    expect(stderr).toBe('Moving 1 item (1 already in place).\n');
-    const p = lerPrevia('move', `${stderr}\n${stdout}`);
-    expect(p.afetadas).toBe(1);
-    // as cores do beets (o "Hard " em vermelho) saem
-    expect(p.linhas).toEqual([
-      'Moving 1 item (1 already in place).',
-      '/music/Hard Techno/Azyr/Power (Extended Mix).wav',
-      '  -> /music/Techno/Azyr/Power (Extended Mix).wav',
-    ]);
-  });
-
-  it('move -p sem o resumo: cada "-> destino" é um arquivo a mover', () => {
-    expect(lerPrevia('move', fixture('move-p-1-stdout.txt')).afetadas).toBe(1);
-  });
-
-  it('move -p: quantos seriam movidos', () => {
-    const saida = 'Moving 3 items (12 already in place).\n  a -> b';
-    expect(lerPrevia('move', saida)).toMatchObject({ afetadas: 3 });
+    expect(lerPreviaDoUpdate(saida)).toMatchObject({ afetadas: 2, esquecidas: 1 });
   });
 
   it('limita as linhas mostradas mas conta todas', () => {
     const saida = Array.from({ length: 100 }, (_, i) => `faixa ${i}`).join('\n');
-    const p = lerPrevia('update', saida);
+    const p = lerPreviaDoUpdate(saida);
     expect(p.linhas).toHaveLength(40);
     expect(p.totalDeLinhas).toBe(100);
+  });
+});
+
+describe('lerMudancas (o `genero-revisar` do plugin)', () => {
+  const linha = (id: number, para: string) => `soulcrate-mudanca: ${JSON.stringify({ id, para })}`;
+
+  it('lê cada arquivo que mudaria de lugar, com qualquer caractere no nome', () => {
+    const saida = ['aviso qualquer', linha(1, 'Techno/Bounce/A/É "x".mp3'), linha(7, 'House/B.mp3'), ''].join('\n');
+    expect(lerMudancas(`${saida}soulcrate-mudanca: fim=2\n`)).toEqual([
+      { id: 1, para: 'Techno/Bounce/A/É "x".mp3' },
+      { id: 7, para: 'House/B.mp3' },
+    ]);
+    expect(lerMudancas('soulcrate-mudanca: fim=0\n')).toEqual([]);
+  });
+
+  it('saída cortada, com a conta errada ou com linha estranha não vale: ninguém confirma o que não viu', () => {
+    expect(lerMudancas('')).toBeNull();
+    expect(lerMudancas(linha(1, 'a'))).toBeNull();
+    expect(lerMudancas(`${linha(1, 'a')}\nsoulcrate-mudanca: fim=2`)).toBeNull();
+    expect(lerMudancas('soulcrate-mudanca: {"id": 1\nsoulcrate-mudanca: fim=1')).toBeNull();
+    expect(lerMudancas('soulcrate-mudanca: {"id": "1", "para": "a"}\nsoulcrate-mudanca: fim=1')).toBeNull();
   });
 });
 
@@ -422,8 +480,8 @@ describe('a classificação do subgênero', () => {
     expect(
       faixasSemClassificacao([
         faixa({ id: 1 }),
-        faixa({ id: 2, subgenero: 'Peak Time' }),
-        faixa({ id: 3, subgenero: '_Sem Subgenero' }),
+        faixa({ id: 2, origem: 'tag', classificado: 'Techno', subgenero: 'Peak Time' }),
+        faixa({ id: 3, origem: 'nenhuma', classificado: '_Sem Genero' }),
       ]),
     ).toBe(1);
   });

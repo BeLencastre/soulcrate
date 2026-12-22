@@ -50,6 +50,7 @@ import type {
 } from './lote.js';
 import type { OpcoesLote } from './opcoes-lote.js';
 import type { ResultadoBuscaPlaylist } from './playlists.js';
+import type { EscolhaDeGenero, EstadoGeneros, ResultadoGenero } from './generos.js';
 import type { AlvoDaOrganizacao, EstadoOrganizacao, NiveisDaOrganizacao, ResultadoOrganizacao } from './organizacao.js';
 import type { EstadoRekordbox, ResultadoRekordbox } from './rekordbox.js';
 import type { ArquivoDeLicencaId, CreditosELicenca, InfoSobre, ResultadoPacoteSuporte } from './sobre.js';
@@ -293,7 +294,7 @@ export interface SoulcrateApi {
     importFile(): Promise<ListaRef | null>;
     /** arquivo solto na janela: os bytes vão para o main, que grava na pasta do Soulcrate */
     importBytes(nome: string, bytes: Uint8Array): Promise<ListaRef>;
-    /** `baixar-lista.ps1 -SoAnalisar` na lista salva (P5) */
+    /** `baixar-lista.mjs -SoAnalisar` na lista salva (P5) */
     analyze(nome: string, opcoes: OpcoesAnalise): Promise<ResultadoAnalise>;
     /** cria uma lista com o texto dado (playlist importada); o nome ganha `-2`, `-3`… se já existe */
     createWithText(nome: string, texto: string): Promise<ListaRef>;
@@ -350,7 +351,7 @@ export interface SoulcrateApi {
     previewRemove(filtro: string): Promise<ResultadoPreviaRemocao>;
     /** `remove -d -f`, só com o token da prévia do mesmo filtro e se as faixas ainda são as mesmas */
     remove(filtro: string, token: string): Promise<ResultadoRemocao>;
-    /** `update -p` e `move -p`; as outras tarefas só confirmam */
+    /** o que `update` ou `move` mudariam, mais o token que a tarefa exige; as outras só confirmam */
     previewMaintenance(tarefa: TarefaManutencao): Promise<ResultadoPreviaManutencao>;
     /** começa a tarefa e devolve o id na hora; o andamento chega por `library.log` e `library.end` */
     maintenance(tarefa: TarefaManutencao, token: string | null): Promise<ResultadoManutencao>;
@@ -371,6 +372,14 @@ export interface SoulcrateApi {
      * precisa da stack no ar
      */
     setOrganization(alvo: AlvoDaOrganizacao, niveis: NiveisDaOrganizacao): Promise<ResultadoOrganizacao>;
+    /** a lista fechada de gêneros e as regras por artista (ADR 0008); null sem pasta */
+    genres(): Promise<EstadoGeneros | null>;
+    /** grava a escolha do DJ nas faixas (no banco do beets, nunca na tag; não move arquivos) */
+    chooseGenre(ids: number[], escolha: EscolhaDeGenero): Promise<ResultadoGenero>;
+    /** apaga a escolha: as faixas voltam para a classificação automática */
+    undoGenre(ids: number[]): Promise<ResultadoGenero>;
+    /** a regra do artista, que vale também para os próximos downloads; null a tira */
+    setArtistRule(artista: string, escolha: EscolhaDeGenero | null): Promise<ResultadoGenero>;
   };
   rekordbox: {
     /** o arquivo de playlists para o Rekordbox: onde fica, quando foi gerado, se está gerando; null sem pasta */
@@ -520,6 +529,10 @@ export interface IpcInvoke {
     args: [alvo: AlvoDaOrganizacao, niveis: NiveisDaOrganizacao];
     result: ResultadoOrganizacao;
   };
+  'library:genres': { args: []; result: EstadoGeneros | null };
+  'library:chooseGenre': { args: [ids: number[], escolha: EscolhaDeGenero]; result: ResultadoGenero };
+  'library:undoGenre': { args: [ids: number[]]; result: ResultadoGenero };
+  'library:setArtistRule': { args: [artista: string, escolha: EscolhaDeGenero | null]; result: ResultadoGenero };
   'rekordbox:state': { args: []; result: EstadoRekordbox | null };
   'rekordbox:generate': { args: []; result: ResultadoRekordbox };
   'logs:subscribe': { args: [alvo: AlvoLog]; result: SubscriptionId };

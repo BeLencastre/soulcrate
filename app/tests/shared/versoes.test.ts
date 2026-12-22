@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { NOME_DA_VERSAO } from '../../src/motor/regras/versao';
 import {
   aceitarVersao,
   adicionarVersoes,
@@ -22,7 +21,6 @@ import {
   versoesValidas,
 } from '../../src/shared/versoes';
 
-const REPO = join(import.meta.dirname, '..', '..', '..');
 // As operações são conferidas numa ordem com empate (Original e sem nome na mesma posição), que o padrão não tem.
 const COM_EMPATE = 'extended,club,original+semnome';
 const ORDEM = lerVersoes(COM_EMPATE);
@@ -47,9 +45,8 @@ describe('ler e escrever a ordem (o texto do -Versoes)', () => {
     expect(versoesValidas(texto)).toBe(false);
   });
 
-  it('os nomes são os mesmos do script (ConvertTo-VersionRanks em baixar-lista.lib.ps1)', () => {
-    const lib = readFileSync(join(REPO, 'baixar-lista.lib.ps1'), 'utf8');
-    for (const v of VERSOES) expect(lib).toContain(`${v} = '${NOME_NO_SCRIPT[v]}'`);
+  it('os nomes são os mesmos que o motor escreve', () => {
+    for (const v of VERSOES) expect(NOME_DA_VERSAO[v]).toBe(NOME_NO_SCRIPT[v]);
   });
 
   it('o padrão do card é o padrão do app', () => {

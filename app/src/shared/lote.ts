@@ -1,5 +1,5 @@
 // Tipos e regras puras do download em lote (Fase 3) compartilhados entre o main e o renderer:
-// listas, resultado da análise, execuções e os nomes de arquivo que o baixar-lista.ps1 usa.
+// listas, resultado da análise, execuções e os nomes de arquivo que o baixar-lista.mjs usa.
 import type { AnaliseLista } from './analise-lista.js';
 import type { AppError } from './erros.js';
 import type { EventoLote } from './eventos-lote.js';

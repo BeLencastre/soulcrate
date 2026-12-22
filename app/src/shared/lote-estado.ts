@@ -1,4 +1,4 @@
-// Estado de uma execução do lote, calculado a partir dos eventos do baixar-lista.ps1 (docs/eventos-lote.md).
+// Estado de uma execução do lote, calculado a partir dos eventos do baixar-lista.mjs (docs/eventos-lote.md).
 // Puro: o renderer aplica os eventos que o main empurra e a tela só lê o resultado. Os mesmos eventos, na mesma
 // ordem, dão sempre o mesmo estado, então reconectar (reabrir o app no meio do lote) é só reaplicar tudo.
 import type { EventoLote, Formato, Progress, RunEnd, RunSkip, RunStart } from './eventos-lote.js';

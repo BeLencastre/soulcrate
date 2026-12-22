@@ -22,11 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # o slskd falso dos testes de integracao roda em Node.js
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: app/.nvmrc
-
       - name: Instalar o Pester
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted

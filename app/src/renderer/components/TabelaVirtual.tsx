@@ -9,7 +9,7 @@ interface Props<T> {
   rotulo: string;
   /** `grid-template-columns` das colunas (o mesmo no cabeçalho e nas linhas) */
   colunas: string;
-  cabecalho: readonly string[];
+  cabecalho: readonly ReactNode[];
   linhas: readonly T[];
   alturaLinha: number;
   /** altura máxima da área de rolagem (px) */
@@ -136,7 +136,7 @@ export function TabelaVirtual<T>({
           style={grade}
         >
           {cabecalho.map((c, i) => (
-            <div key={c} role="columnheader" className={`lbl py-[10px] font-medium ${i === 0 ? 'pl-4' : 'px-2'}`}>
+            <div key={i} role="columnheader" className={`lbl py-[10px] font-medium ${i === 0 ? 'pl-4' : 'px-2'}`}>
               {c}
             </div>
           ))}

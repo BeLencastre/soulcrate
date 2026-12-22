@@ -1,6 +1,7 @@
 // "Iniciar lote" (Fase 3): confere a stack antes e oferece ligá-la. Se o slskd já responde, inicia na hora; se não,
-// pergunta e, ao ligar, espera os serviços ficarem saudáveis e começa sozinho. Salva a lista antes de iniciar.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// pergunta e, ao ligar, espera os serviços ficarem saudáveis e começa sozinho. O estado pode mudar (ou só chegar)
+// depois do clique, então o diálogo acompanha: se o slskd passa a responder, o lote começa. Salva a lista antes.
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useNavigate } from 'react-router';
 import { criarErro, erroInesperado, type AppError } from '@shared/erros';
@@ -132,6 +133,16 @@ export function useIniciarLote(): IniciarLote {
     setFase('ocioso');
   }
 
+  const conferindo = resumo.motivo === 'verificando';
+  const subindo = resumo.motivo === 'operacao' || resumo.motivo === 'iniciando';
+  const seguirSozinho = useEffectEvent(() => (slskdNoAr ? void comecar() : void esperarEComecar(null)));
+  useEffect(() => {
+    if (fase !== 'perguntando' || !(slskdNoAr || subindo)) return;
+    // começar muda o estado da própria tela: sai do corpo do efeito, e é cancelado se o estado mudar antes
+    const depois = setTimeout(() => seguirSozinho(), 0);
+    return () => clearTimeout(depois);
+  }, [fase, slskdNoAr, subindo]);
+
   const t = dj ? { ...msg.lote.antesDeIniciar, ...msgDj.lote.antesDeIniciar } : msg.lote.antesDeIniciar;
   const aberto = fase === 'perguntando' || fase === 'ligando';
 
@@ -150,6 +161,18 @@ export function useIniciarLote(): IniciarLote {
               </Dialog.Title>
               <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
                 {t.ligandoCorpo}
+              </Dialog.Description>
+              <div className="flex justify-end">
+                <Botao onClick={cancelar}>{t.cancelar}</Botao>
+              </div>
+            </>
+          ) : conferindo ? (
+            <>
+              <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
+                {t.conferindoTitulo}
+              </Dialog.Title>
+              <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
+                {t.conferindoCorpo}
               </Dialog.Description>
               <div className="flex justify-end">
                 <Botao onClick={cancelar}>{t.cancelar}</Botao>
