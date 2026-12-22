@@ -1,4 +1,4 @@
-// LoteService (BatchService): inicia o baixar-lista.ps1 destacado, acompanha o arquivo de eventos e o log de
+// LoteService (BatchService): inicia o lote destacado (o motor baixar-lista.mjs ou o baixar-lista.ps1), acompanha o arquivo de eventos e o log de
 // saída, para o lote com segurança (arquivo-sinal) e se reconecta a execuções que continuam vivas (trava P8).
 // O lote NÃO é filho do app: fechar o app não o mata. O app só lê os arquivos que ele grava.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -18,13 +18,20 @@ import {
 } from '@shared/lote';
 import { criarFimSintetico, resumirFim } from '@shared/lote-estado';
 import { msg } from '@shared/mensagens';
-import type { MainEvent } from '@shared/ipc';
+import type { MainEvent, MotorDoLote } from '@shared/ipc';
 import type { OpcoesLote } from '@shared/opcoes-lote';
 import type { ProjetoStatus } from '@shared/stack';
 import { semBom } from '@shared/texto';
 import { LeitorIncremental } from '../infra/leitor-incremental';
 import type { Lancador } from '../infra/processos';
-import { argumentosDoLancador, argumentosDoLote, POWERSHELL } from './lote-comando';
+import {
+  argumentosDoLancador,
+  argumentosDoPowerShell,
+  envDoMotor,
+  parametrosDoLote,
+  POWERSHELL,
+  SCRIPT_DO_MOTOR,
+} from './lote-comando';
 
 /** Quanto do log bruto fica em memória (o arquivo em `lotes/` guarda tudo). */
 export const MAX_LINHAS_LOG = 5000;
@@ -71,6 +78,10 @@ export interface NotificacaoLote {
 
 export interface DepsLoteService {
   lancador: Lancador;
+  /** a preferência "motor do download em lote" */
+  motor(): MotorDoLote;
+  /** o executável que roda o motor em TypeScript como Node (o próprio app) */
+  node: string;
   projeto(): ProjetoStatus;
   /** o slskd responde agora (a stack está no ar) */
   slskdNoAr(): boolean;
@@ -132,7 +143,9 @@ export class LoteService {
       erro: criarErro('lote.nao-iniciou', { detalhes }),
     });
     if (!existsSync(join(dir, lista))) return falha(`A lista ${lista} não existe na pasta do Soulcrate.`);
-    if (!existsSync(join(dir, 'baixar-lista.ps1'))) return falha('O baixar-lista.ps1 não está na pasta do Soulcrate.');
+    const motor = this.d.motor();
+    const script = SCRIPT_DO_MOTOR[motor];
+    if (!existsSync(join(dir, script))) return falha(`O ${script} não está na pasta do Soulcrate.`);
     if (!this.d.slskdNoAr()) return { ok: false, erro: criarErro('lote.stack-fora') };
 
     const rodando = this.listaRodando(dir, lista);
@@ -146,25 +159,43 @@ export class LoteService {
     }
     const id = this.novoId(lotes);
     const arq = arquivosDaExecucao(id);
-    const args = argumentosDoLancador({
-      argumentosDoLote: argumentosDoLote({
-        dir,
-        lista,
-        idExecucao: id,
-        opcoes,
-        ...(this.d.slskdUrl ? { slskdUrl: this.d.slskdUrl } : {}),
-      }),
-      saida: join(dir, arq.saida),
-      erro: join(dir, arq.erro),
-      cwd: dir,
+    const parametros = parametrosDoLote({
+      dir,
+      lista,
+      idExecucao: id,
+      opcoes,
+      ...(this.d.slskdUrl ? { slskdUrl: this.d.slskdUrl } : {}),
     });
-    const r = await this.d.lancador.lancar(POWERSHELL, args, { cwd: dir, timeoutMs: TIMEOUT_LANCADOR_MS });
-    if (r.erroSpawn) return falha(`Não consegui abrir o PowerShell: ${r.erroSpawn.message}`);
-    if (r.tempoEsgotado) return falha('O PowerShell não respondeu em 30 segundos.');
-    if (r.codigo !== 0) return falha(`O lançador do lote saiu com o código ${String(r.codigo)}.`);
+    const onde = { cwd: dir, saida: join(dir, arq.saida), erro: join(dir, arq.erro) };
+    const problema =
+      motor === 'typescript'
+        ? await this.iniciarMotor([join(dir, script), ...parametros], onde)
+        : await this.iniciarScript(argumentosDoPowerShell(dir, parametros), onde);
+    if (problema) return falha(problema);
 
     this.acompanhar(id, dir, lista);
     return { ok: true, runId: id };
+  }
+
+  /** @returns o que deu errado, ou null */
+  private async iniciarMotor(
+    args: string[],
+    onde: { cwd: string; saida: string; erro: string },
+  ): Promise<string | null> {
+    const r = await this.d.lancador.destacar(this.d.node, args, { ...onde, env: envDoMotor() });
+    return r.erroSpawn ? `Não consegui abrir o motor do lote: ${r.erroSpawn.message}` : null;
+  }
+
+  /** O PowerShell precisa de um lançador: `spawn` destacado não roda o powershell.exe no Windows. */
+  private async iniciarScript(
+    argumentosDoLote: string[],
+    onde: { cwd: string; saida: string; erro: string },
+  ): Promise<string | null> {
+    const args = argumentosDoLancador({ argumentosDoLote, ...onde });
+    const r = await this.d.lancador.lancar(POWERSHELL, args, { cwd: onde.cwd, timeoutMs: TIMEOUT_LANCADOR_MS });
+    if (r.erroSpawn) return `Não consegui abrir o PowerShell: ${r.erroSpawn.message}`;
+    if (r.tempoEsgotado) return 'O PowerShell não respondeu em 30 segundos.';
+    return r.codigo === 0 ? null : `O lançador do lote saiu com o código ${String(r.codigo)}.`;
   }
 
   /** Cria o arquivo-sinal; o lote termina o que está em andamento, grava os relatórios e sai (P4). */

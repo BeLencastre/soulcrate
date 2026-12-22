@@ -1,12 +1,29 @@
-// Monta o comando que inicia o baixar-lista.ps1 destacado do app. Tudo aqui é puro e testado, porque é
-// o ponto onde aspas, espaços e acentos dão errado: o `-ArgumentList` do Start-Process junta os itens com espaço e
+// Monta o comando que roda o lote: o motor em TypeScript (o próprio app como Node) ou o baixar-lista.ps1. Tudo aqui é
+// puro e testado. No PowerShell é o ponto onde aspas, espaços e acentos dão errado: o `-ArgumentList` do Start-Process junta os itens com espaço e
 // SEM aspas, então todo item com espaço precisa das suas, e o comando inteiro vai em -EncodedCommand para não
 // depender de nenhuma regra de aspas da linha de comando do Windows.
 import { join } from 'node:path';
+import type { MotorDoLote } from '@shared/ipc';
 import { arquivosDaExecucao } from '@shared/lote';
 import { argumentosDasOpcoes, type OpcoesLote } from '@shared/opcoes-lote';
 
 export const POWERSHELL = 'powershell.exe';
+
+export const SCRIPT_DO_MOTOR: Readonly<Record<MotorDoLote, string>> = {
+  typescript: 'baixar-lista.mjs',
+  powershell: 'baixar-lista.ps1',
+};
+
+/** O executável do app (ou o Electron do desenvolvimento) rodando como Node. */
+export function envDoMotor(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return { ...env, ELECTRON_RUN_AS_NODE: '1' };
+}
+
+/** Argumentos do `powershell.exe` para rodar o baixar-lista.ps1 com esses parâmetros. */
+export function argumentosDoPowerShell(dir: string, parametros: readonly string[]): string[] {
+  const script = join(dir, SCRIPT_DO_MOTOR.powershell);
+  return ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script, ...parametros];
+}
 
 export interface EntradaComando {
   /** pasta do Soulcrate (onde ficam o baixar-lista.ps1, o .env e lotes/) */
@@ -19,16 +36,10 @@ export interface EntradaComando {
   slskdUrl?: string | null;
 }
 
-/** Argumentos do `powershell.exe` que roda o lote (sem as aspas do `-ArgumentList`; ver `comandoDoLancador`). */
-export function argumentosDoLote(e: EntradaComando): string[] {
+/** Os parâmetros do lote: os mesmos para os dois motores. */
+export function parametrosDoLote(e: EntradaComando): string[] {
   const arq = arquivosDaExecucao(e.idExecucao);
   return [
-    '-NoProfile',
-    '-NonInteractive',
-    '-ExecutionPolicy',
-    'Bypass',
-    '-File',
-    join(e.dir, 'baixar-lista.ps1'),
     '-Lista',
     e.lista,
     '-IdExecucao',
@@ -40,6 +51,11 @@ export function argumentosDoLote(e: EntradaComando): string[] {
     ...argumentosDasOpcoes(e.opcoes),
     ...(e.slskdUrl ? ['-SlskdUrl', e.slskdUrl] : []),
   ];
+}
+
+/** Argumentos do `powershell.exe` que roda o lote (sem as aspas do `-ArgumentList`; ver `comandoDoLancador`). */
+export function argumentosDoLote(e: EntradaComando): string[] {
+  return argumentosDoPowerShell(e.dir, parametrosDoLote(e));
 }
 
 /** Texto entre aspas simples do PowerShell (`'` vira `''`; nada mais é especial lá dentro). */

@@ -73,6 +73,7 @@ const SETTINGS: AppSettings = {
   avisarBuscasPausadas: true,
   modo: 'dev',
   avisoSubgeneroDispensado: true,
+  motorDoLote: 'typescript',
 };
 
 const { Biblioteca } = await import('../../src/renderer/paginas/Biblioteca');

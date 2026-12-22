@@ -1,4 +1,5 @@
 @echo off
+setlocal
 REM Download em lote. Uso:
 REM   baixar-lista.bat                      -> usa lista.txt
 REM   baixar-lista.bat minhas.txt           -> outra lista (.txt ou .csv do Spotify/Exportify)
@@ -34,6 +35,21 @@ if "%~1"=="" goto rodar
 set EXTRA=%EXTRA% %1
 goto proxima_opcao
 :rodar
+REM motor do lote: o app instalado serve de Node; sem ele, o Node 24 ou mais novo; sem os dois, o script PowerShell
+set "APP=%LOCALAPPDATA%\Programs\soulcrate-app\Soulcrate.exe"
+if not exist "%~dp0baixar-lista.mjs" goto com_script
+if exist "%APP%" goto com_app
+node -e "process.exit(Number(process.versions.node.split('.')[0])>=24?0:1)" >nul 2>&1 && goto com_node
+echo [i] Sem o app Soulcrate e sem o Node 24 ou mais novo: usando o script PowerShell.
+:com_script
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0baixar-lista.ps1" -Lista "%LISTA%"%EXTRA%
+goto fim
+:com_app
+set "ELECTRON_RUN_AS_NODE=1"
+"%APP%" "%~dp0baixar-lista.mjs" -Lista "%LISTA%"%EXTRA%
+goto fim
+:com_node
+node "%~dp0baixar-lista.mjs" -Lista "%LISTA%"%EXTRA%
+:fim
 echo.
 pause

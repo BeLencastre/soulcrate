@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Lancador, OpcoesLancamento, ResultadoLancamento } from '../../src/main/infra/processos';
+import type { Lancador, OpcoesDestacado, OpcoesLancamento, ResultadoLancamento } from '../../src/main/infra/processos';
 import {
   horaLocal,
   LoteService,
@@ -10,7 +10,7 @@ import {
   notificacaoDoFim,
   type NotificacaoLote,
 } from '../../src/main/services/lote-service';
-import type { MainEvent } from '../../src/shared/ipc';
+import type { MainEvent, MotorDoLote } from '../../src/shared/ipc';
 import { novasOpcoes } from '../../src/shared/opcoes-lote';
 import { ate, removerPasta } from './ajudantes';
 
@@ -47,6 +47,13 @@ class LancadorFalso implements Lancador {
     this.aoLancar([...args]);
     return Promise.resolve(this.resultado);
   }
+
+  readonly destacados: { comando: string; args: string[]; opcoes: OpcoesDestacado }[] = [];
+  erroAoDestacar: NodeJS.ErrnoException | null = null;
+  destacar(comando: string, args: readonly string[], opcoes: OpcoesDestacado) {
+    this.destacados.push({ comando, args: [...args], opcoes });
+    return Promise.resolve({ erroSpawn: this.erroAoDestacar });
+  }
 }
 
 let dir: string;
@@ -58,6 +65,7 @@ let erros: unknown[];
 let slskdNoAr: boolean;
 let svc: LoteService;
 let projetoDir: string | null;
+let motor: MotorDoLote;
 
 const lotes = () => join(dir, 'lotes');
 const eventosDe = (id: string) => join(lotes(), `eventos-${id}.jsonl`);
@@ -68,6 +76,8 @@ const emitidosDo = <T extends MainEvent['type']>(tipo: T) =>
 function criarServico(extra: { intervaloMs?: number; semSinalMs?: number } = {}): LoteService {
   return new LoteService({
     lancador,
+    motor: () => motor,
+    node: 'soulcrate.exe',
     projeto: () => ({ dir: projetoDir, origem: projetoDir ? 'configurada' : null }),
     slskdNoAr: () => slskdNoAr,
     emitir: (e) => emitidos.push(e),
@@ -91,6 +101,7 @@ beforeEach(() => {
   vivos = new Set();
   erros = [];
   slskdNoAr = true;
+  motor = 'powershell';
   svc = criarServico();
 });
 afterEach(async () => {
@@ -152,6 +163,32 @@ describe('iniciar', () => {
     writeFileSync(join(lotes(), 'estado-set_de_sábado.lock'), '777\tagora\tid\n');
     vivos.add(777);
     expect(await iniciar('set de sábado.txt')).toMatchObject({ ok: false, erro: { codigo: 'lote.lista-rodando' } });
+  });
+
+  it('com o motor novo, inicia o baixar-lista.mjs direto, destacado, com os mesmos parâmetros', async () => {
+    motor = 'typescript';
+    writeFileSync(join(dir, 'baixar-lista.mjs'), '// motor');
+    const r = await iniciar('set.txt', { ...novasOpcoes(), Paralelo: 8 });
+    const id = r.ok ? r.runId : '';
+    expect(lancador.chamadas).toEqual([]);
+    const c = lancador.destacados[0];
+    expect(c?.comando).toBe('soulcrate.exe');
+    expect(c?.args.slice(0, 5)).toEqual([join(dir, 'baixar-lista.mjs'), '-Lista', 'set.txt', '-IdExecucao', id]);
+    expect(c?.args).toContain(`lotes/eventos-${id}.jsonl`);
+    expect(c?.args[(c?.args.indexOf('-Paralelo') ?? -2) + 1]).toBe('8');
+    expect(c?.opcoes.cwd).toBe(dir);
+    expect(c?.opcoes.env.ELECTRON_RUN_AS_NODE).toBe('1');
+    expect(c?.opcoes.saida).toContain(id);
+  });
+
+  it('com o motor novo sem o arquivo, ou que não abre, diz o motivo', async () => {
+    motor = 'typescript';
+    const semArquivo = await iniciar();
+    expect(semArquivo.ok ? '' : semArquivo.erro.detalhes).toContain('baixar-lista.mjs');
+    writeFileSync(join(dir, 'baixar-lista.mjs'), '// motor');
+    lancador.erroAoDestacar = Object.assign(new Error('spawn EACCES'), { code: 'EACCES' });
+    const naoAbriu = await iniciar();
+    expect(naoAbriu.ok ? '' : naoAbriu.erro.detalhes).toContain('spawn EACCES');
   });
 
   it('inicia o lançador com powershell.exe, -EncodedCommand e a pasta do Soulcrate como diretório', async () => {

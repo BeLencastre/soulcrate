@@ -1896,6 +1896,12 @@ export const msg = {
       claro: 'Claro',
       sistema: 'Igual ao Windows',
     },
+    motor: {
+      grupo: 'Motor do download em lote',
+      typescript: 'Motor novo (padrão)',
+      powershell: 'Script PowerShell',
+      dica: 'Vale a partir do próximo lote e da próxima análise de lista. Troque para o script se o motor novo der problema.',
+    },
     carregando: 'Lendo as preferências…',
   },
 
@@ -2161,7 +2167,7 @@ export const msg = {
     },
     loteNaoIniciou: {
       titulo: 'Não consegui iniciar o lote',
-      mensagem: 'O PowerShell não chegou a rodar o baixar-lista.ps1. Os detalhes explicam o motivo.',
+      mensagem: 'O lote não chegou a começar. Os detalhes explicam o motivo.',
     },
     loteSlskdFora: {
       titulo: 'O slskd não respondeu',

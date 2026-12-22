@@ -19,6 +19,8 @@ import {
   nomeLivre,
   nomeSeguro,
 } from '../../src/main/services/listas-service';
+import type { OpcoesProcesso } from '../../src/main/infra/processos';
+import type { MotorDoLote } from '../../src/shared/ipc';
 import { ExecutorFalso, OK, type Respondedor } from './ajudantes';
 
 let dir: string;
@@ -33,9 +35,10 @@ afterEach(() => {
 });
 
 const AGORA = new Date(2026, 9, 7, 16, 10, 2).getTime();
-const novo = (responder: Respondedor = () => OK()) => {
+const novo = (responder: Respondedor = () => OK(), motor: MotorDoLote = 'powershell') => {
   const executor = new ExecutorFalso(responder);
-  return { executor, svc: new ListasService({ executor, agora: () => AGORA, pastaTemporaria: temp }) };
+  const deps = { executor, agora: () => AGORA, pastaTemporaria: temp, motor: () => motor, node: 'soulcrate.exe' };
+  return { executor, svc: new ListasService(deps) };
 };
 const escrever = (nome: string, conteudo: string | Buffer, mtimeSegundos?: number) => {
   writeFileSync(join(dir, nome), conteudo);
@@ -263,6 +266,23 @@ describe('analisar (baixar-lista.ps1 -SoAnalisar)', () => {
     expect(r.analise).toMatchObject({ ok: true, toProcess: 1 });
     expect(r.ultimaExecucaoEm).toBe(9_000_000);
     expect(existsSync(saidaDe(args))).toBe(false); // o JSON temporário não fica para trás
+  });
+
+  it('com o motor novo, roda o baixar-lista.mjs no próprio app como Node', async () => {
+    escrever('baixar-lista.mjs', '// motor');
+    escrever('a.txt', 'A - B');
+    let chamada: { comando: string; args: readonly string[]; opcoes: OpcoesProcesso } | null = null;
+    const { svc } = novo((comando, args, opcoes) => {
+      chamada = { comando, args, opcoes: opcoes ?? {} };
+      writeFileSync(saidaDe(args), JSON.stringify(ANALISE));
+      return OK();
+    }, 'typescript');
+    await svc.analisar(dir, 'a.txt', { biblioteca: false, retentar: false });
+    const c = chamada as unknown as { comando: string; args: string[]; opcoes: OpcoesProcesso };
+    expect(c.comando).toBe('soulcrate.exe');
+    expect(c.args.slice(0, 4)).toEqual([join(dir, 'baixar-lista.mjs'), '-Lista', 'a.txt', '-SoAnalisar']);
+    expect(c.opcoes.env?.ELECTRON_RUN_AS_NODE).toBe('1');
+    expect(c.opcoes.cwd).toBe(dir);
   });
 
   it('sem as opções, não manda -AnalisarBiblioteca nem -Retentar', async () => {

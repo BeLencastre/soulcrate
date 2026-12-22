@@ -105,7 +105,7 @@ function criar(): RelatoriosService {
     );
     return OK();
   });
-  const listas = new ListasService({ executor, agora: () => AGORA });
+  const listas = new ListasService({ executor, agora: () => AGORA, motor: () => 'powershell', node: '' });
   return new RelatoriosService({
     projeto: () => ({ dir, origem: 'configurada' }),
     agora: () => AGORA,
@@ -239,7 +239,12 @@ describe('listar', () => {
       agora: () => AGORA,
       processoVivo: () => false,
       pastas: () => ({ musica: null, downloads: null }),
-      listas: new ListasService({ executor: new ExecutorFalso(() => OK()), agora: () => AGORA }),
+      listas: new ListasService({
+        executor: new ExecutorFalso(() => OK()),
+        agora: () => AGORA,
+        motor: () => 'powershell',
+        node: '',
+      }),
       descartar: () => Promise.resolve(),
       aoErro: () => undefined,
     });

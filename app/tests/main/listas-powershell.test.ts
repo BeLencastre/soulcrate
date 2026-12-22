@@ -18,7 +18,7 @@ let svc: ListasService;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'sc analise '));
   for (const f of ['baixar-lista.ps1', 'baixar-lista.lib.ps1']) copyFileSync(join(REPO, f), join(dir, f));
-  svc = new ListasService({ executor: new ExecutorReal(), agora: Date.now });
+  svc = new ListasService({ executor: new ExecutorReal(), agora: Date.now, motor: () => 'powershell', node: '' });
 });
 afterEach(() => removerPasta(dir));
 

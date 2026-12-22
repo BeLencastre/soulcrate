@@ -57,6 +57,7 @@ const SETTINGS: AppSettings = {
   avisarBuscasPausadas: true,
   modo: null,
   avisoSubgeneroDispensado: false,
+  motorDoLote: 'typescript',
 };
 
 const INFO: InfoSobre = {
@@ -165,6 +166,20 @@ describe('Configurações → Aplicativo', () => {
       expect(screen.queryByText(/Vale para o app inteiro/)).toBeNull();
     },
   );
+
+  it('o motor do lote aparece no Modo Dev, com o novo marcado, e a troca grava na hora', async () => {
+    montar(<SecaoAplicativo />);
+    const grupo = await screen.findByRole('group', { name: 'Motor do download em lote' });
+    await waitFor(() => expect(within(grupo).getByRole('radio', { name: 'Motor novo (padrão)' })).toBeChecked());
+    fireEvent.click(within(grupo).getByRole('radio', { name: 'Script PowerShell' }));
+    await waitFor(() => expect(api.app.setSettings).toHaveBeenCalledWith({ motorDoLote: 'powershell' }));
+  });
+
+  it('no Modo DJ o motor do lote não aparece', async () => {
+    api.app.getSettings.mockResolvedValue({ ...SETTINGS, modo: 'dj' });
+    montar(<SecaoAplicativo />);
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Motor do download em lote' })).toBeNull());
+  });
 
   it('o tema tem as três opções do protótipo, com rótulo', async () => {
     montar(<SecaoAplicativo />);

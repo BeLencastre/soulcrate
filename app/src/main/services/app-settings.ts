@@ -15,6 +15,7 @@ export const SETTINGS_PADRAO: AppSettings = {
   // sem escolha registrada o app age como Modo Dev: quem já usava continua igual; o assistente pergunta aos novos
   modo: null,
   avisoSubgeneroDispensado: false,
+  motorDoLote: 'typescript',
 };
 
 const TEMAS: readonly TemaPreferido[] = ['escuro', 'claro', 'sistema'];
@@ -44,6 +45,7 @@ export function normalizarSettings(bruto: unknown): AppSettings {
     avisarBuscasPausadas: booleano(o.avisarBuscasPausadas, p.avisarBuscasPausadas),
     modo: MODOS.find((m) => m === o.modo) ?? p.modo,
     avisoSubgeneroDispensado: booleano(o.avisoSubgeneroDispensado, p.avisoSubgeneroDispensado),
+    motorDoLote: umDe(o.motorDoLote, ['typescript', 'powershell'], p.motorDoLote),
   };
 }
 

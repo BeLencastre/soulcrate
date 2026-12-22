@@ -101,7 +101,13 @@ export function criarAmbiente(
       `web:\n  authentication:\n    api_keys:\n      soulbeet:\n        key: ${ENV_VALIDO.SLSKD_API_KEY_SOULBEET}\n        role: ReadWrite\n`,
     );
     if (opcoes.comScript) {
-      for (const f of ['baixar-lista.ps1', 'baixar-lista.lib.ps1', 'lista.exemplo.txt']) {
+      for (const f of [
+        'baixar-lista.mjs',
+        'baixar-lista.ps1',
+        'baixar-lista.lib.ps1',
+        'VERSION',
+        'lista.exemplo.txt',
+      ]) {
         copyFileSync(join(REPO_DIR, f), join(projeto, f));
       }
     }
@@ -160,6 +166,9 @@ export async function abrirApp(
     SOULCRATE_USER_DATA: amb.dados,
     SOULCRATE_DOCKER_DUBLE: DUBLE,
     SOULCRATE_DUBLE_ESTADO: amb.estado,
+    // o motor do lote roda num processo à parte e chamaria o docker.exe de verdade (um docker.cmd no PATH não
+    // serve para o spawn): aqui ele não tem Docker, a menos que o teste peça o dublê (dockerDoDubleNosScripts)
+    SOULCRATE_MOTOR_DOCKER: join(amb.raiz, 'sem-docker.mjs'),
     SOULCRATE_HTTP_DUBLE: '1',
     // isola a pasta padrão (%USERPROFILE%\Soulcrate) e a pasta do repositório da máquina de quem testa
     USERPROFILE: amb.raiz,
@@ -282,7 +291,7 @@ export function ambienteDoLote(amb: Ambiente, slskd: SlskdFalso): Record<string,
 }
 
 /**
- * Um `docker` no PATH dos scripts que responde pelo mesmo dublê do app: o baixar-lista.ps1 lê a biblioteca do beets
+ * Um `docker` para o lote que responde pelo mesmo dublê do app: o motor e o baixar-lista.ps1 leem a biblioteca do beets
  * com `docker compose exec` (na análise das listas, por exemplo), e sem isto ele chamaria o Docker de quem testa. É
  * um .ps1, não um .cmd: o formato do `ls` tem `|`, que o cmd.exe trataria como pipe. O dublê acha o mundo pela
  * SOULCRATE_DUBLE_ESTADO que o app repassa ao PowerShell.
@@ -291,7 +300,7 @@ export function dockerDoDubleNosScripts(amb: Ambiente): Record<string, string> {
   const bin = join(amb.raiz, 'bin-duble');
   mkdirSync(bin, { recursive: true });
   writeFileSync(join(bin, 'docker.ps1'), `& '${process.execPath}' '${DUBLE}' @args\r\nexit $LASTEXITCODE\r\n`);
-  return { PATH: `${bin};${process.env.PATH ?? ''}` };
+  return { PATH: `${bin};${process.env.PATH ?? ''}`, SOULCRATE_MOTOR_DOCKER: DUBLE };
 }
 
 export interface NotificacaoVista {

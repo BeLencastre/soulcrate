@@ -1,6 +1,7 @@
 // Execução de processos externos: sempre com lista de argumentos, nunca com string de shell;
 // timeout em tudo; todo filho fica registrado e é encerrado, com a árvore inteira, quando o app sai.
 import { spawn, type ChildProcess } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
 
 export interface OpcoesProcesso {
   cwd?: string;
@@ -189,9 +190,24 @@ export interface ResultadoLancamento {
   erroSpawn: NodeJS.ErrnoException | null;
 }
 
-/** Inicia o lançador de um processo destacado e espera só o lançador sair. */
+export interface OpcoesDestacado {
+  cwd: string;
+  env: NodeJS.ProcessEnv;
+  /** onde vão a saída de texto e os erros (arquivos, não pipes: fechar o app não mata o processo) */
+  saida: string;
+  erro: string;
+}
+
+/** Inicia processos que continuam vivos se o app fechar. */
 export interface Lancador {
+  /** inicia o lançador de um processo destacado e espera só o lançador sair */
   lancar(comando: string, args: readonly string[], opcoes: OpcoesLancamento): Promise<ResultadoLancamento>;
+  /** inicia direto o processo destacado (o motor do lote) e volta assim que ele começa */
+  destacar(
+    comando: string,
+    args: readonly string[],
+    opcoes: OpcoesDestacado,
+  ): Promise<{ erroSpawn: NodeJS.ErrnoException | null }>;
 }
 
 /**
@@ -201,6 +217,38 @@ export interface Lancador {
  * do app e não deve ser encerrado junto com ele.
  */
 export class LancadorReal implements Lancador {
+  destacar(
+    comando: string,
+    args: readonly string[],
+    opcoes: OpcoesDestacado,
+  ): Promise<{ erroSpawn: NodeJS.ErrnoException | null }> {
+    return new Promise((resolve) => {
+      const abertos: number[] = [];
+      const falhar = (e: unknown) => resolve({ erroSpawn: e as NodeJS.ErrnoException });
+      try {
+        abertos.push(openSync(opcoes.saida, 'a'));
+        abertos.push(openSync(opcoes.erro, 'a'));
+        const [saida = 'ignore', erro = 'ignore'] = abertos;
+        const filho = spawn(comando, [...args], {
+          cwd: opcoes.cwd,
+          env: opcoes.env,
+          detached: true,
+          windowsHide: true,
+          shell: false,
+          stdio: ['ignore', saida, erro],
+        });
+        filho.once('error', falhar);
+        filho.once('spawn', () => resolve({ erroSpawn: null }));
+        filho.unref();
+      } catch (e) {
+        falhar(e);
+      } finally {
+        // o filho já tem as cópias dele
+        for (const fd of abertos) closeSync(fd);
+      }
+    });
+  }
+
   lancar(comando: string, args: readonly string[], opcoes: OpcoesLancamento): Promise<ResultadoLancamento> {
     return new Promise((resolve) => {
       let filho: ChildProcess;
