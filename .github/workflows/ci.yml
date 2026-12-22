@@ -36,6 +36,16 @@ jobs:
       - name: Testes (Pester)
         run: ./tests/Invoke-Testes.ps1 -CI
 
+      # os mesmos testes de integração contra o motor em TypeScript (baixar-lista.mjs), que não depende do shell
+      - name: Testes de integração do motor em TypeScript
+        if: matrix.shell == 'powershell'
+        env:
+          SOULCRATE_TESTE_MOTOR: typescript
+        run: |
+          Import-Module Pester -MinimumVersion 5.5.0
+          $r = Invoke-Pester -Path tests/baixar-lista.Integracao.Tests.ps1 -PassThru -Output Detailed
+          exit $r.FailedCount
+
       - name: Resultado dos testes
         if: always()
         uses: actions/upload-artifact@v4

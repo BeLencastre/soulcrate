@@ -112,7 +112,8 @@ Describe 'baixar-lista.ps1 (integracao)' -Tag 'Integracao' {
     AfterAll { Remove-AmbienteLote $amb }
 
     It 'lista inexistente: falha com mensagem clara' {
-      $out = & $PsExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $amb.Raiz 'baixar-lista.ps1') -Lista 'nao-existe.txt' -SlskdUrl $amb.Url 2>&1 | ForEach-Object { "$_" }
+      $cmd = @(Get-CmdLote $amb)
+      $out = & $ExeLote @cmd -Lista 'nao-existe.txt' -SlskdUrl $amb.Url 2>&1 | ForEach-Object { "$_" }
       $LASTEXITCODE | Should -Be 4
       ($out -join "`n") | Should -Match 'Arquivo de lista nao encontrado'
     }
@@ -347,7 +348,8 @@ Describe 'baixar-lista.ps1 (integracao)' -Tag 'Integracao' {
       $amb = New-AmbienteLote -Arquivos $Catalogo
       function Invoke-Analise([string[]]$Linhas, [string[]]$Extra = @(), [string]$Nome = 'lista.txt') {
         $lista = Write-ListaTeste $amb $Linhas $Nome
-        $out = & $PsExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $amb.Raiz 'baixar-lista.ps1') -Lista $lista -SoAnalisar @Extra
+        $cmd = @(Get-CmdLote $amb)
+        $out = & $ExeLote @cmd -Lista $lista -SoAnalisar @Extra
         [pscustomobject]@{ ExitCode = $LASTEXITCODE; Texto = ($out -join "`n"); Json = $(try { ($out -join "`n") | ConvertFrom-Json } catch { $null }) }
       }
     }
@@ -412,7 +414,8 @@ Describe 'baixar-lista.ps1 (integracao)' -Tag 'Integracao' {
       $a.Json.error | Should -Match 'CSV sem colunas'
     }
     It 'lista inexistente: ok=false e codigo 4, ainda em JSON' {
-      $out = & $PsExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $amb.Raiz 'baixar-lista.ps1') -Lista 'nao-existe.txt' -SoAnalisar
+      $cmd = @(Get-CmdLote $amb)
+      $out = & $ExeLote @cmd -Lista 'nao-existe.txt' -SoAnalisar
       $LASTEXITCODE | Should -Be 4
       (($out -join "`n") | ConvertFrom-Json).ok | Should -BeFalse
     }

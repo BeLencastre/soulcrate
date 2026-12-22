@@ -96,7 +96,7 @@ Instalados da PowerShell Gallery para os testes.
 
 | Nome | Versão | Escopo | Onde | Por que existe |
 | --- | --- | --- | --- | --- |
-| `Pester` | >= 5.5.0 | ci, teste | `.github/workflows/ci.yml`, `tests/Repositorio.Tests.ps1`, `tests/baixar-lista.Integracao.Tests.ps1`, `tests/baixar-lista.lib.Tests.ps1`, `tests/validar-config.Tests.ps1` | Framework de testes do PowerShell (5.5 ou mais novo) para baixar-lista, validar-config e as regras do repositório. |
+| `Pester` | >= 5.5.0 | ci, teste | `.github/workflows/ci.yml`, `tests/Repositorio.Tests.ps1`, `tests/baixar-lista.Integracao.Tests.ps1`, `tests/baixar-lista.casos.Tests.ps1`, `tests/baixar-lista.lib.Tests.ps1`, `tests/validar-config.Tests.ps1` | Framework de testes do PowerShell (5.5 ou mais novo) para baixar-lista, validar-config e as regras do repositório. |
 
 ## Ambiente
 
@@ -104,4 +104,4 @@ Ferramentas que precisam estar na máquina de quem desenvolve.
 
 | Nome | Versão | Escopo | Onde | Por que existe |
 | --- | --- | --- | --- | --- |
-| `Node.js` | 24 | dev | `app/.nvmrc` | Versão do Node.js para desenvolver e rodar o CI. Também roda os dublês dos testes do PowerShell e os scripts de scripts/. |
+| `Node.js` | 24 | dev | `app/.nvmrc` | Versão do Node.js para desenvolver e rodar o CI. Também roda os dublês dos testes do PowerShell, os scripts de scripts/ e, para quem não tem o app, o motor do lote (baixar-lista.mjs, 24 ou mais novo; opcional, há volta pelo PowerShell). |

@@ -204,7 +204,7 @@
       "adicionada": "2026-10-07"
     },
     "runtime:node": {
-      "motivo": "Versão do Node.js para desenvolver e rodar o CI. Também roda os dublês dos testes do PowerShell e os scripts de scripts/.",
+      "motivo": "Versão do Node.js para desenvolver e rodar o CI. Também roda os dublês dos testes do PowerShell, os scripts de scripts/ e, para quem não tem o app, o motor do lote (baixar-lista.mjs, 24 ou mais novo; opcional, há volta pelo PowerShell).",
       "adicionada": "2026-10-07"
     }
   }

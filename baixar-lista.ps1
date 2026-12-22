@@ -131,7 +131,9 @@ function Enter-Trava {
     $outro = 0; [void][int]::TryParse($p[0], [ref]$outro)
     $proc = $null
     if ($outro -gt 0 -and $outro -ne $PID) { $proc = Get-Process -Id $outro -ErrorAction SilentlyContinue }
-    if ($proc -and $proc.ProcessName -match '^(powershell|pwsh)$') {
+    # o motor em TypeScript (baixar-lista.mjs) grava o nome do processo dele na 4a coluna da trava
+    $doMotor = $proc -and $p.Count -ge 4 -and $proc.ProcessName -eq $p[3].Trim()
+    if ($proc -and ($doMotor -or $proc.ProcessName -match '^(powershell|pwsh)$')) {
       Stop-Lote $CodSaida.JaRodando ("Esta lista ja esta sendo baixada por outro processo (PID {0}, desde {1}). Espere terminar ou pare aquele lote." -f $outro, $p[1])
     }
   }

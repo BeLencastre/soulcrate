@@ -68,7 +68,10 @@ export interface RunStart extends Base<'run.start'> {
   total: number;
   options: Record<string, string | number | boolean>;
   files: ArquivosExecucao;
+  /** vazio quando quem rodou foi o motor em TypeScript */
   powershell: string;
+  /** o motor em TypeScript diz quem é; ausente no script PowerShell (docs/adr/0009) */
+  engine?: { name: 'typescript'; version: string; node: string };
 }
 
 export interface RunSkip extends Base<'run.skip'> {

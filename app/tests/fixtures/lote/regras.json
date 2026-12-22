@@ -1,0 +1,5309 @@
+{
+ "normalizar": [
+  {
+   "e": "Byørn",
+   "r": "byorn"
+  },
+  {
+   "e": "Straße",
+   "r": "strasse"
+  },
+  {
+   "e": "Adrián Mills & Selecta",
+   "r": "adrian mills selecta"
+  },
+  {
+   "e": "Don't Stop",
+   "r": "dont stop"
+  },
+  {
+   "e": "  RIOT   CODE!! ",
+   "r": "riot code"
+  },
+  {
+   "e": "Don`t Stop",
+   "r": "don t stop"
+  },
+  {
+   "e": "Don’t Stop",
+   "r": "dont stop"
+  },
+  {
+   "e": "Æon Flux",
+   "r": "aeon flux"
+  },
+  {
+   "e": "Łukasz Đorđe Þór Œuvre ı",
+   "r": "lukasz dorde thor oeuvre i"
+  },
+  {
+   "e": "İstanbul",
+   "r": "Istanbul"
+  },
+  {
+   "e": "Ärger Über Ñandú",
+   "r": "arger uber nandu"
+  },
+  {
+   "e": "Кино - Группа крови",
+   "r": ""
+  },
+  {
+   "e": "東京 Nights",
+   "r": "nights"
+  },
+  {
+   "e": "K₂ ②",
+   "r": "k"
+  },
+  {
+   "e": "ﬁ ﬂ",
+   "r": ""
+  },
+  {
+   "e": "ＦＵＬＬ１２",
+   "r": ""
+  },
+  {
+   "e": "A.B.C",
+   "r": "a b c"
+  },
+  {
+   "e": "100% Pure",
+   "r": "100 pure"
+  },
+  {
+   "e": "",
+   "r": ""
+  },
+  {
+   "e": "ΣΊΓΜΑ",
+   "r": ""
+  },
+  {
+   "e": "Ðæ",
+   "r": "ae"
+  },
+  {
+   "e": "Tiësto—Adagio_For_Strings",
+   "r": "tiesto adagio for strings"
+  },
+  {
+   "e": "Lo-Fi  (8D)",
+   "r": "lo fi 8d"
+  }
+ ],
+ "palavras": [
+  {
+   "e": "The X and the Beat feat. Someone",
+   "r": [
+    "beat",
+    "someone"
+   ]
+  },
+  {
+   "e": "Sam & Dave vs E",
+   "r": [
+    "sam",
+    "dave"
+   ]
+  },
+  {
+   "e": "DJ 3000 ft. ME",
+   "r": [
+    "dj",
+    "3000",
+    "me"
+   ]
+  },
+  {
+   "e": "X",
+   "r": []
+  }
+ ],
+ "limparLinha": [
+  {
+   "e": "01. Azyr - No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "1) Azyr - No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "- Azyr - No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "* Azyr - No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "• Azyr - No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "Azyr – No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "Azyr — No Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "Azyr - No Escape 3:45",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "Azyr - No Escape (3:45)",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "Azyr - No Escape [13:45]",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "Azyr\t-\tNo   Escape",
+   "r": "Azyr - No Escape"
+  },
+  {
+   "e": "12 - Azyr - X",
+   "r": "Azyr - X"
+  },
+  {
+   "e": "1234. A - B",
+   "r": "A - B"
+  },
+  {
+   "e": "12345. A - B",
+   "r": "12345. A - B"
+  },
+  {
+   "e": "A - B 1:2",
+   "r": "A - B 1:2"
+  },
+  {
+   "e": "A - é3:45",
+   "r": "A - é3:45"
+  },
+  {
+   "e": "A - B 3:45 ",
+   "r": "A - B"
+  },
+  {
+   "e": "2 LOUD - Song",
+   "r": "2 LOUD - Song"
+  },
+  {
+   "e": "- - A - B",
+   "r": "- A - B"
+  },
+  {
+   "e": "Azyr - 4:20 Anthem",
+   "r": "Azyr - 4:20 Anthem"
+  },
+  {
+   "e": "01.Azyr - X",
+   "r": "01.Azyr - X"
+  }
+ ],
+ "duracaoDaLinha": [
+  {
+   "e": "Azyr - No Escape 6:58",
+   "r": 418
+  },
+  {
+   "e": "Azyr - No Escape (6:58)",
+   "r": 418
+  },
+  {
+   "e": "Azyr - No Escape [5:12]",
+   "r": 312
+  },
+  {
+   "e": "Azyr - No Escape\t6:58",
+   "r": 418
+  },
+  {
+   "e": "Azyr - No Escape",
+   "r": 0
+  },
+  {
+   "e": "Azyr - 4:20 Anthem",
+   "r": 0
+  },
+  {
+   "e": "A - B 12:60",
+   "r": 0
+  },
+  {
+   "e": "A - B 0:00",
+   "r": 0
+  },
+  {
+   "e": "A - é3:45",
+   "r": 0
+  }
+ ],
+ "limparBusca": [
+  {
+   "e": "AC/DC: Back (In) Black!",
+   "r": "AC DC Back In Black"
+  },
+  {
+   "e": "Don't Stop [Me] Now_",
+   "r": "Don t Stop Me Now_"
+  },
+  {
+   "e": "Byørn  & Co.",
+   "r": "Byørn Co"
+  },
+  {
+   "e": "Кино, 8-bit",
+   "r": "Кино 8 bit"
+  },
+  {
+   "e": "“Aspas”",
+   "r": "Aspas"
+  }
+ ],
+ "buscaValida": [
+  {
+   "e": "t e s t p r e s s",
+   "r": false
+  },
+  {
+   "e": "",
+   "r": false
+  },
+  {
+   "e": "a -remix",
+   "r": false
+  },
+  {
+   "e": "t e s t p r e s s FREAKY",
+   "r": true
+  },
+  {
+   "e": "Azyr",
+   "r": true
+  },
+  {
+   "e": "DJ X",
+   "r": true
+  },
+  {
+   "e": "-ab cd",
+   "r": true
+  }
+ ],
+ "interpretarLinha": [
+  {
+   "e": "Azyr - No Escape",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "No Escape",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "no",
+     "escape"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "azyr",
+     "no",
+     "escape"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr No Escape"
+    ],
+    "buscasFinais": [
+     "No Escape"
+    ]
+   }
+  },
+  {
+   "e": "Creeds - Push Up (Original Mix)",
+   "r": {
+    "artista": "Creeds",
+    "artistaBusca": "Creeds",
+    "chaveArtista": "creeds",
+    "base": "Push Up",
+    "mix": "Original Mix",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": true,
+    "tokensArtista": [
+     "creeds"
+    ],
+    "tokensBase": [
+     "push",
+     "up"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "creeds",
+     "push",
+     "up",
+     "original",
+     "mix"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Creeds Push Up"
+    ],
+    "buscasFinais": [
+     "Push Up"
+    ]
+   }
+  },
+  {
+   "e": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+   "r": {
+    "artista": "RIOT CODE",
+    "artistaBusca": "RIOT CODE",
+    "chaveArtista": "riot code",
+    "base": "Direct It To The Roof",
+    "mix": "Azyr Remix",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "riot",
+     "code"
+    ],
+    "tokensBase": [
+     "direct",
+     "it",
+     "to",
+     "roof"
+    ],
+    "tokensMix": [
+     "azyr",
+     "remix"
+    ],
+    "todas": [
+     "riot",
+     "code",
+     "direct",
+     "it",
+     "to",
+     "roof",
+     "azyr",
+     "remix"
+    ],
+    "proibidas": [
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "RIOT CODE Direct It To The Roof Azyr Remix",
+     "RIOT CODE Direct It To The Roof"
+    ],
+    "buscasFinais": [
+     "Direct It To The Roof Azyr Remix"
+    ]
+   }
+  },
+  {
+   "e": "Azyr & Charlie Sparks - Power",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "Power",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "power"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "azyr",
+     "charlie",
+     "sparks",
+     "power"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr Power"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "MICH, Teletech - C4 Explosive (Azyr Full Throttle Remix)",
+   "r": {
+    "artista": "MICH",
+    "artistaBusca": "MICH",
+    "chaveArtista": "mich",
+    "base": "C4 Explosive",
+    "mix": "Azyr Full Throttle Remix",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "mich"
+    ],
+    "tokensBase": [
+     "c4",
+     "explosive"
+    ],
+    "tokensMix": [
+     "azyr",
+     "full",
+     "throttle",
+     "remix"
+    ],
+    "todas": [
+     "mich",
+     "teletech",
+     "c4",
+     "explosive",
+     "azyr",
+     "full",
+     "throttle",
+     "remix"
+    ],
+    "proibidas": [
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "MICH C4 Explosive Azyr Full Throttle Remix",
+     "MICH C4 Explosive"
+    ],
+    "buscasFinais": [
+     "C4 Explosive Azyr Full Throttle Remix"
+    ]
+   }
+  },
+  {
+   "e": "Azyr feat. Someone - Power",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "Power",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "power"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "azyr",
+     "someone",
+     "power"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr Power"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "Paul Clark (UK) - Ruach (Azyr Remix)",
+   "r": {
+    "artista": "Paul Clark",
+    "artistaBusca": "Paul Clark",
+    "chaveArtista": "paul clark",
+    "base": "Ruach",
+    "mix": "Azyr Remix",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "paul",
+     "clark"
+    ],
+    "tokensBase": [
+     "ruach"
+    ],
+    "tokensMix": [
+     "azyr",
+     "remix"
+    ],
+    "todas": [
+     "paul",
+     "clark",
+     "uk",
+     "ruach",
+     "azyr",
+     "remix"
+    ],
+    "proibidas": [
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Paul Clark Ruach Azyr Remix",
+     "Paul Clark Ruach"
+    ],
+    "buscasFinais": [
+     "Ruach Azyr Remix"
+    ]
+   }
+  },
+  {
+   "e": "Novah - Bye Bye (NOVAH Remix)",
+   "r": {
+    "artista": "Novah",
+    "artistaBusca": "Novah",
+    "chaveArtista": "novah",
+    "base": "Bye Bye",
+    "mix": "NOVAH Remix",
+    "original": false,
+    "remixer": true,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "novah"
+    ],
+    "tokensBase": [
+     "bye",
+     "bye"
+    ],
+    "tokensMix": [
+     "novah",
+     "remix"
+    ],
+    "todas": [
+     "novah",
+     "bye",
+     "remix"
+    ],
+    "proibidas": [
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Bye Bye NOVAH Remix"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "Byørn - 2 LOUD",
+   "r": {
+    "artista": "Byørn",
+    "artistaBusca": "Byørn",
+    "chaveArtista": "byorn",
+    "base": "2 LOUD",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "byorn"
+    ],
+    "tokensBase": [
+     "2",
+     "loud"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "byorn",
+     "2",
+     "loud"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Byørn 2 LOUD",
+     "byorn 2 loud"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "Vegas - Invasion Theme",
+   "r": {
+    "artista": "Vegas",
+    "artistaBusca": "Vegas",
+    "chaveArtista": "vegas",
+    "base": "Invasion Theme",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "vegas"
+    ],
+    "tokensBase": [
+     "invasion",
+     "theme"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "vegas",
+     "invasion",
+     "theme"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Vegas Invasion Theme"
+    ],
+    "buscasFinais": [
+     "Invasion Theme"
+    ]
+   }
+  },
+  {
+   "e": "Azyr - Power",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "Power",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "power"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "azyr",
+     "power"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr Power"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "Kobosil - X",
+   "r": {
+    "artista": "Kobosil",
+    "artistaBusca": "Kobosil",
+    "chaveArtista": "kobosil",
+    "base": "X",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "kobosil"
+    ],
+    "tokensBase": [
+     "x"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "kobosil",
+     "x"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Kobosil X"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "Azyr",
+   "r": {
+    "artista": "",
+    "artistaBusca": "",
+    "chaveArtista": "",
+    "base": "Azyr",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [],
+    "tokensBase": [
+     "azyr"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "azyr"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": " - B",
+   "r": {
+    "artista": "",
+    "artistaBusca": "",
+    "chaveArtista": "",
+    "base": "- B",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [],
+    "tokensBase": [
+     "b"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "b"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "B"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "X - The",
+   "r": {
+    "artista": "X",
+    "artistaBusca": "X",
+    "chaveArtista": "",
+    "base": "The",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [],
+    "tokensBase": [
+     "the"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "the"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "X The"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "A vs. B - C",
+   "r": {
+    "artista": "A",
+    "artistaBusca": "A",
+    "chaveArtista": "a",
+    "base": "C",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "a"
+    ],
+    "tokensBase": [
+     "c"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "a",
+     "b",
+     "c"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "A C"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "A x B - Title (Extended Mix)",
+   "r": {
+    "artista": "A",
+    "artistaBusca": "A",
+    "chaveArtista": "a",
+    "base": "Title",
+    "mix": "Extended Mix",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "a"
+    ],
+    "tokensBase": [
+     "title"
+    ],
+    "tokensMix": [
+     "extended"
+    ],
+    "todas": [
+     "a",
+     "b",
+     "title",
+     "extended",
+     "mix"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "A Title Extended Mix",
+     "A Title"
+    ],
+    "buscasFinais": [
+     "Title Extended Mix"
+    ]
+   }
+  },
+  {
+   "e": "A, B - C [Remix]",
+   "r": {
+    "artista": "A",
+    "artistaBusca": "A",
+    "chaveArtista": "a",
+    "base": "C",
+    "mix": "Remix",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "a"
+    ],
+    "tokensBase": [
+     "c"
+    ],
+    "tokensMix": [
+     "remix"
+    ],
+    "todas": [
+     "a",
+     "b",
+     "c",
+     "remix"
+    ],
+    "proibidas": [
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "A C Remix",
+     "A C"
+    ],
+    "buscasFinais": [
+     "C Remix"
+    ]
+   }
+  },
+  {
+   "e": "Sam and Dave - Hold (Original)",
+   "r": {
+    "artista": "Sam",
+    "artistaBusca": "Sam",
+    "chaveArtista": "sam",
+    "base": "Hold",
+    "mix": "Original",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": true,
+    "tokensArtista": [
+     "sam"
+    ],
+    "tokensBase": [
+     "hold"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "sam",
+     "dave",
+     "hold",
+     "original"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Sam Hold"
+    ],
+    "buscasFinais": []
+   }
+  },
+  {
+   "e": "DJ Snake ft. Lil Jon - Turn Down (For What)",
+   "r": {
+    "artista": "DJ Snake",
+    "artistaBusca": "DJ Snake",
+    "chaveArtista": "dj snake",
+    "base": "Turn Down",
+    "mix": "For What",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "dj",
+     "snake"
+    ],
+    "tokensBase": [
+     "turn",
+     "down"
+    ],
+    "tokensMix": [
+     "for",
+     "what"
+    ],
+    "todas": [
+     "dj",
+     "snake",
+     "lil",
+     "jon",
+     "turn",
+     "down",
+     "for",
+     "what"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "DJ Snake Turn Down For What",
+     "DJ Snake Turn Down"
+    ],
+    "buscasFinais": [
+     "Turn Down For What"
+    ]
+   }
+  },
+  {
+   "e": "Vegas (BR) - Invasion",
+   "r": {
+    "artista": "Vegas",
+    "artistaBusca": "Vegas",
+    "chaveArtista": "vegas",
+    "base": "Invasion",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "vegas"
+    ],
+    "tokensBase": [
+     "invasion"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "vegas",
+     "br",
+     "invasion"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Vegas Invasion"
+    ],
+    "buscasFinais": [
+     "Invasion"
+    ]
+   }
+  },
+  {
+   "e": "Azyr - Title (Original Mix) (Remastered)",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "Title",
+    "mix": "Original Mix Remastered",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "title"
+    ],
+    "tokensMix": [
+     "original",
+     "remastered"
+    ],
+    "todas": [
+     "azyr",
+     "title",
+     "original",
+     "mix",
+     "remastered"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr Title Original Mix Remastered",
+     "Azyr Title"
+    ],
+    "buscasFinais": [
+     "Title Original Mix Remastered"
+    ]
+   }
+  },
+  {
+   "e": "Azyr - Title (Dub)",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "Title",
+    "mix": "Dub",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "title"
+    ],
+    "tokensMix": [
+     "dub"
+    ],
+    "todas": [
+     "azyr",
+     "title",
+     "dub"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr Title Dub",
+     "Azyr Title"
+    ],
+    "buscasFinais": [
+     "Title Dub"
+    ]
+   }
+  },
+  {
+   "e": "AZYR - title - with dash",
+   "r": {
+    "artista": "AZYR",
+    "artistaBusca": "AZYR",
+    "chaveArtista": "azyr",
+    "base": "title - with dash",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "title",
+     "with",
+     "dash"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "azyr",
+     "title",
+     "with",
+     "dash"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "AZYR title with dash"
+    ],
+    "buscasFinais": [
+     "title with dash"
+    ]
+   }
+  },
+  {
+   "e": "Tiësto - Adagio For Strings",
+   "r": {
+    "artista": "Tiësto",
+    "artistaBusca": "Tiësto",
+    "chaveArtista": "tiesto",
+    "base": "Adagio For Strings",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "tiesto"
+    ],
+    "tokensBase": [
+     "adagio",
+     "for",
+     "strings"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "tiesto",
+     "adagio",
+     "for",
+     "strings"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Tiësto Adagio For Strings",
+     "tiesto adagio for strings"
+    ],
+    "buscasFinais": [
+     "Adagio For Strings"
+    ]
+   }
+  },
+  {
+   "e": "t e s t p r e s s - FREAKY",
+   "r": {
+    "artista": "t e s t p r e s s",
+    "artistaBusca": "t e s t p r e s s",
+    "chaveArtista": "t s t p r s s",
+    "base": "FREAKY",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "t",
+     "s",
+     "t",
+     "p",
+     "r",
+     "s",
+     "s"
+    ],
+    "tokensBase": [
+     "freaky"
+    ],
+    "tokensMix": [],
+    "todas": [
+     "t",
+     "s",
+     "p",
+     "r",
+     "freaky"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "t e s t p r e s s FREAKY"
+    ],
+    "buscasFinais": [
+     "FREAKY"
+    ]
+   }
+  },
+  {
+   "e": "Кино - Группа крови",
+   "r": {
+    "artista": "Кино",
+    "artistaBusca": "Кино",
+    "chaveArtista": "",
+    "base": "Группа крови",
+    "mix": "",
+    "original": true,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [],
+    "tokensBase": [],
+    "tokensMix": [],
+    "todas": [],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Кино Группа крови"
+    ],
+    "buscasFinais": [
+     "Группа крови"
+    ]
+   }
+  },
+  {
+   "e": "Azyr - Radio Edit (Radio Edit)",
+   "r": {
+    "artista": "Azyr",
+    "artistaBusca": "Azyr",
+    "chaveArtista": "azyr",
+    "base": "Radio Edit",
+    "mix": "Radio Edit",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "azyr"
+    ],
+    "tokensBase": [
+     "radio",
+     "edit"
+    ],
+    "tokensMix": [
+     "radio",
+     "edit"
+    ],
+    "todas": [
+     "azyr",
+     "radio",
+     "edit"
+    ],
+    "proibidas": [
+     "remix",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Azyr Radio Edit Radio Edit",
+     "Azyr Radio Edit"
+    ],
+    "buscasFinais": [
+     "Radio Edit Radio Edit"
+    ]
+   }
+  },
+  {
+   "e": "Adrián Mills & Selecta - Orgasm (Klub Mix)",
+   "r": {
+    "artista": "Adrián Mills",
+    "artistaBusca": "Adrián Mills",
+    "chaveArtista": "adrian mills",
+    "base": "Orgasm",
+    "mix": "Klub Mix",
+    "original": false,
+    "remixer": false,
+    "pedeOriginal": false,
+    "tokensArtista": [
+     "adrian",
+     "mills"
+    ],
+    "tokensBase": [
+     "orgasm"
+    ],
+    "tokensMix": [
+     "klub"
+    ],
+    "todas": [
+     "adrian",
+     "mills",
+     "selecta",
+     "orgasm",
+     "klub",
+     "mix"
+    ],
+    "proibidas": [
+     "remix",
+     "edit",
+     "rework",
+     "bootleg",
+     "dub",
+     "vip",
+     "live",
+     "acapella",
+     "acappella",
+     "instrumental",
+     "radio",
+     "karaoke",
+     "mashup",
+     "cover",
+     "reprise",
+     "remake",
+     "flip",
+     "sped",
+     "slowed",
+     "nightcore",
+     "8d"
+    ],
+    "buscas": [
+     "Adrián Mills Orgasm Klub Mix",
+     "Adrián Mills Orgasm",
+     "adrian mills orgasm"
+    ],
+    "buscasFinais": [
+     "Orgasm Klub Mix"
+    ]
+   }
+  }
+ ],
+ "distancia": [
+  {
+   "e": {
+    "a": "power",
+    "b": "pwoer",
+    "max": 2
+   },
+   "r": 1
+  },
+  {
+   "e": {
+    "a": "abaddon",
+    "b": "abbadon",
+    "max": 2
+   },
+   "r": 2
+  },
+  {
+   "e": {
+    "a": "kitten",
+    "b": "sitting",
+    "max": 5
+   },
+   "r": 3
+  },
+  {
+   "e": {
+    "a": "abc",
+    "b": "abcdefgh",
+    "max": 2
+   },
+   "r": 3
+  },
+  {
+   "e": {
+    "a": "ab",
+    "b": "ba",
+    "max": 2
+   },
+   "r": 1
+  },
+  {
+   "e": {
+    "a": "",
+    "b": "abc",
+    "max": 5
+   },
+   "r": 3
+  },
+  {
+   "e": {
+    "a": "abcdef",
+    "b": "ghijkl",
+    "max": 2
+   },
+   "r": 3
+  }
+ ],
+ "contemPalavra": [
+  {
+   "e": {
+    "palavra": "abaddon",
+    "lista": [
+     "abbadon"
+    ]
+   },
+   "r": true
+  },
+  {
+   "e": {
+    "palavra": "cthulhu",
+    "lista": [
+     "cthulu"
+    ]
+   },
+   "r": true
+  },
+  {
+   "e": {
+    "palavra": "power",
+    "lista": [
+     "tower"
+    ]
+   },
+   "r": false
+  },
+  {
+   "e": {
+    "palavra": "abaddon",
+    "lista": [
+     "abbadon"
+    ],
+    "toleraGrafia": false
+   },
+   "r": false
+  },
+  {
+   "e": {
+    "palavra": "abcd",
+    "lista": [
+     "abce"
+    ]
+   },
+   "r": false
+  },
+  {
+   "e": {
+    "palavra": "darkness",
+    "lista": [
+     "madness"
+    ]
+   },
+   "r": false
+  },
+  {
+   "e": {
+    "palavra": "darkness",
+    "lista": [
+     "darkenss"
+    ]
+   },
+   "r": true
+  },
+  {
+   "e": {
+    "palavra": "123456",
+    "lista": [
+     "123457"
+    ]
+   },
+   "r": false
+  }
+ ],
+ "arquivo": [
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "@@x\\Music\\Azyr\\Azyr - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr\\cover.jpg",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": null
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 60,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "curto demais (previa)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": true
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "bloqueado pelo usuario",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - Plague.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "titulo diferente",
+    "score": 1
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Outro\\Fulano - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "artista nao aparece",
+    "score": 2
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Music\\Azyr\\01 No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "RIOTCODE - Direct It To The Roof (Azyr Remix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "outra versao ('edit')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "RIOT CODE - Direct It To The Roof (Other Remix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mix diferente",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - Power",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - Northern Power.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "palavra a mais no titulo: 'northern'",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Vengeance",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Vendex - Vengeance Of The Masked.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "tituloAproximado": true
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "Vengeance Of The Masked",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Vengeance",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Vendex - Vengeance Of The Masked.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "palavra a mais no titulo: 'of'",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Vengeance",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Vendex - Vengeance Masked - Vengeance Dark.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "tituloAproximado": true
+    }
+   },
+   "r": {
+    "motivo": "palavra a mais no titulo: 'dark'",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - Paranoia",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - Paranoia 5A 160.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Abaddon",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Vendex - Abbadon.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Abaddon",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Vendex - Abbadon.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "toleraGrafia": false
+    }
+   },
+   "r": {
+    "motivo": "titulo diferente",
+    "score": 1
+   }
+  },
+  {
+   "e": {
+    "linha": "Byørn - 2 LOUD",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "BYORN - 2 LOUD.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Novah - Bye Bye (NOVAH Remix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Luciid - Bye Bye (NOVAH Remix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Adrián Mills & Selecta - Orgasm (Klub Mix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "La Zowi - Orgasm (Adrián Mills & Selecta Klub Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Novah - ACID",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Novah Curates Hard Dance\\Acid - Marie Vaunt.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "outro artista no nome: 'Marie Vaunt'",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Kobosil - X",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Kobosil\\05-kobosil_x_somewhen--hora.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "titulo so aparece junto do nome do artista",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Kobosil - While The Stars",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "09-kobosil-while_the_stars.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Emotional Khaos",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "[01][Vendex][Emotional_Khaos].flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Extended Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 1,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - Album Novo - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "/home/dj/Azyr - No Escape | edit.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "palavra a mais no titulo: 'edit'",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape \"Live\".flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "palavra a mais no titulo: 'live'",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.FLAC",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.wav",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 1,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 320,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 320 kbps (use -AceitarMp3320)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 320,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarMp3320": true
+    }
+   },
+   "r": {
+    "nivel": 3,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 256,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 256 kbps (use -AceitarMp3Menor)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 256,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarMp3320": true
+    }
+   },
+   "r": {
+    "motivo": "mp3 256 kbps (use -AceitarMp3Menor)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 256,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarMp3Menor": true
+    }
+   },
+   "r": {
+    "nivel": 5,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 320,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarMp3Menor": true
+    }
+   },
+   "r": {
+    "nivel": 3,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 240,
+     "size": 0,
+     "isVariableBitRate": true,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 240 kbps VBR (use -AceitarMp3Menor)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 192,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarMp3Menor": true
+    }
+   },
+   "r": {
+    "motivo": "mp3 192 kbps (qualidade baixa)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 0,
+     "size": 12375000,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 320 kbps (use -AceitarMp3320)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 0,
+     "size": 12375000,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarMp3320": true
+    }
+   },
+   "r": {
+    "nivel": 3,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 0,
+     "size": 9600000,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 256 kbps (use -AceitarMp3Menor)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 300,
+     "bitRate": 0,
+     "size": 7500000,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 200 kbps (qualidade baixa)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.mp3",
+     "length": 0,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "mp3 0 kbps (qualidade baixa)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.aiff",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "formato aiff (use -AceitarAacAiff)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.aiff",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarAacAiff": true
+    }
+   },
+   "r": {
+    "nivel": 2,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.aif",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarAacAiff": true
+    }
+   },
+   "r": {
+    "nivel": 2,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.m4a",
+     "length": 300,
+     "bitRate": 256,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "formato m4a (use -AceitarAacAiff)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.m4a",
+     "length": 300,
+     "bitRate": 256,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarAacAiff": true
+    }
+   },
+   "r": {
+    "nivel": 4,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.aac",
+     "length": 300,
+     "bitRate": 320,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarAacAiff": true
+    }
+   },
+   "r": {
+    "nivel": 4,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.m4a",
+     "length": 300,
+     "bitRate": 128,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarAacAiff": true
+    }
+   },
+   "r": {
+    "motivo": "aac 128 kbps (qualidade baixa)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.m4a",
+     "length": 300,
+     "bitRate": 0,
+     "size": 10125000,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "aceitarAacAiff": true
+    }
+   },
+   "r": {
+    "nivel": 4,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.m4a",
+     "length": 300,
+     "bitRate": 0,
+     "size": 4800000,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "aac 128 kbps (qualidade baixa)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.ogg",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "formato ogg",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Extended Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 1,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Club Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 1,
+    "aproximado": "",
+    "posicaoDaVersao": 1,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Original Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 1,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape - Extended Mix.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 1,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "versao nao aceita ('radio edit')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (VIP Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "versao nao aceita ('vip mix')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Fulano Remix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "outra versao ('remix')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended"
+    }
+   },
+   "r": {
+    "motivo": "versao nao aceita ('sem versao no nome')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,radioedit"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 1,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (VIP Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,original,club,vip,semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 3,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape - VIP.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,original,club,vip,semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 3,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,original,club,vip,semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 4,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (VIP Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "motivo": "outra versao ('vip')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "RIOT CODE - Direct It To The Roof (Azyr Remix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Radio Edit)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Original Mix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Original Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 1,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Original Mix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Original Mix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Extended Mix).flac",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended"
+    }
+   },
+   "r": {
+    "motivo": "versao nao aceita ('extended mix')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 423,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": true
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 413,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": true
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 420,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 428,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": true
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "duracao diferente (3:10, a linha pede 6:58)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 427,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "duracao diferente (7:07, a linha pede 6:58)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 0,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 418,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": true
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Fulano Remix)",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Fulano Remix).flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "duracao diferente (3:10, a linha pede 6:58)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {}
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome",
+     "duracaoMinima": 300
+    }
+   },
+   "r": {
+    "motivo": "curta para a versao (3:10, minimo 5:00)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 330,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome",
+     "duracaoMinima": 300
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": true
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 190,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome",
+     "duracaoMinima": 300
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 2,
+    "duracaoConferida": true
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Radio Edit)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome",
+     "duracaoMinima": 300
+    }
+   },
+   "r": {
+    "nivel": 0,
+    "bonus": 0,
+    "aproximado": "",
+    "posicaoDaVersao": 0,
+    "duracaoConferida": false
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape.flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "duracaoMinima": 300
+    }
+   },
+   "r": {
+    "motivo": "curta para a versao (3:10, minimo 5:00)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).flac",
+     "length": 190,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome",
+     "duracaoMinima": 300
+    }
+   },
+   "r": {
+    "motivo": "versao nao aceita ('radio edit')",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Radio Edit).mp3",
+     "length": 300,
+     "bitRate": 320,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "versao e formato: versao nao aceita ('radio edit') + mp3 320 kbps (use -AceitarMp3320)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "RIOT CODE - Direct It To The Roof (Other Remix).aiff",
+     "length": 300,
+     "bitRate": 0,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "versao e formato: mix diferente + formato aiff (use -AceitarAacAiff)",
+    "score": 3
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - No Escape (Extended Mix).mp3",
+     "length": 300,
+     "bitRate": 320,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "mp3 320 kbps (use -AceitarMp3320)",
+    "score": 4
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "arquivo": {
+     "filename": "Azyr - Plague (Radio Edit).mp3",
+     "length": 300,
+     "bitRate": 128,
+     "size": 0,
+     "isVariableBitRate": false,
+     "isLocked": false
+    },
+    "regras": {
+     "versoes": "extended,club,original+semnome"
+    }
+   },
+   "r": {
+    "motivo": "titulo diferente",
+    "score": 1
+   }
+  }
+ ],
+ "versoes": [
+  {
+   "e": "extended,club,original+semnome",
+   "r": {
+    "extended": 0,
+    "original": 2,
+    "club": 1,
+    "semnome": 2
+   }
+  },
+  {
+   "e": "",
+   "r": null
+  },
+  {
+   "e": "  ",
+   "r": null
+  },
+  {
+   "e": "EXTENDED , vip+club",
+   "r": {
+    "extended": 0,
+    "club": 1,
+    "vip": 1
+   }
+  },
+  {
+   "e": "extended,remix",
+   "r": {
+    "erro": "Versao desconhecida em -Versoes: 'remix'. Use: extended, original, club, vip, semnome, radioedit."
+   }
+  },
+  {
+   "e": "extended,extended",
+   "r": {
+    "erro": "Versao repetida em -Versoes: 'extended'."
+   }
+  },
+  {
+   "e": ",,",
+   "r": {
+    "erro": "-Versoes precisa de pelo menos uma versao."
+   }
+  },
+  {
+   "e": "+",
+   "r": {
+    "erro": "-Versoes precisa de pelo menos uma versao."
+   }
+  },
+  {
+   "e": "radioedit",
+   "r": {
+    "radioedit": 0
+   }
+  }
+ ],
+ "versaoDoArquivo": [
+  {
+   "e": [
+    "extended mix"
+   ],
+   "r": "extended"
+  },
+  {
+   "e": [
+    "extended"
+   ],
+   "r": "extended"
+  },
+  {
+   "e": [
+    "extended version"
+   ],
+   "r": "extended"
+  },
+  {
+   "e": [
+    "club mix"
+   ],
+   "r": "club"
+  },
+  {
+   "e": [
+    "vip mix"
+   ],
+   "r": "vip"
+  },
+  {
+   "e": [
+    "vip"
+   ],
+   "r": "vip"
+  },
+  {
+   "e": [
+    "original mix"
+   ],
+   "r": "original"
+  },
+  {
+   "e": [
+    "original"
+   ],
+   "r": "original"
+  },
+  {
+   "e": [
+    "radio edit"
+   ],
+   "r": "radioedit"
+  },
+  {
+   "e": [
+    "radio mix"
+   ],
+   "r": "radioedit"
+  },
+  {
+   "e": [
+    "azyr",
+    "no escape"
+   ],
+   "r": "semnome"
+  },
+  {
+   "e": [
+    "extended family"
+   ],
+   "r": "semnome"
+  },
+  {
+   "e": [
+    "vip room"
+   ],
+   "r": "semnome"
+  },
+  {
+   "e": [
+    "extended mix",
+    "radio edit"
+   ],
+   "r": "radioedit"
+  }
+ ],
+ "regraDoMotivo": [
+  {
+   "e": "versao nao aceita ('radio edit')",
+   "r": "versao"
+  },
+  {
+   "e": "outra versao ('remix')",
+   "r": "versao"
+  },
+  {
+   "e": "mix diferente",
+   "r": "versao"
+  },
+  {
+   "e": "duracao diferente (3:10, a linha pede 6:58)",
+   "r": "versao"
+  },
+  {
+   "e": "curta para a versao (3:10, minimo 5:00)",
+   "r": "versao"
+  },
+  {
+   "e": "mp3 320 kbps (use -AceitarMp3320)",
+   "r": "formato"
+  },
+  {
+   "e": "formato aiff (use -AceitarAacAiff)",
+   "r": "formato"
+  },
+  {
+   "e": "aac 128 kbps (qualidade baixa)",
+   "r": "formato"
+  },
+  {
+   "e": "formato ogg",
+   "r": "formato"
+  },
+  {
+   "e": "versao e formato: mix diferente + formato ogg",
+   "r": "ambas"
+  },
+  {
+   "e": "titulo diferente",
+   "r": ""
+  },
+  {
+   "e": "curto demais (previa)",
+   "r": ""
+  }
+ ],
+ "recusadaPela": [
+  {
+   "e": [
+    "titulo diferente",
+    "versao nao aceita ('radio edit')"
+   ],
+   "r": "versao"
+  },
+  {
+   "e": [
+    "mp3 320 kbps (use -AceitarMp3320)"
+   ],
+   "r": "formato"
+  },
+  {
+   "e": [
+    "versao nao aceita ('radio edit')",
+    "mp3 320 kbps (use -AceitarMp3320)"
+   ],
+   "r": "versao-e-formato"
+  },
+  {
+   "e": [
+    "versao e formato: mix diferente + formato ogg"
+   ],
+   "r": "versao-e-formato"
+  },
+  {
+   "e": [
+    "titulo diferente"
+   ],
+   "r": ""
+  },
+  {
+   "e": [],
+   "r": ""
+  }
+ ],
+ "candidatos": [
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "regras": {},
+    "ruins": {},
+    "respostas": [
+     {
+      "username": "wav",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape.wav",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "flac-fila",
+      "hasFreeUploadSlot": false,
+      "queueLength": 5,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "flac-livre",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - No Escape.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Azyr - No Escape (copia).flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "errado",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - Plague.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "ordem": [
+     "flac-livre|Azyr - No Escape.flac|0",
+     "flac-fila|Azyr - No Escape.flac|0",
+     "wav|Azyr - No Escape.wav|1"
+    ],
+    "motivos": {
+     "titulo diferente": 1
+    },
+    "parecidos": [
+     "titulo diferente                         errado :: Azyr - Plague.flac"
+    ]
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "regras": {},
+    "ruins": {
+     "lento": 2
+    },
+    "respostas": [
+     {
+      "username": "lento",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "ok",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - No Escape.wav",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "ordem": [
+     "ok|Azyr - No Escape.wav|1",
+     "lento|Azyr - No Escape.flac|0"
+    ],
+    "motivos": {},
+    "parecidos": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 418,
+    "regras": {
+     "versoes": "extended,club,original+semnome",
+     "aceitarMp3320": true
+    },
+    "ruins": {},
+    "respostas": [
+     {
+      "username": "original-flac",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape (Original Mix).flac",
+        "length": 418,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "extended-mp3",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - No Escape (Extended Mix).mp3",
+        "length": 418,
+        "bitRate": 320,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "extended-sem-duracao",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape (Extended Mix).flac",
+        "length": 0,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "radio",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape (Radio Edit).flac",
+        "length": 418,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "ordem": [
+     "extended-mp3|Azyr - No Escape (Extended Mix).mp3|3",
+     "extended-sem-duracao|Azyr - No Escape (Extended Mix).flac|0",
+     "original-flac|Azyr - No Escape (Original Mix).flac|0"
+    ],
+    "motivos": {
+     "versao nao aceita ('radio edit')": 1
+    },
+    "parecidos": [
+     "versao nao aceita ('radio edit')         radio :: Azyr - No Escape (Radio Edit).flac"
+    ]
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "duracao": 0,
+    "regras": {
+     "aceitarMp3320": true
+    },
+    "ruins": {},
+    "respostas": [
+     {
+      "username": "extended-mp3",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - No Escape (Extended Mix).mp3",
+        "length": 300,
+        "bitRate": 320,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "original-flac",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - No Escape (Original Mix).flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "ordem": [
+     "original-flac|Azyr - No Escape (Original Mix).flac|0",
+     "extended-mp3|Azyr - No Escape (Extended Mix).mp3|3"
+    ],
+    "motivos": {},
+    "parecidos": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - Power",
+    "duracao": 0,
+    "regras": {
+     "tituloAproximado": true
+    },
+    "ruins": {
+     "um": 1
+    },
+    "respostas": [
+     {
+      "username": "aprox",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - Northern Power.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "um",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 9,
+      "files": [
+       {
+        "filename": "Azyr - Power.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "dois",
+      "hasFreeUploadSlot": false,
+      "queueLength": 3,
+      "uploadSpeed": 2,
+      "files": [
+       {
+        "filename": "Azyr - Power.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Azyr - Power (Radio Edit).flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Azyr - Power.mp3",
+        "length": 300,
+        "bitRate": 128,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "tres",
+      "hasFreeUploadSlot": false,
+      "queueLength": 3,
+      "uploadSpeed": 5,
+      "files": [
+       {
+        "filename": "x\\Azyr - Power (Original Mix).flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "ordem": [
+     "tres|x\\Azyr - Power (Original Mix).flac|0",
+     "dois|Azyr - Power.flac|0",
+     "um|Azyr - Power.flac|0",
+     "aprox|Azyr - Northern Power.flac|0"
+    ],
+    "motivos": {
+     "mp3 128 kbps (qualidade baixa)": 1,
+     "outra versao ('edit')": 1
+    },
+    "parecidos": [
+     "outra versao ('edit')                    dois :: Azyr - Power (Radio Edit).flac",
+     "mp3 128 kbps (qualidade baixa)           dois :: Azyr - Power.mp3"
+    ]
+   }
+  }
+ ],
+ "lista": [
+  {
+   "e": {
+    "nome": "lista.txt",
+    "conteudo": "# comentario\r\n\r\n01. Azyr - No Escape\r\n  Byørn – 2 LOUD  3:45\r\n#outra\r\n"
+   },
+   "r": [
+    {
+     "linha": "Azyr - No Escape",
+     "linhaDeOrigem": 3,
+     "duracao": 0
+    },
+    {
+     "linha": "Byørn - 2 LOUD",
+     "linhaDeOrigem": 4,
+     "duracao": 225
+    }
+   ]
+  },
+  {
+   "e": {
+    "nome": "lista.txt",
+    "conteudo": "﻿Creeds - Push Up (Extended Mix) 6:58\nAzyr - No Escape\n12\n"
+   },
+   "r": [
+    {
+     "linha": "Creeds - Push Up (Extended Mix)",
+     "linhaDeOrigem": 1,
+     "duracao": 418
+    },
+    {
+     "linha": "Azyr - No Escape",
+     "linhaDeOrigem": 2,
+     "duracao": 0
+    },
+    {
+     "linha": "12",
+     "linhaDeOrigem": 3,
+     "duracao": 0
+    }
+   ]
+  },
+  {
+   "e": {
+    "nome": "lista",
+    "conteudo": "A - B\rC - D"
+   },
+   "r": [
+    {
+     "linha": "A - B",
+     "linhaDeOrigem": 1,
+     "duracao": 0
+    },
+    {
+     "linha": "C - D",
+     "linhaDeOrigem": 2,
+     "duracao": 0
+    }
+   ]
+  },
+  {
+   "e": {
+    "nome": "spotify.csv",
+    "conteudo": "\"Track URI\",\"Track Name\",\"Artist Name(s)\"\r\n\"spotify:1\",\"No Escape\",\"Azyr\"\r\n\"spotify:2\",\"Direct It To The Roof - Azyr Remix\",\"RIOT CODE;Azyr\"\r\n"
+   },
+   "r": [
+    {
+     "linha": "Azyr - No Escape",
+     "linhaDeOrigem": 2,
+     "duracao": 0
+    },
+    {
+     "linha": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+     "linhaDeOrigem": 3,
+     "duracao": 0
+    }
+   ]
+  },
+  {
+   "e": {
+    "nome": "pt.CSV",
+    "conteudo": "Artista;Título\r\nAzyr;No Escape\r\n"
+   },
+   "r": [
+    {
+     "linha": "Azyr - No Escape",
+     "linhaDeOrigem": 2,
+     "duracao": 0
+    }
+   ]
+  },
+  {
+   "e": {
+    "nome": "ruim.csv",
+    "conteudo": "a,b\r\n1,2\r\n"
+   },
+   "r": {
+    "erro": "CSV sem colunas de titulo/artista reconhecidas. Colunas: a, b"
+   }
+  },
+  {
+   "e": {
+    "nome": "duracao.csv",
+    "conteudo": "\"Track Name\",\"Artist Name(s)\",\"Duration (ms)\"\r\n\"No Escape\",\"Azyr\",\"312480\"\r\n\"Plague\",\"Azyr\",\"\"\r\n\"Meia\",\"Azyr\",\"2500\"\r\n"
+   },
+   "r": [
+    {
+     "linha": "Azyr - No Escape",
+     "linhaDeOrigem": 2,
+     "duracao": 312
+    },
+    {
+     "linha": "Azyr - Plague",
+     "linhaDeOrigem": 3,
+     "duracao": 0
+    },
+    {
+     "linha": "Azyr - Meia",
+     "linhaDeOrigem": 4,
+     "duracao": 2
+    }
+   ]
+  },
+  {
+   "e": {
+    "nome": "chato.csv",
+    "conteudo": "Track Name, Artist Name,x\r\n\"Say \"\"Hi\"\", Now\" , Azyr | Outro,1\r\n\r\n\"Titulo - Radio Edit\",Creeds,2\r\n,,\r\nSem Artista,,3\r\n"
+   },
+   "r": [
+    {
+     "linha": "Azyr - Say \"Hi\", Now",
+     "linhaDeOrigem": 2,
+     "duracao": 0
+    },
+    {
+     "linha": "Creeds - Titulo (Radio Edit)",
+     "linhaDeOrigem": 3,
+     "duracao": 0
+    },
+    {
+     "linha": "Sem Artista",
+     "linhaDeOrigem": 5,
+     "duracao": 0
+    }
+   ]
+  }
+ ],
+ "catalogo": [
+  {
+   "e": {
+    "linha": "Vendex - Plague",
+    "titulos": [
+     "Plague",
+     "Abbadon"
+    ]
+   },
+   "r": {
+    "tipo": "exato",
+    "base": "Plague",
+    "sugestoes": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Abaddon",
+    "titulos": [
+     "Abbadon",
+     "Plague"
+    ]
+   },
+   "r": {
+    "tipo": "grafia",
+    "base": "Abbadon",
+    "sugestoes": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Vengeance",
+    "titulos": [
+     "Vengeance Of The Masked",
+     "Plague"
+    ]
+   },
+   "r": {
+    "tipo": "completado",
+    "base": "Vengeance Of The Masked",
+    "sugestoes": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Bloody Angel",
+    "titulos": [
+     "Corrupted Angel",
+     "Plague"
+    ]
+   },
+   "r": {
+    "tipo": "fora",
+    "base": "",
+    "sugestoes": [
+     "Corrupted Angel"
+    ]
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Plague",
+    "titulos": [
+     "PLAGUE (Original Mix)"
+    ]
+   },
+   "r": {
+    "tipo": "exato",
+    "base": "PLAGUE",
+    "sugestoes": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - The Plague",
+    "titulos": [
+     "Plague"
+    ]
+   },
+   "r": {
+    "tipo": "grafia",
+    "base": "Plague",
+    "sugestoes": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Angel",
+    "titulos": [
+     "Angel Of Death",
+     "Angel Dust",
+     "Angel Of Death",
+     "Nada"
+    ]
+   },
+   "r": {
+    "tipo": "fora",
+    "base": "",
+    "sugestoes": [
+     "Angel Dust",
+     "Angel Of Death"
+    ]
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Abaddon",
+    "titulos": [
+     "Abbadon"
+    ],
+    "toleraGrafia": false
+   },
+   "r": {
+    "tipo": "fora",
+    "base": "",
+    "sugestoes": []
+   }
+  },
+  {
+   "e": {
+    "linha": "Vendex - Nada Aqui",
+    "titulos": []
+   },
+   "r": {
+    "tipo": "fora",
+    "base": "",
+    "sugestoes": []
+   }
+  }
+ ],
+ "tituloBase": [
+  {
+   "e": "Vengeance Of The Masked (Original Mix)",
+   "r": "Vengeance Of The Masked"
+  },
+  {
+   "e": "Hora - Extended Mix",
+   "r": "Hora"
+  },
+  {
+   "e": "Power - 2019 Remaster",
+   "r": "Power"
+  },
+  {
+   "e": "A - B",
+   "r": "A - B"
+  },
+  {
+   "e": "X [Label] - VIP",
+   "r": "X"
+  },
+  {
+   "e": "Mixed Up - Mixer",
+   "r": "Mixed Up - Mixer"
+  },
+  {
+   "e": "Sem nada",
+   "r": "Sem nada"
+  }
+ ],
+ "escaparLucene": [
+  {
+   "e": "AC/DC: Back (In) Black!",
+   "r": "AC\\/DC\\: Back \\(In\\) Black\\!"
+  },
+  {
+   "e": "a+b-c&&d||e{f}[g]^\"h\"~i*j?k\\l",
+   "r": "a\\+b\\-c\\&\\&d\\|\\|e\\{f\\}\\[g\\]\\^\\\"h\\\"\\~i\\*j\\?k\\\\l"
+  }
+ ],
+ "gravacoes": [
+  {
+   "e": {
+    "recordings": [
+     {
+      "title": "Plague",
+      "artist-credit": [
+       {
+        "name": "Vendex",
+        "joinphrase": " & "
+       },
+       {
+        "name": "Azyr"
+       }
+      ]
+     },
+     {
+      "title": ""
+     },
+     {
+      "title": "Sem credito"
+     }
+    ]
+   },
+   "r": [
+    {
+     "artista": "Vendex & Azyr",
+     "titulo": "Plague"
+    },
+    {
+     "artista": "",
+     "titulo": "Sem credito"
+    }
+   ]
+  },
+  {
+   "e": {
+    "recordings": []
+   },
+   "r": []
+  },
+  {
+   "e": {},
+   "r": []
+  }
+ ],
+ "biblioteca": [
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "faixas": [
+     "7|||Azyr|||No Escape (Radio Edit)",
+     "42|||Azyr|||No Escape"
+    ]
+   },
+   "r": 42
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Radio Edit)",
+    "faixas": [
+     "7|||Azyr|||No Escape (Radio Edit)",
+     "42|||Azyr|||No Escape"
+    ]
+   },
+   "r": 7
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape (Fulano Remix)",
+    "faixas": [
+     "42|||Azyr|||No Escape"
+    ]
+   },
+   "r": null
+  },
+  {
+   "e": {
+    "linha": "Azyr - Power",
+    "faixas": [
+     "1|||Azyr|||No Escape"
+    ]
+   },
+   "r": null
+  },
+  {
+   "e": {
+    "linha": "No Escape",
+    "faixas": [
+     "1|||Azyr|||No Escape"
+    ]
+   },
+   "r": null
+  },
+  {
+   "e": {
+    "linha": "RIOT CODE - Roof",
+    "faixas": [
+     "x|||RIOT CODE|||Roof",
+     "3|||RIOT CODE|||Roof|||extra"
+    ]
+   },
+   "r": 3
+  }
+ ],
+ "titulosDoArtista": [
+  {
+   "e": {
+    "linha": "Azyr - Plaque",
+    "respostas": [
+     {
+      "username": "a",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Music\\Azyr\\01. Azyr - Plague.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Music\\Azyr\\Azyr - No Escape (Original Mix).flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "b",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - Plague [Label].mp3",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Azyr - Plague.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Azyr - a1b2c3d4.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "Azyr - Curta.flac",
+        "length": 30,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     },
+     {
+      "username": "c",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Outro - Nada.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "[01][Azyr][Black_Sun].flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       },
+       {
+        "filename": "capa.jpg",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "titulos": [
+     {
+      "titulo": "Plague",
+      "usuarios": 2
+     },
+     {
+      "titulo": "Black Sun",
+      "usuarios": 1
+     },
+     {
+      "titulo": "No Escape",
+      "usuarios": 1
+     }
+    ],
+    "sugestoes": [
+     "Plague"
+    ]
+   }
+  },
+  {
+   "e": {
+    "linha": "Azyr - Zzzzzz",
+    "respostas": [
+     {
+      "username": "a",
+      "hasFreeUploadSlot": true,
+      "queueLength": 0,
+      "uploadSpeed": 1,
+      "files": [
+       {
+        "filename": "Azyr - Qqqqqq.flac",
+        "length": 300,
+        "bitRate": 0,
+        "size": 0,
+        "isVariableBitRate": false,
+        "isLocked": false
+       }
+      ]
+     }
+    ]
+   },
+   "r": {
+    "titulos": [
+     {
+      "titulo": "Qqqqqq",
+      "usuarios": 1
+     }
+    ],
+    "sugestoes": []
+   }
+  }
+ ],
+ "etapas": [
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "faixasDoArtista": 2,
+    "semBuscaArtista": false
+   },
+   "r": [
+    "artist:Azyr",
+    "q:Azyr No Escape",
+    "q:No Escape"
+   ]
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "faixasDoArtista": 1,
+    "semBuscaArtista": false
+   },
+   "r": [
+    "q:Azyr No Escape",
+    "artist:Azyr",
+    "q:No Escape"
+   ]
+  },
+  {
+   "e": {
+    "linha": "Azyr - No Escape",
+    "faixasDoArtista": 1,
+    "semBuscaArtista": true
+   },
+   "r": [
+    "q:Azyr No Escape",
+    "q:No Escape"
+   ]
+  },
+  {
+   "e": {
+    "linha": "RIOT CODE - Direct It To The Roof (Azyr Remix)",
+    "faixasDoArtista": 1,
+    "semBuscaArtista": false
+   },
+   "r": [
+    "q:RIOT CODE Direct It To The Roof Azyr Remix",
+    "q:RIOT CODE Direct It To The Roof",
+    "artist:RIOT CODE",
+    "q:Direct It To The Roof Azyr Remix"
+   ]
+  },
+  {
+   "e": {
+    "linha": "No Escape",
+    "faixasDoArtista": 1,
+    "semBuscaArtista": false
+   },
+   "r": [
+    "q:No Escape"
+   ]
+  },
+  {
+   "e": {
+    "linha": "t e s t p r e s s - FREAKY",
+    "faixasDoArtista": 1,
+    "semBuscaArtista": false
+   },
+   "r": [
+    "q:t e s t p r e s s FREAKY",
+    "artist:t e s t p r e s s",
+    "q:FREAKY"
+   ]
+  }
+ ]
+}
