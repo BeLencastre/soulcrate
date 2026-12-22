@@ -22,6 +22,10 @@ Traz a lista fechada de gêneros, a escolha do gênero pelo DJ e a stack 1.6.0 (
 - **As playlists do Rekordbox** usam o gênero da classificação, e não o nome da pasta em que o arquivo ainda está.
 - O que já está no disco **não muda de lugar sozinho** ao atualizar: use **Reorganizar as pastas**. As faixas que já estão na Coleção do Rekordbox aparecem como não encontradas até você apontar o lugar novo.
 
+### Corrigido
+
+- **"Iniciar lote" logo depois de abrir o app** podia mostrar "Não dá para ligar a stack agora" com a stack no ar. Agora o diálogo diz que está conferindo e acompanha a stack: assim que o slskd responde, o lote começa.
+
 ## App 1.4.0 (2026-11-25)
 
 Traz o subgênero na pasta e no Rekordbox, com a Conta Beatport opcional, a VIP Mix no card Versão da faixa e a stack 1.5.0.

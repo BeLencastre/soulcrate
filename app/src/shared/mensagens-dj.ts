@@ -461,6 +461,8 @@ export const msgDj = {
         'Para baixar, a busca precisa estar ligada. O Soulcrate liga tudo e começa o download assim que estiver pronto. Na primeira vez leva de 5 a 10 minutos.',
       ligandoTitulo: 'Ligando o Soulcrate…',
       ligandoCorpo: 'Esperando tudo responder. O download começa sozinho em seguida.',
+      conferindoTitulo: 'Conferindo o Soulcrate…',
+      conferindoCorpo: 'Um instante: ainda estamos vendo se está tudo ligado.',
       naoDaTitulo: 'Não dá para ligar o Soulcrate agora',
       naoDaCorpo: (motivo: string) =>
         `${motivo}. Resolva isso no Início e volte aqui; sua lista e seus ajustes ficam como estão.`,
