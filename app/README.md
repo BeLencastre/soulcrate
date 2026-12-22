@@ -141,4 +141,4 @@ Elas ficam com os bytes exatos que o PowerShell grava (BOM e CRLF nos `.txt`, `.
 
 ## Fixtures da biblioteca
 
-`tests/fixtures/biblioteca/` guarda saídas **reais** do beets 2.11 (`ls -f`, `update -p`, `move -p` com o resumo no stderr e a lista no stdout, `remove` sem `-f`), gravadas na imagem `local/soulbeet-dj` contra uma biblioteca descartável (nunca a sua). Regenere sempre que a versão do beets mudar, num contêiner com `--entrypoint /usr/bin/python3`, uma pasta `music/` temporária e o `-l /music/.beets_library.db`; o formato do `ls` é o `FORMATO_LS` de `src/shared/biblioteca.ts`. As fixtures ficam sem conversão de fim de linha (`.gitattributes`).
+`tests/fixtures/biblioteca/` guarda saídas **reais** do beets 2.11 (`ls -f`, `update -p`), gravadas na imagem `local/soulbeet-dj` contra uma biblioteca descartável (nunca a sua). Regenere sempre que a versão do beets mudar, num contêiner com `--entrypoint /usr/bin/python3`, uma pasta `music/` temporária e o `-l /music/.beets_library.db`; o formato do `ls` é o `FORMATO_LS` de `src/shared/biblioteca.ts`. As fixtures ficam sem conversão de fim de linha (`.gitattributes`).

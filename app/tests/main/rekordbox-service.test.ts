@@ -24,7 +24,10 @@ const faixa = (id: number, arquivo: string, titulo = `Faixa ${id}`): FaixaDaBibl
   formato: 'FLAC',
   arquivo,
   semGenero: false,
+  classificado: null,
   subgenero: null,
+  origem: null,
+  artistaPrincipal: 'Azyr',
 });
 
 const linha = (sourceLine: number, extra: Partial<LinhaAnalise>): LinhaAnalise => ({
@@ -212,9 +215,9 @@ describe('gerar', () => {
       },
     };
     await svc.gerar();
-    expect(xml()).toContain('<NODE Type="0" Name="Hard Techno" Count="3">');
+    expect(xml()).toContain('<NODE Type="0" Name="Hard Techno" Count="2">');
     expect(xml()).toContain('<NODE Type="1" Name="Peak Time" KeyType="0" Entries="1">');
-    expect(xml()).toContain('<NODE Type="1" Name="_Sem Subgenero" KeyType="0" Entries="1">');
+    expect(xml()).not.toContain('_Sem Subgenero');
   });
 
   it('uma playlist por lista que já rodou, na ordem da lista; a que nunca rodou nem é analisada', async () => {

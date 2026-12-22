@@ -513,14 +513,36 @@ class Subcomandos(BaseDoCliente):
         self.assertEqual(
             linhas,
             [
-                "soulcrate-beatport: total=2 conta=0",
-                "soulcrate-beatport: 1/2 Techno / Peak Time - Driving",
-                "soulcrate-beatport: 2/2 Hard Techno / _Sem Subgenero",
-                "soulcrate-beatport: fim classificadas=2 beatport=0 local=2 sem-subgenero=1 freio=0",
+                "soulcrate-beatport: total=3 conta=0",
+                "soulcrate-beatport: 1/3 Techno / Peak Time - Driving",
+                "soulcrate-beatport: 2/3 Hard Techno / -",
+                "soulcrate-beatport: 3/3 Techno / -",
+                "soulcrate-beatport: fim classificadas=3 mudaram=3 dj=0 beatport=0 tag=3 sem-genero=0 sem-subgenero=2 freio=0",
             ],
         )
-        self.assertEqual([i.get("subgenero_resolvido") for i in itens], ["Peak Time - Driving", "_Sem Subgenero", "Peak Time"])
-        self.assertEqual([i.gravacoes for i in itens], [1, 1, 0])
+        self.assertEqual([i.get("subgenero_resolvido") for i in itens], ["Peak Time - Driving", "", ""])
+        self.assertEqual([i.gravacoes for i in itens], [1, 1, 1])  # a decisão antiga também é refeita
+        # de novo, sem nada ter mudado: não grava e só diz que chegou ao fim
+        linhas = self.executar(plugin, "beatport-classificar", _beets_falso.BibliotecaFalsa(itens))
+        self.assertEqual(linhas[1:2], ["soulcrate-beatport: 3/3 Techno / -"])
+        self.assertEqual([i.gravacoes for i in itens], [1, 1, 1])
+
+    def test_sem_conta_a_resposta_guardada_nao_vale_no_genero_nem_no_subgenero(self):
+        guardada = dict(beatport_situacao="exata", beatport_genero="Hard Dance / Hardcore / Neo Rave", beatport_subgenero="Neo Rave", beatport_em="2026-11-01")
+        item = self.item(genres=["Techno"], **guardada)
+        self.executar(self.montar(), "beatport-classificar", _beets_falso.BibliotecaFalsa([item]))
+        self.assertEqual((item["genero_resolvido"], item["subgenero_resolvido"], item["origem_resolvida"]), ("Hard Dance", "Neo Rave", "beatport-exata"))
+        self.executar(self.montar(conta=False), "beatport-classificar", _beets_falso.BibliotecaFalsa([item]))
+        self.assertEqual((item["genero_resolvido"], item["subgenero_resolvido"], item["origem_resolvida"]), ("Techno", "", "tag"))
+        self.assertEqual(item["beatport_genero"], guardada["beatport_genero"])  # guardada para quando a conta voltar
+
+    def test_a_escolha_do_dj_vence_o_beatport(self):
+        item = self.item(genero_manual="Techno", subgenero_manual="Bounce")
+        plugin = self.montar()
+        plugin._cliente = ClienteDeBrinquedo([beatport.Resultado("exata", "1", "Hard Techno", None)])
+        linhas = self.executar(plugin, "beatport-classificar", _beets_falso.BibliotecaFalsa([item]))
+        self.assertEqual(item["origem_resolvida"], "dj")
+        self.assertIn(" dj=1 beatport=0 ", linhas[-1])
 
     def test_classificar_com_conta_grava_os_campos_do_beatport(self):
         plugin = self.montar()
@@ -535,9 +557,9 @@ class Subcomandos(BaseDoCliente):
             [
                 "soulcrate-beatport: total=3 conta=1",
                 "soulcrate-beatport: 1/3 Techno / Peak Time",
-                "soulcrate-beatport: 2/3 Hard Techno / _Sem Subgenero",
+                "soulcrate-beatport: 2/3 Hard Techno / -",
                 "soulcrate-beatport: 3/3 Hard Dance / Neo Rave",
-                "soulcrate-beatport: fim classificadas=3 beatport=2 local=1 sem-subgenero=1 freio=0",
+                "soulcrate-beatport: fim classificadas=3 mudaram=3 dj=0 beatport=2 tag=1 sem-genero=0 sem-subgenero=1 freio=0",
             ],
         )
         primeira, segunda, terceira = itens
@@ -564,7 +586,7 @@ class Subcomandos(BaseDoCliente):
         biblioteca = _beets_falso.BibliotecaFalsa(itens)
         self.executar(plugin, "beatport-classificar", biblioteca)
         linhas = self.executar(plugin, "beatport-classificar", biblioteca)
-        self.assertEqual(linhas[0], "soulcrate-beatport: total=0 conta=1")
+        self.assertEqual(linhas[0], "soulcrate-beatport: total=2 conta=1")
         self.assertEqual(len(plugin._cliente.chamadas), 2)
 
     def test_nao_encontrada_so_volta_a_ser_consultada_depois_de_30_dias(self):
@@ -575,7 +597,7 @@ class Subcomandos(BaseDoCliente):
         achada = self.item(title="F", subgenero_resolvido="Peak Time", beatport_situacao="exata", beatport_em="2020-01-01")
         plugin._cliente = ClienteDeBrinquedo([beatport.Resultado("exata", "9", "Hard Techno", None)] * 5)
         linhas = self.executar(plugin, "beatport-classificar", _beets_falso.BibliotecaFalsa([recente, antiga, estragada, achada]))
-        self.assertEqual(linhas[0], "soulcrate-beatport: total=2 conta=1")
+        self.assertEqual(linhas[0], "soulcrate-beatport: total=4 conta=1")
         self.assertEqual([c[1] for c in plugin._cliente.chamadas], ["A", "E"])
 
     def test_com_freio_continua_so_com_as_regras_locais(self):
@@ -584,9 +606,9 @@ class Subcomandos(BaseDoCliente):
         itens = [self.item(title="A", genres=["Techno (Raw / Deep / Hypnotic)"]), self.item(title="B"), self.item(title="C")]
         linhas = self.executar(plugin, "beatport-classificar", _beets_falso.BibliotecaFalsa(itens))
         self.assertEqual(len(plugin._cliente.chamadas), 1)  # depois do freio, nem tenta
-        self.assertEqual(linhas[-1], "soulcrate-beatport: fim classificadas=3 beatport=0 local=3 sem-subgenero=2 freio=1")
+        self.assertEqual(linhas[-1], "soulcrate-beatport: fim classificadas=3 mudaram=3 dj=0 beatport=0 tag=3 sem-genero=0 sem-subgenero=2 freio=1")
         self.assertEqual(itens[0]["subgenero_resolvido"], "Raw - Deep - Hypnotic")
-        self.assertTrue(all(i.get("subgenero_resolvido") for i in itens))
+        self.assertTrue(all(i.get("origem_resolvida") == "tag" for i in itens))
         self.assertFalse(any(i.get("beatport_situacao") for i in itens))  # falha não vira cache negativo
 
     def test_interromper_e_rodar_de_novo_continua_de_onde_parou(self):
@@ -597,10 +619,10 @@ class Subcomandos(BaseDoCliente):
         biblioteca = _beets_falso.BibliotecaFalsa(itens)
         with self.assertRaises(KeyboardInterrupt), contextlib.redirect_stdout(io.StringIO()):
             self.executar(plugin, "beatport-classificar", biblioteca)
-        self.assertEqual([bool(i.get("subgenero_resolvido")) for i in itens], [True, False, False])
+        self.assertEqual([bool(i.get("origem_resolvida")) for i in itens], [True, False, False])
         plugin._cliente = ClienteDeBrinquedo([R("exata", "2", "Hard Techno", None)] * 2)
         linhas = self.executar(plugin, "beatport-classificar", biblioteca)
-        self.assertEqual(linhas[0], "soulcrate-beatport: total=2 conta=1")
+        self.assertEqual(linhas[0], "soulcrate-beatport: total=3 conta=1")
         self.assertEqual([c[1] for c in plugin._cliente.chamadas], ["B", "C"])
         self.assertEqual(itens[0]["beatport_id"], "1")  # a primeira ficou como estava
 
@@ -610,9 +632,9 @@ class Subcomandos(BaseDoCliente):
         plugin._cliente = self.cliente()
         itens = [self.item(title="No Escape (Extended Mix)"), self.item(artist="Kuko", title="Rave Alert", genres=["Techno"]), self.item(title="Sumiu")]
         linhas = self.executar(plugin, "beatport-classificar", _beets_falso.BibliotecaFalsa(itens))
-        self.assertEqual(linhas[-1], "soulcrate-beatport: fim classificadas=3 beatport=2 local=1 sem-subgenero=1 freio=0")
+        self.assertEqual(linhas[-1], "soulcrate-beatport: fim classificadas=3 mudaram=3 dj=0 beatport=2 tag=1 sem-genero=0 sem-subgenero=1 freio=0")
         self.assertEqual([i["beatport_situacao"] for i in itens], ["exata", "aproximada", "nao-encontrada"])
-        self.assertEqual([i["subgenero_resolvido"] for i in itens], ["Peak Time", "Neo Rave", "_Sem Subgenero"])
+        self.assertEqual([i["subgenero_resolvido"] for i in itens], ["Peak Time", "Neo Rave", ""])
 
     def test_linhas_nunca_levam_segredo_nem_dado_da_faixa_alem_do_genero(self):
         self.servidor.busca_corpo = {"tracks": [PEAK_TIME]}
@@ -621,7 +643,7 @@ class Subcomandos(BaseDoCliente):
         todas = self.executar(plugin, "beatport-classificar", _beets_falso.BibliotecaFalsa([self.item(title="No Escape (Extended Mix)")]))
         todas += self.executar(plugin, "beatport-testar")
         for linha in todas:
-            self.assertRegex(linha, r"^soulcrate-beatport: (ok|total=\d+ conta=[01]|\d+/\d+ .+ / .+|fim classificadas=\d+ beatport=\d+ local=\d+ sem-subgenero=\d+ freio=[01])$")
+            self.assertRegex(linha, r"^soulcrate-beatport: (ok|total=\d+ conta=[01]|\d+/\d+ .+ / .+|fim classificadas=\d+ mudaram=\d+ dj=\d+ beatport=\d+ tag=\d+ sem-genero=\d+ sem-subgenero=\d+ freio=[01])$")
             for segredo in (USUARIO, SENHA, ID_DO_CLIENTE, "acesso-", "refresh-", "sessao-de-teste", "Azyr"):
                 self.assertNotIn(segredo, linha)
 
@@ -657,7 +679,7 @@ class Subcomandos(BaseDoCliente):
         plugin._cliente = ClienteQueQuebra()
         item = self.item(beatport_situacao="exata", beatport_genero="Hard Techno", beatport_subgenero="")
         plugin.import_stages[0](None, _beets_falso.TarefaFalsa([item]))
-        self.assertEqual(item["subgenero_resolvido"], "_Sem Subgenero")
+        self.assertEqual((item["genero_resolvido"], item["subgenero_resolvido"]), ("Hard Techno", ""))
         self.assertEqual(plugin._log.avisos, [])
 
     def test_beatport_com_gaveta_do_servidor_com_nome_perigoso_nunca_vira_pasta(self):
