@@ -34,6 +34,7 @@ export interface Transferencia {
   filename?: string;
   state?: string;
   requestedAt?: string;
+  size?: number;
 }
 
 export interface TransferenciasDoUsuario {
@@ -83,6 +84,8 @@ export interface Disco {
   ler(caminho: string): Uint8Array | null;
   existe(caminho: string): boolean;
   modificadoEm(caminho: string): number | null;
+  /** em bytes; null = não existe ou não deu para ler */
+  tamanho(caminho: string): number | null;
   gravar(caminho: string, texto: string): void;
   anexar(caminho: string, texto: string): void;
   apagar(caminho: string): void;

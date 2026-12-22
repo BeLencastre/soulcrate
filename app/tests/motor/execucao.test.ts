@@ -332,6 +332,35 @@ describe('executarLote: buscas vazias e a busca de teste', () => {
 });
 
 describe('executarLote: downloads', () => {
+  it.each([
+    ['ainda não apareceu', false],
+    ['está pela metade', true],
+  ])('o slskd diz que concluiu e o arquivo %s: espera e importa', async (_, apareceAosPoucos) => {
+    const mundo = new Mundo([HORA]);
+    mundo.slskd.responder = () => [resposta('ana', [daVendex()])];
+    mundo.slskd.demoraParaMover = 14_000;
+    mundo.slskd.apareceAosPoucos = apareceAosPoucos;
+    const comecou = mundo.relogio.agora();
+
+    expect(await mundo.rodar()).toBe(0);
+
+    expect(mundo.status()).toEqual({ [HORA]: 'IMPORTADA' });
+    expect(mundo.relogio.agora() - comecou).toBeGreaterThanOrEqual(14_000);
+    expect(mundo.beets.importacoes).toHaveLength(1);
+  });
+
+  it('se o arquivo nunca chega, desiste depois de um tempo e diz onde procurou', async () => {
+    const mundo = new Mundo([HORA]);
+    mundo.slskd.responder = () => [resposta('ana', [daVendex()])];
+    mundo.slskd.demoraParaMover = Number.POSITIVE_INFINITY;
+
+    expect(await mundo.rodar()).toBe(0);
+
+    expect(mundo.status()).toEqual({ [HORA]: 'BAIXADA' });
+    expect(mundo.resultado().join()).toContain('o arquivo nao foi localizado em');
+    expect(mundo.beets.importacoes).toEqual([]);
+  });
+
   it('quando o download falha, cancela e troca de usuário', async () => {
     const mundo = new Mundo([HORA]);
     comDoisUsuarios(mundo);

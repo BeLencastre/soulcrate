@@ -81,6 +81,11 @@ export class DiscoFalso implements Disco {
     return this.itens.get(resolve(caminho))?.modificadoEm ?? null;
   }
 
+  tamanho(caminho: string): number | null {
+    const texto = this.itens.get(resolve(caminho))?.texto;
+    return texto === undefined ? null : Buffer.byteLength(texto);
+  }
+
   gravar(caminho: string, texto: string): void {
     this.itens.set(resolve(caminho), { texto, modificadoEm: this.relogio.agora() });
   }
@@ -124,6 +129,7 @@ interface Download {
   arquivo: string;
   estado: string;
   quando: number;
+  concluidoEm?: number;
 }
 
 export class SlskdFalso implements Slskd {
@@ -137,6 +143,10 @@ export class SlskdFalso implements Slskd {
   responder: (texto: string) => Resposta[] = () => [];
   /** o estado da transferência de um usuário; '' = ela não aparece na fila */
   estadoDoDownload: (usuario: string) => string = () => 'Completed, Succeeded';
+  /** quanto o slskd leva, depois do "Succeeded", para o arquivo estar inteiro em downloads/ */
+  demoraParaMover = 0;
+  /** enquanto move, o destino já existe, pela metade (cópia entre os volumes do Docker) */
+  apareceAosPoucos = false;
   erroDaAplicacao: ErroDoSlskd | null = null;
   erroDaBusca: (texto: string) => ErroDoSlskd | null = () => null;
   erroDoDownload: (usuario: string) => ErroDoSlskd | null = () => null;
@@ -195,11 +205,15 @@ export class SlskdFalso implements Slskd {
       if (!d.estado) continue;
       if (/succeeded/i.test(d.estado)) {
         const [pasta = '', nome = ''] = d.arquivo.split('\\').slice(-2);
-        this.disco.gravar(naPasta('downloads', pasta, nome), 'audio');
+        d.concluidoEm ??= this.relogio.agora();
+        const inteiro = this.relogio.agora() - d.concluidoEm >= this.demoraParaMover;
+        if (inteiro || this.apareceAosPoucos) {
+          this.disco.gravar(naPasta('downloads', pasta, nome), inteiro ? 'audio' : 'au');
+        }
       }
       saida.push({
         username: d.usuario,
-        directories: [{ files: [{ id: String(n), filename: d.arquivo, state: d.estado }] }],
+        directories: [{ files: [{ id: String(n), filename: d.arquivo, state: d.estado, size: 'audio'.length }] }],
       });
     }
     return saida;

@@ -9,6 +9,10 @@ import type { Item } from './item';
 
 export const formatoDe = (c: Candidato): Formato => FORMATO_POR_NIVEL[c.nivel] ?? 'FLAC';
 
+// O slskd diz "Succeeded" antes de mover o arquivo de incomplete/ para downloads/. São volumes diferentes
+// no contêiner, então ele copia: o destino demora a aparecer e, por um tempo, aparece pela metade.
+const ESPERA_DO_ARQUIVO_MS = 2 * 60_000;
+
 const chaveDaTransferencia = (usuario: string, arquivo: string): string => `${usuario}|${arquivo}`.toLowerCase();
 
 export async function iniciarDownload(lote: Lote, it: Item): Promise<void> {
@@ -23,6 +27,7 @@ export async function iniciarDownload(lote: Lote, it: Item): Promise<void> {
       it.status = 'baixando';
       it.remoteQueued = false;
       it.activeAt = null;
+      it.concluidoEm = null;
       tela.escrever(`  -> ${it.line}  [${formatoDe(c)} de ${c.usuario}, tentativa ${it.idx + 1}]`, 'cianoEscuro');
       return;
     } catch (e) {
@@ -123,7 +128,10 @@ export async function acompanharDownloads(lote: Lote): Promise<void> {
     const ultimo = it.idx + 1 >= Math.min(it.candidatos.length, p.Tentativas);
     if (/succeeded/i.test(estado)) {
       const arquivo = acharArquivoBaixado(lote, c, it.started);
-      if (!arquivo) {
+      const inteiro = arquivo !== null && (t?.size === undefined || portas.disco.tamanho(arquivo) === t.size);
+      if (!inteiro) {
+        it.concluidoEm ??= portas.relogio.agora();
+        if (portas.relogio.agora() - it.concluidoEm < ESPERA_DO_ARQUIVO_MS) continue;
         finalizar(lote, it, 'baixada', `baixou, mas o arquivo nao foi localizado em ${lote.caminhos.downloads}`);
         continue;
       }

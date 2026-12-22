@@ -50,6 +50,8 @@ export interface Item extends AndamentoDaBusca {
   atual: Candidato | null;
   started: number;
   activeAt: number | null;
+  /** quando o slskd disse que concluiu, enquanto o arquivo ainda não chegou inteiro */
+  concluidoEm: number | null;
   remoteQueued: boolean;
   note: string;
   /** caminho completo do arquivo baixado */
@@ -89,6 +91,7 @@ export function novoItem(line: string, key: string, pedido: Pedido, etapas: Etap
     atual: null,
     started: 0,
     activeAt: null,
+    concluidoEm: null,
     remoteQueued: false,
     note: '',
     local: '',

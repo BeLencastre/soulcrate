@@ -397,6 +397,13 @@ const discoReal = {
       return null;
     }
   },
+  tamanho(caminho) {
+    try {
+      return statSync(caminho).size;
+    } catch {
+      return null;
+    }
+  },
   gravar: (caminho, texto2) => writeFileSync(caminho, texto2, "utf8"),
   anexar: (caminho, texto2) => appendFileSync(caminho, texto2, "utf8"),
   apagar: (caminho) => rmSync(caminho, { force: true }),
@@ -1373,6 +1380,7 @@ function finalizar(lote, it, status, note = "") {
   }
 }
 const formatoDe = (c) => FORMATO_POR_NIVEL[c.nivel] ?? "FLAC";
+const ESPERA_DO_ARQUIVO_MS = 2 * 6e4;
 const chaveDaTransferencia = (usuario, arquivo) => `${usuario}|${arquivo}`.toLowerCase();
 async function iniciarDownload(lote, it) {
   const { slskd, tela, relogio } = lote.portas;
@@ -1386,6 +1394,7 @@ async function iniciarDownload(lote, it) {
       it.status = "baixando";
       it.remoteQueued = false;
       it.activeAt = null;
+      it.concluidoEm = null;
       tela.escrever(`  -> ${it.line}  [${formatoDe(c)} de ${c.usuario}, tentativa ${it.idx + 1}]`, "cianoEscuro");
       return;
     } catch (e) {
@@ -1467,7 +1476,10 @@ async function acompanharDownloads(lote) {
     const ultimo = it.idx + 1 >= Math.min(it.candidatos.length, p.Tentativas);
     if (/succeeded/i.test(estado)) {
       const arquivo = acharArquivoBaixado(lote, c, it.started);
-      if (!arquivo) {
+      const inteiro2 = arquivo !== null && (t?.size === void 0 || portas.disco.tamanho(arquivo) === t.size);
+      if (!inteiro2) {
+        it.concluidoEm ??= portas.relogio.agora();
+        if (portas.relogio.agora() - it.concluidoEm < ESPERA_DO_ARQUIVO_MS) continue;
         finalizar(lote, it, "baixada", `baixou, mas o arquivo nao foi localizado em ${lote.caminhos.downloads}`);
         continue;
       }
@@ -1520,6 +1532,7 @@ function novoItem(line, key, pedido, etapas) {
     atual: null,
     started: 0,
     activeAt: null,
+    concluidoEm: null,
     remoteQueued: false,
     note: "",
     local: "",

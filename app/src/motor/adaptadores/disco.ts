@@ -27,6 +27,13 @@ export const discoReal: Disco = {
       return null;
     }
   },
+  tamanho(caminho) {
+    try {
+      return statSync(caminho).size;
+    } catch {
+      return null;
+    }
+  },
   gravar: (caminho, texto) => writeFileSync(caminho, texto, 'utf8'),
   anexar: (caminho, texto) => appendFileSync(caminho, texto, 'utf8'),
   apagar: (caminho) => rmSync(caminho, { force: true }),
