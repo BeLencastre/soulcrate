@@ -51,7 +51,7 @@ export function CartaoRekordbox({ agora }: { agora: number }) {
   }
 
   return (
-    <Cartao como="section" className="flex flex-col gap-[10px] p-4" data-testid="cartao-rekordbox">
+    <Cartao como="section" className="flex flex-col gap-2.5 p-4" data-testid="cartao-rekordbox">
       <Rotulo>{t.titulo}</Rotulo>
       <span className="text-[13.5px] leading-normal text-texto-medio">{t.explicacao}</span>
       {estado === null ? (

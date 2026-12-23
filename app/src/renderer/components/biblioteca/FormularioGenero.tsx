@@ -12,7 +12,7 @@ import { artistaDaSelecao, useGeneros } from '../../lib/biblioteca';
 import { CartaoErro } from '../CartaoErro';
 import { Botao } from '../ui';
 
-const CLASSE_SELECT = 'w-full rounded-md border border-borda-forte bg-campo px-3 py-2 text-sm';
+const CLASSE_SELECT = 'h-10 w-full rounded-md border border-borda-forte bg-campo px-3 py-2 text-sm';
 
 export function FormularioGenero({
   faixas,
@@ -69,7 +69,7 @@ export function FormularioGenero({
 
   return (
     <div className="flex flex-col gap-4" data-testid="formulario-genero">
-      <Dialog.Title className="m-0 text-xl font-extrabold">{t.titulo}</Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-normal text-texto-claro">
         {unica ? t.umaFaixa(unica.artista, unica.titulo) : t.variasFaixas(faixas.length)} {t.explicacao}
       </Dialog.Description>
@@ -120,15 +120,15 @@ export function FormularioGenero({
             </select>
           </label>
           {artista ? (
-            <label className="flex cursor-pointer items-start gap-[10px] text-sm">
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
               <input
                 type="checkbox"
-                className="mt-[3px] accent-ambar"
+                className="mt-0.75 shrink-0 accent-ambar"
                 checked={paraOArtista}
                 onChange={(e) => setParaOArtista(e.target.checked)}
                 data-testid="genero-para-o-artista"
               />
-              <span className="flex flex-col gap-[2px]">
+              <span className="flex flex-col gap-0.5">
                 <span className="font-bold">{t.paraOArtista(artista)}</span>
                 <span className="text-[12.5px] text-texto-suave">{t.paraOArtistaDica}</span>
               </span>
@@ -178,10 +178,7 @@ export function DialogoGenero({
     <Dialog.Root open={faixas.length > 0} onOpenChange={(aberto) => (aberto ? undefined : aoFechar())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
-          data-testid="dialogo-genero"
-        >
+        <Dialog.Content className="dlg w-[min(520px,calc(100vw-32px))]" data-testid="dialogo-genero">
           {faixas.length > 0 ? <FormularioGenero faixas={faixas} aoFechar={aoFechar} aoMudar={aoMudar} /> : null}
         </Dialog.Content>
       </Dialog.Portal>

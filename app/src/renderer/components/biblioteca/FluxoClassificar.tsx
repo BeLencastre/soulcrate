@@ -46,13 +46,11 @@ function Inicio({
   const comConta = useOrganizacao().data?.contaBeatport ?? false;
   return (
     <div className="flex flex-col gap-4" data-testid="fluxo-inicio">
-      <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-        {t.titulo}
-      </Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
         {t.corpo(semClassificacao, comConta)}
       </Dialog.Description>
-      <ol className="m-0 flex flex-col gap-1 pl-5 text-sm leading-normal text-texto-medio">
+      <ol className="m-0 flex list-decimal flex-col gap-1 pl-5 text-sm leading-normal text-texto-medio">
         {t.passos.map((p) => (
           <li key={p}>{p}</li>
         ))}
@@ -132,9 +130,7 @@ function Revisao({
   const nada = previa?.ok === true && mudancas.length === 0;
   return (
     <div className="flex flex-col gap-4" data-testid="fluxo-revisao">
-      <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-        {t.titulo}
-      </Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
       {previa === null ? (
         <p role="status" className="m-0 text-sm text-texto-suave" data-testid="conferindo">
@@ -161,7 +157,7 @@ function Revisao({
               const f = porId.get(m.id);
               return (
                 <li key={m.id} className="flex items-center gap-3 border-t border-linha px-3 py-2 first:border-t-0">
-                  <span className="flex min-w-0 flex-1 flex-col gap-[2px] text-[13px]">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-[13px]">
                     {f ? (
                       <span className="truncate font-semibold">
                         {f.artista ? `${f.artista} – ` : ''}

@@ -134,7 +134,7 @@ function Conteudo({
       <ul className="m-0 flex list-none flex-col gap-2 p-0" data-testid="parados-lista">
         {parados.map((p) => (
           <li key={p.nome} className="rounded-md border border-borda-fraca bg-painel px-3 py-2 text-[13px]">
-            <span className="font-mono">downloads/{p.nome}</span>
+            <span className="font-mono break-all">downloads/{p.nome}</span>
             <span className="text-texto-suave">
               {' · '}
               {msg.biblioteca.parados.detalhe(p.arquivos, p.total)}
@@ -164,10 +164,10 @@ function Conteudo({
 
   return (
     <div className="flex flex-col gap-4">
-      <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-        {t.titulo}
-      </Dialog.Title>
-      <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
+      <Dialog.Description className="m-0 text-sm leading-[1.55] break-words text-texto-claro">
+        {t.corpo}
+      </Dialog.Description>
 
       {emConferencia ? (
         <p role="status" className="m-0 text-sm text-texto-suave" data-testid="conferindo">
@@ -187,7 +187,7 @@ function Conteudo({
 
       {linhasDaPrevia.length > 0 ? (
         <pre
-          className="m-0 max-h-[200px] overflow-auto rounded-md bg-log p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-texto-claro"
+          className="m-0 max-h-[200px] overflow-auto rounded-md bg-log p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-texto-claro"
           data-testid="previa-manutencao"
         >
           {linhasDaPrevia.join('\n')}
@@ -241,7 +241,7 @@ export function DialogoManutencao({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="dlg w-[min(640px,calc(100vw-32px))] gap-4"
           data-testid="dialogo-manutencao"
           aria-describedby={undefined}
         >

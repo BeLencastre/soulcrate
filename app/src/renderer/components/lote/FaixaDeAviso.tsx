@@ -31,7 +31,7 @@ export function FaixaDeAviso({
     >
       <span
         aria-hidden="true"
-        className={`size-[9px] rounded-[2px] ${pulsa ? 'pulsa' : ''}`}
+        className={`size-[9px] shrink-0 rounded-[2px] ${pulsa ? 'pulsa' : ''}`}
         style={{ background: c.cor }}
       />
       <span className="text-sm font-bold">{titulo}</span>

@@ -87,7 +87,7 @@ function CartaoDoLote() {
 function EstadoDev({ status, resumo }: { status: StackStatus; resumo: ResumoStack }) {
   return (
     <div
-      className="flex flex-col gap-[10px] border-t border-borda-fraca p-3"
+      className="flex flex-col gap-2.5 border-t border-borda-fraca p-3"
       role="status"
       aria-label={`${msg.barraLateral.titulo}: ${msg.barraLateral.resumo(resumo)}`}
     >
@@ -114,7 +114,7 @@ function EstadoDj({ resumo }: { resumo: ResumoStack }) {
   const { titulo, detalhe } = msgDj.barraLateral.estado(resumo);
   return (
     <div
-      className="flex flex-col gap-[6px] border-t border-borda-fraca p-3"
+      className="flex flex-col gap-1.5 border-t border-borda-fraca p-3"
       role="status"
       aria-label={`${titulo}: ${detalhe}`}
     >
@@ -133,15 +133,15 @@ export function BarraLateral() {
   const dj = useModoDj();
 
   return (
-    <aside className="flex h-full w-[232px] shrink-0 flex-col gap-[26px] overflow-y-auto border-r border-borda-fraca bg-painel px-[14px] pt-[22px] pb-6">
-      <div className="flex items-center gap-[10px] px-2 py-1">
+    <aside className="flex h-full w-[232px] shrink-0 flex-col gap-6.5 overflow-y-auto border-r border-borda-fraca bg-painel px-3.5 pt-5.5 pb-6 [@media(max-height:660px)]:gap-4 [@media(max-height:660px)]:pt-3.5 [@media(max-height:660px)]:pb-3">
+      <div className="flex items-center gap-2.5 px-2 py-1">
         <Logo />
         <span className="text-[17px] font-extrabold tracking-[0.06em]" style={{ fontStretch: '125%' }}>
           SOULCRATE
         </span>
       </div>
 
-      <nav aria-label={msg.nav.principal} className="flex flex-col gap-[2px]">
+      <nav aria-label={msg.nav.principal} className="flex flex-col gap-0.5">
         {ITENS.map(({ rota, rotulo, Icone, fim }) => (
           <NavLink
             key={rota}

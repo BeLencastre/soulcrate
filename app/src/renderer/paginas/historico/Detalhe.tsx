@@ -19,7 +19,7 @@ import { Carregando, ErroDeLeitura, SemPasta, useSemPasta } from '../../componen
 import { DialogoReprocessar } from '../../components/historico/DialogoReprocessar';
 import { IconeArquivo, IconePasta, IconeVoltarPagina } from '../../components/icones';
 import { TabelaVirtual } from '../../components/TabelaVirtual';
-import { Botao, Cartao, Chip, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, Chip, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAgora } from '../../lib/estado';
 import { opcoesComoTexto, rotuloDoFim, semExtensao, useDetalheDaExecucao } from '../../lib/historico';
@@ -27,8 +27,15 @@ import { corDoEstado, erroDoMotivo, formatarDuracao } from '../../lib/lote-paine
 import { useExecucao } from '../../lib/lote-store';
 import { useModoDj } from '../../lib/modo';
 
-const COLUNAS = 'minmax(215px,1fr) minmax(200px,1.8fr) minmax(230px,2fr) 140px';
+const COLUNAS = 'minmax(188px,1fr) minmax(130px,1.6fr) minmax(158px,2fr) 140px';
 const STATUS_COM_ARQUIVO = new Set(['importada', 'baixada', 'ja na biblioteca', 'ja feita']);
+
+/** O cabeçalho de "Ações", alinhado à direita como os botões da coluna. */
+const colunaDasAcoes = (rotulo: string) => (
+  <span key="acoes" className="block pr-4 text-right">
+    {rotulo}
+  </span>
+);
 
 function Cartoes({ d, dj }: { d: ExecucaoDetalhe; dj: boolean }) {
   const t = msg.historico.detalhe.cartoes;
@@ -59,9 +66,9 @@ function Cartoes({ d, dj }: { d: ExecucaoDetalhe; dj: boolean }) {
       cor: 'var(--color-texto-claro)',
     });
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[10px]">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
       {itens.map((i) => (
-        <Cartao key={i.id} className="flex flex-col gap-[6px] p-4" data-cartao={i.id}>
+        <Cartao key={i.id} className="flex flex-col gap-1.5 p-4" data-cartao={i.id}>
           <Rotulo>{i.rotulo}</Rotulo>
           <span className="font-mono text-[30px] font-bold" style={{ color: i.cor }} data-valor={i.id}>
             {i.valor}
@@ -111,7 +118,7 @@ function TabelaDasFaixas({
         <label className="relative ml-auto min-w-[180px] flex-[0_1_240px]">
           <span className="sr-only">{msg.lote.execucao.buscarRotulo}</span>
           <input
-            className="inp !h-9 !text-[13px]"
+            className="inp !h-[34px] !text-[13px]"
             value={busca}
             placeholder={msg.lote.execucao.buscar}
             onChange={(e) => setBusca(e.target.value)}
@@ -124,13 +131,13 @@ function TabelaDasFaixas({
         colunas={COLUNAS}
         cabecalho={
           dj
-            ? [tdj.colunas.status, tdj.colunas.faixa, tdj.colunas.onde, tdj.colunas.acoes]
-            : [c.status, c.faixa, c.arquivo, c.acoes]
+            ? [tdj.colunas.status, tdj.colunas.faixa, tdj.colunas.onde, colunaDasAcoes(tdj.colunas.acoes)]
+            : [c.status, c.faixa, c.arquivo, colunaDasAcoes(c.acoes)]
         }
         linhas={visiveis}
         alturaLinha={56}
         alturaMax={560}
-        larguraMinima={800}
+        larguraMinima={616}
         chave={(f) => f.key}
         vazio={t.tabelaVazia}
         testId="tabela-faixas"
@@ -138,7 +145,7 @@ function TabelaDasFaixas({
           <Chip key="s" cor={f.corStatus}>
             {f.rotuloStatus}
           </Chip>,
-          <span key="f" className="flex min-w-0 flex-col gap-[3px]">
+          <span key="f" className="flex min-w-0 flex-col gap-0.75">
             <span className="truncate" title={f.linha}>
               {f.artista ? (
                 <>
@@ -156,7 +163,7 @@ function TabelaDasFaixas({
             ) : null}
           </span>,
           dj ? (
-            <span key="a" className="flex min-w-0 flex-col gap-[2px] text-[13px] text-texto-claro">
+            <span key="a" className="flex min-w-0 flex-col gap-0.5 text-[13px] text-texto-claro">
               {f.arquivo ? (
                 <>
                   <span>{f.arquivo.onde === 'downloads' ? tdj.onde.downloads : tdj.onde.biblioteca}</span>
@@ -171,14 +178,16 @@ function TabelaDasFaixas({
               )}
             </span>
           ) : (
-            <span key="a" className="flex min-w-0 flex-col gap-[2px] font-mono text-xs text-texto-suave">
+            <span key="a" className="flex min-w-0 flex-col gap-0.5 font-mono text-xs text-texto-suave">
               {f.arquivo ? (
                 <>
                   <span className="truncate" title={f.arquivo.caminho}>
                     {f.arquivo.caminho}
                   </span>
                   {f.arquivo.onde === 'downloads' ? (
-                    <span className="truncate font-sans text-[11px] text-texto-mudo">{t.emDownloads}</span>
+                    <span className="truncate font-sans text-[11px] text-texto-mudo" title={t.emDownloads}>
+                      {t.emDownloads}
+                    </span>
                   ) : null}
                 </>
               ) : STATUS_COM_ARQUIVO.has(f.status) ? (
@@ -238,26 +247,26 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
   const nTentar = d.retentativa?.faixas ?? 0;
 
   return (
-    <div className="flex flex-col gap-[22px]">
+    <div className="flex flex-col gap-5.5">
       <Link
         to="/historico"
-        className="inline-flex items-center gap-[6px] self-start text-[13px] font-semibold text-texto-suave no-underline hover:text-texto"
+        className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-texto-suave no-underline hover:text-texto"
       >
         <IconeVoltarPagina tamanho={14} />
         {dj ? tdj.voltar : t.voltar}
       </Link>
 
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <Rotulo data-testid="rotulo-execucao">
             {dj
               ? tdj.rotulo(`${rotuloDoDia(r.inicio, agora)}, ${rotuloDaHora(r.inicio)}`, duracao)
               : t.rotulo(r.id, rotuloDoMomento(r.inicio, agora), duracao)}
           </Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className={`m-0 text-[28px] font-bold ${dj ? '' : 'font-mono'}`} data-testid="nome-da-lista">
+            <TituloDaLista mono={!dj}>
               {r.lista ? (dj ? semExtensao(r.lista) : r.lista) : t.listaDesconhecida}
-            </h1>
+            </TituloDaLista>
             <span data-testid="fim-da-execucao" data-fim={r.fim}>
               <Chip cor={corDoEstado(r.fim)}>{dj ? msgDj.estadoDoDownload[r.fim] : rotuloDoFim(r.fim)}</Chip>
             </span>
@@ -324,8 +333,8 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
         </Cartao>
 
         {dj ? null : (
-          <aside className="flex flex-[1_1_280px] flex-col gap-4">
-            <Cartao como="section" className="flex flex-col gap-1 px-2 py-[14px]" data-testid="relatorios">
+          <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
+            <Cartao como="section" className="flex flex-col gap-1 px-2 py-3.5" data-testid="relatorios">
               <Rotulo className="px-3 pb-2">{t.relatorios}</Rotulo>
               {d.arquivos.length === 0 ? (
                 <p className="m-0 px-3 text-[13px] text-texto-suave">{t.relatoriosVazio}</p>
@@ -336,7 +345,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                     <button
                       key={a.tipo}
                       type="button"
-                      className="flex w-full cursor-pointer items-center gap-[10px] rounded-md border-0 bg-transparent px-3 py-[10px] text-left text-texto hover:bg-campo hover:text-white"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-texto hover:bg-campo hover:text-white"
                       aria-label={t.abrirArquivo(a.nome)}
                       data-arquivo={a.tipo}
                       onClick={() =>
@@ -349,8 +358,10 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                       <span className="text-texto-mudo">
                         <IconeArquivo />
                       </span>
-                      <span className="flex min-w-0 flex-col gap-[2px]">
-                        <span className="truncate font-mono text-[12.5px]">{a.nome}</span>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate font-mono text-[12.5px]" title={a.nome}>
+                          {a.nome}
+                        </span>
                         <span className="text-xs text-texto-mudo">
                           {typeof desc === 'function' ? desc(a.tipo === 'nao-baixadas' ? nTentar || null : null) : desc}
                         </span>
@@ -360,7 +371,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                 })
               )}
             </Cartao>
-            <Cartao como="section" className="flex flex-col gap-[10px] p-4">
+            <Cartao como="section" className="flex flex-col gap-2.5 p-4">
               <Rotulo>{t.opcoesUsadas}</Rotulo>
               {d.opcoes === null ? (
                 <span className="text-[13px] text-texto-suave" data-testid="opcoes-usadas">
@@ -403,13 +414,13 @@ export function DetalheDaExecucao() {
     const t = msg.historico.detalhe.naoExiste;
     return (
       <div className="flex flex-col gap-5">
-        <Link to="/historico" className="inline-flex items-center gap-[6px] self-start text-[13px] font-semibold">
+        <Link to="/historico" className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold">
           <IconeVoltarPagina tamanho={14} />
           {dj ? msgDj.historico.detalhe.voltar : msg.historico.detalhe.voltar}
         </Link>
         <Cartao
           borda="vazio"
-          className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]"
+          className="flex max-w-[520px] flex-col items-start gap-3 p-5.5"
           data-testid="execucao-inexistente"
         >
           <h2 className="m-0 text-lg font-extrabold">{t.titulo}</h2>

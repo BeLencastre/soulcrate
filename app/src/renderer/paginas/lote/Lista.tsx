@@ -16,14 +16,16 @@ import { DialogoPlaylist, SiglaStreaming } from '../../components/lote/DialogoPl
 import { EtapasDoLote } from '../../components/lote/Etapas';
 import { useIniciarLote } from '../../components/lote/IniciarLote';
 import { TabelaVirtual } from '../../components/TabelaVirtual';
-import { Botao, Cartao, Chip, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, Chip, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { useAgora, useStackStatus } from '../../lib/estado';
 import { avisoDaLinha, COR_DO_MARCADOR, linhaPulada, marcadoresDoEditor } from '../../lib/lote-lista';
 import { dataCurta, haQuanto } from '../../lib/lote-painel';
 import { estaSujo, execucaoRodando, ultimaListaLembrada, useExecucao, useRascunho } from '../../lib/lote-store';
 
 const ALTURA_LINHA_EDITOR = 24;
-const COLUNAS_PREVIA = '44px minmax(80px,1.1fr) minmax(90px,1.4fr) minmax(70px,0.9fr) minmax(150px,1.5fr)';
+/** o espaço da barra de rolagem horizontal do editor, que aparece quando há linha longa */
+const ALTURA_DA_BARRA = 16;
+const COLUNAS_PREVIA = '40px minmax(90px,1.2fr) minmax(110px,1.6fr) minmax(72px,1fr) minmax(112px,1.1fr)';
 
 // ---------------------------------------------------------------- Editor
 
@@ -40,18 +42,18 @@ function EditorDaLista({
 }) {
   const linhas = texto.split('\n').length;
   // o textarea cresce com o texto e quem rola é a caixa: o gutter e o texto nunca saem de alinhamento
-  const altura = Math.max(linhas, 16) * ALTURA_LINHA_EDITOR + 28;
+  const altura = Math.max(linhas, 16) * ALTURA_LINHA_EDITOR + 28 + ALTURA_DA_BARRA;
   return (
     <div className="flex max-h-[560px] flex-1 overflow-auto" data-testid="editor-rolagem">
       <div
         aria-hidden="true"
-        className="w-[52px] shrink-0 self-stretch border-r border-linha-fraca py-[14px] text-right font-mono text-xs leading-6 text-texto-gutter"
+        className="w-[52px] shrink-0 self-stretch border-r border-linha-fraca py-3.5 text-right font-mono text-xs leading-6 text-texto-gutter"
         data-testid="editor-gutter"
       >
         {Array.from({ length: linhas }, (_, i) => {
           const cor = marcadores?.get(i + 1);
           return (
-            <div key={i} className="flex h-6 items-center justify-end gap-[6px] pr-[10px]">
+            <div key={i} className="flex h-6 items-center justify-end gap-1.5 pr-2.5">
               {cor ? (
                 <span
                   className="size-[6px] rounded-[2px]"
@@ -91,7 +93,7 @@ function Previa({ linhas }: { linhas: readonly LinhaAnalise[] }) {
       linhas={linhas}
       alturaLinha={40}
       alturaMax={520}
-      larguraMinima={420}
+      larguraMinima={424}
       chave={(l) => `${l.sourceLine}-${l.key}`}
       vazio={msg.lote.lista.previaVazia}
       testId="previa-lista"
@@ -99,6 +101,9 @@ function Previa({ linhas }: { linhas: readonly LinhaAnalise[] }) {
         const aviso = avisoDaLinha(l);
         const apagada = linhaPulada(l);
         const tom = apagada ? 'text-texto-mudo' : 'text-texto';
+        // aviso comprido quebra em até duas linhas dentro da coluna, em vez de criar rolagem lateral
+        const caixaDoAviso =
+          'flex [&>.st]:h-auto [&>.st]:max-w-full [&>.st]:py-0.5 [&>.st]:leading-tight [&>.st]:whitespace-normal [&>.st]:before:shrink-0';
         return [
           <span key="n" className="font-mono text-texto-apagado">
             {l.sourceLine}
@@ -122,9 +127,11 @@ function Previa({ linhas }: { linhas: readonly LinhaAnalise[] }) {
             {l.duration ? <span className="font-mono text-texto-apagado"> · {formatarDuracao(l.duration)}</span> : null}
           </span>,
           aviso ? (
-            <Chip key="w" cor={aviso.cor}>
-              {aviso.texto}
-            </Chip>
+            <span key="w" className={caixaDoAviso} title={aviso.texto}>
+              <Chip cor={aviso.cor}>
+                <span className="line-clamp-2">{aviso.texto}</span>
+              </Chip>
+            </span>
           ) : null,
         ];
       }}
@@ -174,12 +181,10 @@ function DialogoRecentes({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[80vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="dlg max-h-[80vh] w-[min(520px,calc(100vw-32px))] gap-4 overflow-hidden"
           data-testid="dialogo-recentes"
         >
-          <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
-            {t.titulo}
-          </Dialog.Title>
+          <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
           <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
           <div className="min-h-0 overflow-y-auto">
             <ListaDeRecentes
@@ -203,7 +208,7 @@ function GradeDeStreamings({ aoEscolher }: { aoEscolher(s: StreamingId): void })
   const t = msg.lote.lista.playlist;
   return (
     <div className="flex flex-col gap-3 border-t border-borda-fraca pt-5" data-testid="grade-streamings">
-      <div className="flex flex-wrap items-baseline gap-[10px]">
+      <div className="flex flex-wrap items-baseline gap-2.5">
         <h3 className="m-0 text-[15px] font-extrabold">{t.ouImporte}</h3>
         <span className="text-[13px] text-texto-suave">{t.ouImporteDica}</span>
       </div>
@@ -216,7 +221,7 @@ function GradeDeStreamings({ aoEscolher }: { aoEscolher(s: StreamingId): void })
             onClick={() => aoEscolher(s.id)}
           >
             <SiglaStreaming servico={s.id} />
-            <span className="flex min-w-0 flex-col gap-[2px]">
+            <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-sm font-bold">{s.nome}</span>
               <span className="text-xs text-texto-mudo">{t.peloLink}</span>
             </span>
@@ -236,7 +241,7 @@ function ListaVazia({ aoImportarPlaylist }: { aoImportarPlaylist(s: StreamingId)
   return (
     <div className="flex flex-col gap-6">
       <Cartao borda="vazio" className="flex max-w-[880px] flex-col gap-5 p-6" data-testid="lista-vazia">
-        <div className="flex flex-col items-start gap-[10px]">
+        <div className="flex flex-col items-start gap-2.5">
           <Rotulo>{msg.lote.rotulo}</Rotulo>
           <h2 className="m-0 text-lg font-extrabold">{vazio.titulo}</h2>
           <p className="m-0 max-w-[640px] text-sm leading-normal text-texto-claro">{vazio.corpo}</p>
@@ -367,21 +372,21 @@ export function Lista() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <Rotulo>{msg.lote.rotulo}</Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="m-0 font-mono text-[28px] font-bold" data-testid="nome-da-lista">
-              {lista ? lista.nome : msg.nav.lista}
-            </h1>
+            <TituloDaLista>{lista ? lista.nome : msg.nav.lista}</TituloDaLista>
             {lista ? <EstadoDoSalvamento /> : null}
           </div>
           {origem ? (
             <div
-              className="flex flex-wrap items-center gap-[10px] text-[13px] text-texto-suave"
+              className="flex flex-wrap items-center gap-2.5 text-[13px] text-texto-suave"
               data-testid="origem-lista"
             >
               <Chip cor="neutro">{tp.origem(streamingPorId(origem.servico).nome)}</Chip>
-              <span className="min-w-0 truncate">{origem.nome}</span>
+              <span className="min-w-0 truncate" title={origem.nome}>
+                {origem.nome}
+              </span>
               <Botao
                 pequeno
                 disabled={somenteLeitura || atualizandoPlaylist || salvando}
@@ -467,7 +472,7 @@ export function Lista() {
           {ultimaExecucao !== null && analiseOk ? (
             <div
               role="status"
-              className="flex flex-wrap items-center gap-[14px] rounded-lg border border-borda bg-cartao px-4 py-3"
+              className="flex flex-wrap items-center gap-3.5 rounded-lg border border-borda bg-cartao px-4 py-3"
               data-testid="faixa-retomada"
             >
               <span className="min-w-[320px] flex-1 text-sm leading-normal">
@@ -504,7 +509,7 @@ export function Lista() {
               className="flex flex-col overflow-hidden rounded-lg border border-borda bg-log"
               data-testid="editor"
             >
-              <div className="flex items-center gap-3 border-b border-borda-fraca px-4 py-[10px]">
+              <div className="flex items-center gap-3 border-b border-borda-fraca px-4 py-2.5">
                 <span className="lbl">{t.cabecalhoEditor}</span>
                 <span className="ml-auto font-mono text-xs text-texto-mudo">{t.linhas(texto.split('\n').length)}</span>
               </div>
@@ -514,7 +519,7 @@ export function Lista() {
                 somenteLeitura={somenteLeitura}
                 marcadores={marcadores}
               />
-              <div className="flex items-center gap-[10px] border-t border-dashed border-borda-forte px-4 py-3 text-[13px] text-texto-suave">
+              <div className="flex items-center gap-2.5 border-t border-dashed border-borda-forte px-4 py-3 text-[13px] text-texto-suave">
                 {somenteLeitura ? t.somenteLeitura : origem ? tp.dicaOrigem : t.dica}
               </div>
             </section>
@@ -524,8 +529,8 @@ export function Lista() {
               className="flex flex-col overflow-hidden rounded-lg border border-borda bg-cartao"
               aria-busy={analisando || !fresca}
             >
-              <div className="flex flex-wrap items-center gap-2 border-b border-borda-fraca px-4 py-[10px]">
-                <span className="lbl mr-[6px]">{t.comoVaiLer}</span>
+              <div className="flex flex-wrap items-center gap-2 border-b border-borda-fraca px-4 py-2.5">
+                <span className="lbl mr-1.5">{t.comoVaiLer}</span>
                 {analiseOk ? (
                   <>
                     <Chip cor="verde">{t.paraBaixar(paraBaixar)}</Chip>
@@ -566,7 +571,7 @@ export function Lista() {
             </section>
           </div>
 
-          <div className="sticky bottom-0 -mx-10 mt-1 flex flex-wrap items-center gap-4 border-t border-borda-fraca bg-painel px-10 py-4">
+          <div className="sticky bottom-0 z-20 -mx-10 mt-1 -mb-12 flex flex-wrap items-center gap-4 border-t border-borda-fraca bg-painel px-10 py-4">
             <span className="text-sm" data-testid="rodape-contagem">
               <strong className="font-mono text-base">{paraBaixar}</strong> {t.rodapeFaixas(paraBaixar)}
             </span>

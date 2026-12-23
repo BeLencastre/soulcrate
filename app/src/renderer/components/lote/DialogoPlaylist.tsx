@@ -81,15 +81,15 @@ function EtapaLink({
         if (pode) aoBuscar();
       }}
     >
-      <fieldset className="m-0 flex flex-col gap-[10px] border-0 p-0">
-        <legend className="lbl mb-[10px] p-0">{t().passoStreaming}</legend>
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0">
+        <legend className="lbl mb-2.5 p-0">{t().passoStreaming}</legend>
         <div className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4" data-testid="escolha-streaming">
           {STREAMINGS.map((s) => {
             const ativo = s.id === servico;
             return (
               <label
                 key={s.id}
-                className={`relative flex min-h-[96px] cursor-pointer flex-col items-center gap-2 rounded-lg border px-2 py-[14px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ambar ${
+                className={`relative flex min-h-[96px] cursor-pointer flex-col items-center gap-2 rounded-lg border px-2 py-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ambar ${
                   ativo
                     ? 'border-ambar bg-ambar-selecionado text-texto-forte'
                     : 'border-borda bg-cartao text-texto-claro hover:border-borda-hover'
@@ -126,14 +126,14 @@ function EtapaLink({
           onChange={(e) => aoMudarLink(e.target.value)}
           aria-invalid={erroCampo ? true : undefined}
           aria-describedby={erroCampo ? idErro : idDica}
-          className={`min-h-[44px] rounded-md border bg-campo px-[14px] font-mono text-[13px] text-texto ${
+          className={`min-h-[40px] rounded-md border bg-campo px-3.5 font-mono text-[13px] text-texto ${
             erroCampo ? 'border-led-vermelho' : 'border-borda-forte'
           }`}
           data-testid="link-playlist"
         />
         {erroCampo ? (
           <p id={idErro} role="alert" className="m-0 flex gap-2 text-[13px] leading-normal text-erro-texto">
-            <IconeAlerta className="mt-[2px] shrink-0" />
+            <IconeAlerta className="mt-0.5 shrink-0" />
             {erroCampo}
           </p>
         ) : (
@@ -146,7 +146,7 @@ function EtapaLink({
       {falha ? (
         <div
           role="alert"
-          className="flex flex-col gap-[6px] rounded-lg border border-erro-borda bg-erro-fundo px-4 py-[14px]"
+          className="flex flex-col gap-1.5 rounded-lg border border-erro-borda bg-erro-fundo px-4 py-3.5"
           data-testid="erro-playlist"
         >
           <strong className="text-sm text-erro-texto">{falha.titulo}</strong>
@@ -227,7 +227,7 @@ function EtapaRevisao({
 
   return (
     <form
-      className="flex flex-col gap-[18px]"
+      className="flex flex-col gap-4.5"
       onSubmit={(e) => {
         e.preventDefault();
         void importar();
@@ -251,7 +251,7 @@ function EtapaRevisao({
             {r.semCapa}
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="lbl">{r.rotulo(servico.nome)}</span>
           <Dialog.Title
             className="m-0 truncate text-[22px] font-extrabold"
@@ -325,7 +325,7 @@ function EtapaRevisao({
             </span>
           </div>
         ))}
-        {restantes > 0 ? <div className="px-4 py-[10px] text-[13px] text-texto-mudo">{r.mais(restantes)}</div> : null}
+        {restantes > 0 ? <div className="px-4 py-2.5 text-[13px] text-texto-mudo">{r.mais(restantes)}</div> : null}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -342,10 +342,10 @@ function EtapaRevisao({
             autoComplete="off"
             maxLength={110}
             aria-invalid={nomeValido ? undefined : true}
-            className="min-h-[44px] min-w-0 flex-1 border-0 bg-transparent px-[14px] font-mono text-sm text-texto outline-none"
+            className="min-h-[40px] min-w-0 flex-1 border-0 bg-transparent px-3.5 font-mono text-sm text-texto outline-none"
             data-testid="nome-lista-playlist"
           />
-          <span className="inline-flex items-center border-l border-borda-forte px-[14px] font-mono text-sm text-texto-mudo">
+          <span className="inline-flex items-center border-l border-borda-forte px-3.5 font-mono text-sm text-texto-mudo">
             .txt
           </span>
         </div>
@@ -354,10 +354,10 @@ function EtapaRevisao({
             {r.nomeVazio}
           </p>
         ) : null}
-        <label className="inline-flex min-h-8 cursor-pointer items-start gap-[10px] pt-[6px] text-[13px] leading-normal text-texto-claro">
+        <label className="inline-flex min-h-8 cursor-pointer items-start gap-2.5 pt-1.5 text-[13px] leading-normal text-texto-claro">
           <input
             type="checkbox"
-            className="mt-[2px] size-4 shrink-0 accent-ambar"
+            className="mt-0.5 size-4 shrink-0 accent-ambar"
             checked={lembrar}
             onChange={(e) => setLembrar(e.target.checked)}
             data-testid="lembrar-playlist"
@@ -462,7 +462,7 @@ function FluxoPlaylist({ servicoInicial, aoFechar }: { servicoInicial: Streaming
 
   return (
     <Dialog.Content
-      className={`fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-32px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)] ${
+      className={`dlg max-h-[calc(100vh-32px)] gap-5 ${
         playlist ? 'w-[min(680px,calc(100vw-32px))]' : 'w-[min(600px,calc(100vw-32px))]'
       }`}
       data-testid="dialogo-playlist"
@@ -478,9 +478,7 @@ function FluxoPlaylist({ servicoInicial, aoFechar }: { servicoInicial: Streaming
         <>
           <div className="flex items-start gap-3">
             <div className="flex flex-1 flex-col gap-2">
-              <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
-                {t().titulo}
-              </Dialog.Title>
+              <Dialog.Title className="dlg-titulo">{t().titulo}</Dialog.Title>
               <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
                 {t().corpo}
               </Dialog.Description>

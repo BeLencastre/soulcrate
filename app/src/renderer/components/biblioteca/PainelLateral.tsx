@@ -60,7 +60,7 @@ export function PainelLateral({ paineis }: { paineis: Record<PainelBiblioteca, R
       <div
         role="tablist"
         aria-label={t.rotulo}
-        className="flex gap-[2px] rounded-lg border border-borda bg-hover p-[3px]"
+        className="flex gap-0.5 rounded-lg border border-borda bg-hover p-0.75"
         onKeyDown={teclar}
       >
         {PAINEIS.map((p) => {
@@ -79,7 +79,7 @@ export function PainelLateral({ paineis }: { paineis: Record<PainelBiblioteca, R
               tabIndex={ativo ? 0 : -1}
               data-state={ativo ? 'active' : 'inactive'}
               data-painel={p}
-              className="seg !min-h-[34px] flex-auto justify-center !gap-[5px] !px-[6px] text-[12px] whitespace-nowrap"
+              className="seg !min-h-[34px] flex-auto justify-center !gap-1.25 !px-1.5 text-[12px] whitespace-nowrap"
               onClick={() => abrir(p)}
             >
               {t.abas[p]}

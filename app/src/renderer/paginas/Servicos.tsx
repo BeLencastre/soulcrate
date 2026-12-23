@@ -35,15 +35,15 @@ const COR_LINHA = {
 function CartaoCheck({ check }: { check: HealthCheckResult }) {
   const info = msg.servicos.check[check.id];
   return (
-    <Cartao className="flex flex-col gap-[10px] px-[18px] py-4" data-check={check.id} data-estado={check.estado}>
-      <div className="flex items-center gap-3">
+    <Cartao className="flex flex-col gap-2.5 px-4.5 py-4" data-check={check.id} data-estado={check.estado}>
+      <div className="flex flex-wrap items-center gap-3">
         <Chip cor={COR_CHIP[check.estado]}>{msg.servicos.estadoCheck[check.estado]}</Chip>
-        <h3 className="m-0 text-[15px] font-bold">{info.titulo}</h3>
+        <h3 className="m-0 min-w-0 text-[15px] font-bold break-words">{info.titulo}</h3>
         <span className="ml-auto font-mono text-xs text-texto-mudo">{info.fonte}</span>
       </div>
-      <ul className="m-0 flex list-none flex-wrap gap-x-[18px] gap-y-[6px] p-0">
+      <ul className="m-0 flex list-none flex-wrap gap-x-4.5 gap-y-1.5 p-0">
         {check.itens.map((i, n) => (
-          <li key={n} className="inline-flex items-center gap-[7px] text-[13px] text-texto-claro">
+          <li key={n} className="inline-flex items-center gap-1.75 text-[13px] text-texto-claro">
             <Led cor={COR_ITEM[i.estado]} tamanho={6} />
             {i.texto}
           </li>
@@ -70,18 +70,18 @@ function PainelLogs({ rodando }: { rodando: boolean }) {
     <Tabs.Root
       value={alvo}
       onValueChange={(v) => setAlvo(v as AlvoLog)}
-      className="flex min-h-[600px] flex-col overflow-hidden rounded-lg border border-borda bg-log"
+      className="flex h-[600px] flex-col overflow-hidden rounded-lg border border-borda bg-log"
       aria-label={msg.servicos.logsDosConteineres}
     >
       <div className="flex flex-wrap items-center gap-1 border-b border-borda-fraca px-3">
-        <Tabs.List aria-label={msg.servicos.contêiner} className="flex gap-[2px]">
+        <Tabs.List aria-label={msg.servicos.contêiner} className="flex gap-0.5">
           {ALVOS.map((a) => (
             <Tabs.Trigger key={a} value={a} className="tab">
               {a === 'todos' ? msg.servicos.todos : a}
             </Tabs.Trigger>
           ))}
         </Tabs.List>
-        <div className="ml-auto flex items-center gap-[6px] py-2">
+        <div className="ml-auto flex items-center gap-1.5 py-2">
           <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-texto-suave">
             <input
               type="checkbox"
@@ -108,7 +108,7 @@ function PainelLogs({ rodando }: { rodando: boolean }) {
         aria-label={`${msg.servicos.logsDosConteineres}: ${alvo}`}
         tabIndex={0}
         data-testid="log-do-conteiner"
-        className="flex-1 overflow-auto px-[18px] py-[14px] font-mono text-[12.5px] leading-[1.8] whitespace-pre-wrap text-texto-claro"
+        className="flex-1 overflow-auto px-4.5 py-3.5 font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap text-texto-claro"
       >
         <div className="text-texto-mudo">$ docker compose logs -f --tail 200 {alvo === 'todos' ? '' : alvo}</div>
         {linhas.length === 0 ? <div className="text-texto-apagado">{msg.servicos.semLogs}</div> : null}
@@ -181,7 +181,7 @@ function ServicosDev() {
         }
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] items-start gap-5">
-        <section aria-label={msg.servicos.verificacoes} className="flex flex-col gap-[10px]">
+        <section aria-label={msg.servicos.verificacoes} className="flex flex-col gap-2.5">
           {lista.map((c) => (
             <CartaoCheck key={c.id} check={c} />
           ))}
@@ -196,7 +196,7 @@ function ServicosDev() {
             </Cartao>
           ) : null}
           {!rodando ? (
-            <Cartao borda="vazio" className="flex flex-col items-start gap-3 p-[22px]">
+            <Cartao borda="vazio" className="flex flex-col items-start gap-3 p-5.5">
               <p className="m-0 text-sm leading-normal text-texto-claro">{msg.servicos.semStack}</p>
               <Link className={classeBotao('primario')} to="/">
                 {msg.emBreve.irParaInicio}

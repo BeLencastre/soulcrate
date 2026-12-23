@@ -124,7 +124,7 @@ export function TabelaVirtual<T>({
       aria-rowcount={total + 1}
       tabIndex={0}
       data-testid={testId}
-      className="overflow-auto"
+      className="overflow-auto focus-visible:-outline-offset-2"
       style={{ maxHeight: alturaMax }}
       onScroll={(e) => setRolagem(e.currentTarget.scrollTop)}
     >
@@ -136,7 +136,7 @@ export function TabelaVirtual<T>({
           style={grade}
         >
           {cabecalho.map((c, i) => (
-            <div key={i} role="columnheader" className={`lbl py-[10px] font-medium ${i === 0 ? 'pl-4' : 'px-2'}`}>
+            <div key={i} role="columnheader" className={`lbl py-2.5 font-medium ${i === 0 ? 'pl-4' : 'px-2'}`}>
               {c}
             </div>
           ))}

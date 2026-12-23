@@ -104,16 +104,31 @@ export function CabecalhoPagina({
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-5">
-      <div className="flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-2">
         <Rotulo>{rotulo}</Rotulo>
-        <h1 className="m-0 text-[34px] leading-tight font-extrabold tracking-[-0.01em]" style={{ fontStretch: '112%' }}>
+        <h1
+          className="m-0 text-[34px] leading-tight font-extrabold tracking-[-0.01em] break-words"
+          style={{ fontStretch: '112%' }}
+        >
           {titulo}
         </h1>
         {subtitulo ? (
-          <p className="m-0 max-w-[640px] text-[15px] leading-normal text-texto-suave">{subtitulo}</p>
+          <p className="m-0 max-w-[640px] text-[15px] leading-normal break-words text-texto-suave">{subtitulo}</p>
         ) : null}
       </div>
       {acoes ? <div className="flex flex-wrap gap-2">{acoes}</div> : null}
     </header>
+  );
+}
+
+/** O título das telas de um download: o nome da lista, que pode ser longo e não ter espaços. */
+export function TituloDaLista({ mono = true, children }: { mono?: boolean; children: ReactNode }) {
+  return (
+    <h1
+      className={`m-0 min-w-0 text-[28px] font-bold break-all ${mono ? 'font-mono' : ''}`}
+      data-testid="nome-da-lista"
+    >
+      {children}
+    </h1>
   );
 }

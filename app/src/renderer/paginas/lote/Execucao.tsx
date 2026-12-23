@@ -22,7 +22,7 @@ import { CartaoErro } from '../../components/CartaoErro';
 import { IconeParar } from '../../components/icones';
 import { EtapasDoLote } from '../../components/lote/Etapas';
 import { TabelaVirtual } from '../../components/TabelaVirtual';
-import { Botao, Cartao, Chip, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, Chip, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { seguro } from '../../lib/acoes';
 import { api } from '../../lib/api';
 import { useAgora } from '../../lib/estado';
@@ -90,7 +90,7 @@ function LogBruto({ linhas }: { linhas: readonly string[] }) {
       tabIndex={0}
       aria-label={msg.lote.execucao.log}
       data-testid="log-bruto"
-      className="max-h-[520px] min-h-[320px] overflow-auto bg-terminal px-5 py-4 font-mono text-[12.5px] leading-[1.8] whitespace-pre-wrap"
+      className="max-h-[520px] min-h-[320px] overflow-auto bg-terminal px-5 py-4 font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap"
       onScroll={(e) => {
         const el = e.currentTarget;
         colado.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
@@ -132,7 +132,7 @@ function TabelaDeFaixas({ faixas }: { faixas: readonly FaixaLote[] }) {
         <label className="relative ml-auto min-w-[180px] flex-[0_1_260px]">
           <span className="sr-only">{t.buscarRotulo}</span>
           <input
-            className="inp !h-9 !text-[13px]"
+            className="inp !h-[34px] !text-[13px]"
             value={busca}
             placeholder={t.buscar}
             onChange={(e) => setBusca(e.target.value)}
@@ -147,7 +147,7 @@ function TabelaDeFaixas({ faixas }: { faixas: readonly FaixaLote[] }) {
         linhas={visiveis}
         alturaLinha={44}
         alturaMax={520}
-        larguraMinima={980}
+        larguraMinima={906}
         chave={(f) => f.key}
         vazio={t.tabelaVazia}
         testId="tabela-faixas"
@@ -215,7 +215,7 @@ export function Execucao() {
         <EtapasDoLote />
         <Cartao
           borda="vazio"
-          className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]"
+          className="flex max-w-[520px] flex-col items-start gap-3 p-5.5"
           data-testid="execucao-vazia"
         >
           <Rotulo>{t.vazio.titulo}</Rotulo>
@@ -251,14 +251,12 @@ export function Execucao() {
   }
 
   return (
-    <div className="flex flex-col gap-[18px] pb-4" data-testid="tela-download">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4.5 pb-4" data-testid="tela-download">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div className="flex min-w-0 flex-col gap-2">
           <Rotulo>{t.rotulo(runId)}</Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="m-0 font-mono text-[28px] font-bold" data-testid="nome-da-lista">
-              {nomeDaLista ?? '…'}
-            </h1>
+            <TituloDaLista>{nomeDaLista ?? '…'}</TituloDaLista>
             <span data-testid="estado-do-lote" data-estado={chave}>
               <Chip cor={corDoEstado(chave)}>{msgDj.estadoDoDownload[chave]}</Chip>
             </span>
@@ -298,8 +296,8 @@ export function Execucao() {
       {erro ? <CartaoErro erro={erro} /> : null}
       {faixa ? <FaixaDeAviso {...faixa} /> : null}
 
-      <Cartao como="section" className="flex flex-col gap-[14px] p-5" aria-label={t.progresso}>
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-[10px]">
+      <Cartao como="section" className="@container flex flex-col gap-3.5 p-5" aria-label={t.progresso}>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2.5">
           <span className="font-mono text-[40px] leading-none font-bold" data-testid="progresso-numero">
             {c.concluidas}
             <span className="text-2xl text-texto-apagado">/{total}</span>
@@ -329,7 +327,7 @@ export function Execucao() {
             andamento,
             aguardando: c.aguardando,
           })}
-          className="flex h-[30px] gap-[3px]"
+          className="flex h-[30px] gap-0.75"
           data-testid="barra-progresso"
         >
           {segmentos.map((s, i) => (
@@ -340,15 +338,15 @@ export function Execucao() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(118px,1fr))] gap-2">
+        <div className="grid grid-cols-3 gap-2 @min-[1180px]:grid-cols-9">
           {(Object.keys(COR_DOS_CONTADORES) as (keyof typeof COR_DOS_CONTADORES)[]).map((k) => (
             <div
               key={k}
-              className="flex flex-col gap-[6px] rounded-md border border-linha bg-log px-[14px] py-3"
+              className="flex flex-col gap-1.5 rounded-md border border-linha bg-log px-3.5 py-3"
               data-contador={k}
             >
-              <span className="lbl flex items-center gap-[6px]">
-                <span className="size-[7px] rounded-[2px]" style={{ background: COR_DOS_CONTADORES[k] }} />
+              <span className="lbl flex items-center gap-1.5">
+                <span className="size-[7px] shrink-0 rounded-[2px]" style={{ background: COR_DOS_CONTADORES[k] }} />
                 {t.contadores[k]}
               </span>
               <span className="font-mono text-[22px] font-bold" data-valor={k}>

@@ -40,7 +40,7 @@ function BarraDeResultado({ r }: { r: ExecucaoResumo }) {
     <span
       role="img"
       aria-label={resumoDaLinha(r)}
-      className="flex h-2 gap-[2px] overflow-hidden rounded-[2px] bg-borda-fraca"
+      className="flex h-2 gap-0.5 overflow-hidden rounded-[2px] bg-borda-fraca"
     >
       {partes.map((k) => (
         <span key={k} style={{ flex: `${s[k]} 0 0`, background: COR_SEGMENTO[k] }} />
@@ -54,17 +54,18 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
   const destino = destinoDaExecucao(r, acompanhada);
   return (
     <tr className="row border-t border-linha" data-testid="linha-execucao" data-run={r.id} data-fim={r.fim}>
-      <td className="py-[14px] pr-2 pl-[18px] whitespace-nowrap">
-        <span className="flex flex-col gap-[3px]">
+      <td className="py-3.5 pr-1 pl-4.5 @min-[700px]:pr-2 whitespace-nowrap">
+        <span className="flex flex-col gap-0.75">
           <span className="font-semibold">{rotuloDoDia(r.inicio, agora)}</span>
           <span className="font-mono text-xs text-texto-mudo">{rotuloDaHora(r.inicio)}</span>
         </span>
       </td>
-      <td className="px-2 py-[14px]">
-        <span className="flex flex-col gap-[3px]">
+      <td className="px-1 @min-[700px]:px-2 py-3.5">
+        {/* a largura mínima impede que a quebra do nome esprema a coluna até partir "lista.txt" */}
+        <span className="flex min-w-28 flex-col gap-0.75">
           <Link
             to={destino}
-            className="font-mono font-bold text-texto no-underline hover:text-ambar hover:underline"
+            className="font-mono font-bold break-all text-texto no-underline hover:text-ambar hover:underline"
             title={r.id}
           >
             {r.lista ?? t.semLista}
@@ -72,20 +73,20 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
           <span className="text-xs text-texto-mudo">{t.faixas(r.contagem.total)}</span>
         </span>
       </td>
-      <td className="px-2 py-[14px] font-mono whitespace-nowrap text-texto-claro">
+      <td className="px-1 @min-[700px]:px-2 py-3.5 font-mono whitespace-nowrap text-texto-claro">
         {r.duracaoMs === null ? t.semDuracao : formatarDuracao(r.duracaoMs)}
       </td>
-      <td className="w-[250px] px-2 py-[14px]">
-        <span className="flex flex-col gap-[6px]">
+      <td className="w-[180px] px-1 @min-[700px]:px-2 py-3.5">
+        <span className="flex flex-col gap-1.5">
           <BarraDeResultado r={r} />
           <span className="font-mono text-xs text-texto-suave">{resumoDaLinha(r)}</span>
         </span>
       </td>
-      <td className="px-2 py-[14px]">
+      <td className="px-1 @min-[700px]:px-2 py-3.5">
         <Chip cor={corDoEstado(r.fim)}>{rotuloDoFim(r.fim)}</Chip>
       </td>
-      <td className="py-[14px] pr-[18px] pl-2 text-right whitespace-nowrap">
-        <span className="inline-flex gap-1">
+      <td className="py-3.5 pr-4.5 pl-1 @min-[700px]:pl-2 text-right">
+        <span className="flex flex-wrap justify-end gap-1">
           {r.temFaltas && r.fim !== 'rodando' ? (
             <Link className={classeBotao('padrao', true)} to={`/historico/${r.id}/faltas`}>
               {t.verFaltas}
@@ -115,7 +116,7 @@ export function Historico() {
   const comFaltas = useMemo(() => filtrarExecucoes(todas, 'faltas').length, [todas]);
 
   return (
-    <div className="flex flex-col gap-[22px]">
+    <div className="flex flex-col gap-5.5">
       <CabecalhoPagina
         rotulo={t.rotulo}
         titulo={t.titulo}
@@ -155,7 +156,7 @@ export function Historico() {
       ) : todas.length === 0 ? (
         <Cartao
           borda="vazio"
-          className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]"
+          className="flex max-w-[520px] flex-col items-start gap-3 p-5.5"
           data-testid="historico-vazio"
         >
           <h2 className="m-0 text-lg font-extrabold">{t.vazio.titulo}</h2>
@@ -186,26 +187,26 @@ export function Historico() {
             ))}
           </div>
 
-          <section className="overflow-x-auto rounded-lg border border-borda bg-cartao">
-            <table className="w-full min-w-[900px] border-collapse text-[13.5px]" aria-label={t.tabela}>
+          <section className="@container overflow-x-auto rounded-lg border border-borda bg-cartao">
+            <table className="w-full min-w-[630px] border-collapse text-[13.5px]" aria-label={t.tabela}>
               <thead>
                 <tr className="text-left">
-                  <th scope="col" className="lbl py-3 pr-2 pl-[18px] font-medium">
+                  <th scope="col" className="lbl py-3 pr-1 pl-4.5 @min-[700px]:pr-2 font-medium">
                     {t.colunas.quando}
                   </th>
-                  <th scope="col" className="lbl px-2 py-3 font-medium">
+                  <th scope="col" className="lbl px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.lista}
                   </th>
-                  <th scope="col" className="lbl px-2 py-3 font-medium">
+                  <th scope="col" className="lbl px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.duracao}
                   </th>
-                  <th scope="col" className="lbl w-[250px] px-2 py-3 font-medium">
+                  <th scope="col" className="lbl w-[180px] px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.resultado}
                   </th>
-                  <th scope="col" className="lbl px-2 py-3 font-medium">
+                  <th scope="col" className="lbl px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.fim}
                   </th>
-                  <th scope="col" className="lbl py-3 pr-[18px] pl-2 text-right font-medium">
+                  <th scope="col" className="lbl py-3 pr-4.5 pl-1 @min-[700px]:pl-2 text-right font-medium">
                     {t.colunas.acoes}
                   </th>
                 </tr>

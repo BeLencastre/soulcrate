@@ -211,7 +211,7 @@ export function Assistente() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-fundo text-texto" data-testid="assistente">
-      <header className="flex shrink-0 items-center gap-[14px] border-b border-borda-fraca bg-painel px-8 py-[18px]">
+      <header className="flex shrink-0 items-center gap-3.5 border-b border-borda-fraca bg-painel px-8 py-4.5">
         <Logo />
         <span className="text-base font-extrabold tracking-[0.06em]" style={{ fontStretch: '125%' }}>
           SOULCRATE
@@ -246,7 +246,7 @@ export function Assistente() {
               >
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-[26px] items-center justify-center rounded-[5px] font-mono text-xs font-bold"
+                  className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-[5px] font-mono text-xs font-bold"
                   style={{
                     background: aqui
                       ? 'var(--color-ambar)'
@@ -289,9 +289,9 @@ export function Assistente() {
                 className="flex-1 overflow-y-auto px-12 py-10"
               >
                 <div className="flex max-w-[880px] flex-col gap-7">
-                  <div className="flex flex-col gap-[10px]">
+                  <div className="flex flex-col gap-2.5">
                     <Rotulo>{msg.assistente.rotuloPasso(passo, TOTAL, atual.opcional)}</Rotulo>
-                    <h1 className="m-0 text-[32px] leading-tight font-extrabold" style={{ fontStretch: '112%' }}>
+                    <h1 className="m-0 text-[34px] leading-tight font-extrabold" style={{ fontStretch: '112%' }}>
                       {atual.titulo}
                     </h1>
                     <p className="m-0 text-[15px] leading-[1.55] text-texto-suave">{atual.subtitulo}</p>
@@ -329,7 +329,7 @@ export function Assistente() {
                 </div>
               </div>
 
-              <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-borda-fraca bg-painel px-12 py-[18px]">
+              <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-borda-fraca bg-painel px-12 py-4.5">
                 <div
                   role="img"
                   aria-label={msg.assistente.barraAria(passo, TOTAL)}

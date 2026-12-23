@@ -20,7 +20,7 @@ export function AlternadorDeModo() {
       <span aria-hidden="true" className="lbl !text-[10.5px]">
         {t.rotulo}
       </span>
-      <div className="grid grid-cols-2 gap-[2px] rounded-lg border border-borda bg-fundo p-[3px]">
+      <div className="grid grid-cols-2 gap-0.5 rounded-lg border border-borda bg-fundo p-0.75">
         {ORDEM.map((m) => {
           const Icone = ICONE[m];
           const ativo = m === modo;
@@ -28,7 +28,7 @@ export function AlternadorDeModo() {
             <button
               key={m}
               type="button"
-              className="seg !min-h-9 justify-center !gap-[7px] !px-2 !text-[13px]"
+              className="seg !min-h-9 justify-center !gap-1.75 !px-2 !text-[13px]"
               aria-pressed={ativo}
               aria-keyshortcuts="Control+Shift+D"
               title={ativo ? t.tituloAtivo(t.nome[m]) : t.titulo(t.nome[m])}
@@ -54,7 +54,7 @@ export function SaidaParaModoDev() {
   return (
     <section
       aria-label={t.rotulo}
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-borda-forte bg-fundo px-4 py-[14px]"
+      className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-borda-forte bg-fundo px-4 py-3.5"
       data-testid="saida-para-dev"
     >
       <span className="min-w-[240px] flex-1 text-[13.5px] leading-normal text-texto-suave">{t.texto}</span>
@@ -99,7 +99,7 @@ export function EscolhaDoModo({
               onChange={() => aoMudar(m)}
             />
             <span className="flex flex-col gap-2">
-              <span className="flex flex-wrap items-center gap-[10px]">
+              <span className="flex flex-wrap items-center gap-2.5">
                 <Icone tamanho={18} style={m === 'dj' ? { color: 'var(--color-ambar)' } : undefined} />
                 <span className="text-base font-bold">{textos[m].titulo}</span>
                 {recomendado === m ? <span className="dif">{msg.modo.assistente.recomendado}</span> : null}

@@ -28,7 +28,7 @@ export function CartaoCompartilhamento({ slskdNoAr }: { slskdNoAr: boolean }) {
   }
 
   return (
-    <Cartao como="section" className="flex flex-col gap-[10px] p-4" data-testid="cartao-compartilhamento">
+    <Cartao como="section" className="flex flex-col gap-2.5 p-4" data-testid="cartao-compartilhamento">
       <Rotulo>{t.titulo}</Rotulo>
       {!slskdNoAr ? (
         <span className="text-[12.5px] leading-normal text-texto-suave">{t.stackFora}</span>

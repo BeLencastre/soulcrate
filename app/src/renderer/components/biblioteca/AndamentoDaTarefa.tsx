@@ -18,7 +18,7 @@ function Saida({ linhas, vivo }: { linhas: readonly string[]; vivo: boolean }) {
     <pre
       ref={ref}
       aria-label={msg.biblioteca.dialogo.saida}
-      className="m-0 max-h-[220px] overflow-auto rounded-md bg-log p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-texto-claro"
+      className="m-0 max-h-[220px] overflow-auto rounded-md bg-log p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-texto-claro"
       data-testid="saida-manutencao"
     >
       {linhas.join('\n')}
@@ -62,7 +62,7 @@ export function AndamentoDaTarefa({
         <Chip cor={!terminou ? 'azul' : operacao?.erro ? 'vermelho' : 'verde'}>
           {!terminou ? d.rodando : operacao?.erro ? msg.erro.categoria[operacao.erro.codigo] : d.concluido}
         </Chip>
-        <Dialog.Title className="m-0 text-xl font-extrabold">{titulo}</Dialog.Title>
+        <Dialog.Title className="dlg-titulo min-w-0 break-words">{titulo}</Dialog.Title>
       </div>
       {!terminou ? (
         <Dialog.Description className="m-0 text-[13.5px] leading-normal text-texto-suave">

@@ -20,10 +20,10 @@ function PerguntaDoModo({ valor, aoMudar }: { valor: ModoInterface; aoMudar(m: M
   const t = msg.modo.assistente;
   return (
     <fieldset
-      className="m-0 mt-2 flex flex-col gap-[14px] rounded-lg border border-borda bg-painel p-6"
+      className="m-0 mt-2 flex min-w-0 flex-col gap-3.5 rounded-lg border border-borda bg-painel p-6"
       data-testid="pergunta-do-modo"
     >
-      <legend className="float-left flex w-full flex-col gap-[6px] p-0">
+      <legend className="float-left flex w-full flex-col gap-1.5 p-0">
         <span className="text-xl font-extrabold">{t.titulo}</span>
         <span className="text-sm leading-normal text-texto-suave">{t.dica}</span>
       </legend>

@@ -108,7 +108,7 @@ function PassosDeLigar({ passo }: { passo: PassoDeLigar }) {
   const n = numeroDoPasso(passo);
   const texto = t.passo(n, PASSOS_DE_LIGAR.length, t.passos[passo]);
   return (
-    <div className="flex flex-col gap-[10px]" data-testid="passos-de-ligar" data-passo={passo}>
+    <div className="flex flex-col gap-2.5" data-testid="passos-de-ligar" data-passo={passo}>
       <div aria-hidden="true" className="flex h-[6px] max-w-[420px] gap-1">
         {PASSOS_DE_LIGAR.map((p, i) => (
           <span
@@ -194,7 +194,7 @@ function BarraDoResultado({ r }: { r: ExecucaoResumo }) {
     { n: s.resto, cor: 'var(--color-borda-fraca)' },
   ].filter((p) => p.n > 0);
   return (
-    <div aria-hidden="true" className="flex h-[10px] gap-[3px]">
+    <div aria-hidden="true" className="flex h-[10px] gap-0.75">
       {partes.map((p, i) => (
         <span key={i} className="rounded-[2px]" style={{ flex: `${p.n} 0 0`, background: p.cor }} />
       ))}
@@ -216,12 +216,12 @@ function UltimoDownload() {
   if (rodando) {
     const total = estado.total || estado.faixas.length;
     return (
-      <Cartao como="section" borda="azul" className="flex flex-col gap-[14px] p-6" aria-label={u.rotulo}>
+      <Cartao como="section" borda="azul" className="flex flex-col gap-3.5 p-6" aria-label={u.rotulo}>
         <div className="flex items-center justify-between gap-3">
           <Rotulo>{u.rotulo}</Rotulo>
           <Chip cor="azul">{u.baixando}</Chip>
         </div>
-        <span className="text-xl font-extrabold" style={{ fontStretch: '112%' }}>
+        <span className="min-w-0 text-xl font-extrabold break-words" style={{ fontStretch: '112%' }}>
           {semExtensao(estado.inicio?.list ?? resumo?.lista ?? '…')}
         </span>
         <p className="m-0 text-sm leading-normal text-texto-medio">{u.progresso(estado.contagem.concluidas, total)}</p>
@@ -249,13 +249,13 @@ function UltimoDownload() {
   const origem = origemDaTentativa(ultima, execucoes.data ?? []);
   const chegaram = u.chegaram(c.ok + c.atencao, c.total);
   return (
-    <Cartao como="section" className="flex flex-col gap-[14px] p-6" aria-label={u.rotulo} data-testid="ultimo-download">
+    <Cartao como="section" className="flex flex-col gap-3.5 p-6" aria-label={u.rotulo} data-testid="ultimo-download">
       <div className="flex items-center justify-between gap-3">
         <Rotulo>{u.rotulo}</Rotulo>
         <Chip cor={corDoEstado(ultima.fim)}>{msgDj.estadoDoDownload[ultima.fim]}</Chip>
       </div>
-      <div className="flex flex-wrap items-baseline gap-[10px]">
-        <span className="text-xl font-extrabold" style={{ fontStretch: '112%' }}>
+      <div className="flex flex-wrap items-baseline gap-2.5">
+        <span className="min-w-0 text-xl font-extrabold break-words" style={{ fontStretch: '112%' }}>
           {semExtensao(origem?.lista ?? ultima.lista ?? msg.historico.semLista)}
         </span>
         <span className="text-[13px] text-texto-suave">{rotuloDoMomento(ultima.inicio, agora)}</span>
@@ -298,7 +298,7 @@ function SuaBiblioteca({ status }: { status: StackStatus }) {
     : [];
 
   return (
-    <Cartao como="section" className="flex flex-col gap-[14px] p-6" aria-label={b.rotulo} data-testid="sua-biblioteca">
+    <Cartao como="section" className="flex flex-col gap-3.5 p-6" aria-label={b.rotulo} data-testid="sua-biblioteca">
       <Rotulo>{b.rotulo}</Rotulo>
       {!soulbeetNoAr ? (
         <p className="m-0 text-sm leading-normal text-texto-suave">{b.desligado}</p>

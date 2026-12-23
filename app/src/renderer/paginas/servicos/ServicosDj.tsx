@@ -49,7 +49,7 @@ function CartaoDj({
     <Cartao
       como="section"
       borda={atencao ? 'aviso' : 'normal'}
-      className="flex flex-col gap-[10px] px-[22px] py-5"
+      className="flex flex-col gap-2.5 px-5.5 py-5"
       aria-labelledby={`cartao-${cartao.id}`}
       data-cartao={cartao.id}
       data-estado={cartao.estado}
@@ -189,7 +189,7 @@ export function ServicosDj() {
       />
 
       {!rodando ? (
-        <Cartao borda="vazio" className="flex flex-col items-start gap-3 p-[22px]">
+        <Cartao borda="vazio" className="flex flex-col items-start gap-3 p-5.5">
           <p className="m-0 text-sm leading-normal text-texto-claro">{t.desligado}</p>
           <Link className={classeBotao('primario')} to="/">
             {t.irParaInicio}

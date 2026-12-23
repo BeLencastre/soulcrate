@@ -6,6 +6,16 @@ O **app desktop** e a **stack** (Docker Compose, scripts e configuração do bee
 
 ## Não lançado
 
+### Mudado
+
+- **Refinamento visual do app** ([ADR 0010](docs/adr/0010-refinamento-visual-do-app.md)): campos e botões têm a mesma altura, os diálogos têm o mesmo padrão, e os contadores do download viram uma grade de três por três quando não cabem numa linha só.
+
+### Corrigido
+
+- **Nada fica escondido ou vaza nos tamanhos padrão e mínimo da janela:** as ações da **Biblioteca** e do **Histórico** ficam à vista sem rolagem lateral, o cartão dos serviços no **Início** não vaza, a barra lateral cabe em telas baixas e o menu das **Configurações** fica ao lado do conteúdo.
+- Nomes de lista, caminhos e endereços longos quebram a linha em vez de estourar ou serem cortados.
+- O diálogo de remover faixas não passa mais do fim da janela, e o log de **Serviços** rola dentro do próprio painel.
+
 ## App 1.5.0 (2026-12-22)
 
 Traz a lista fechada de gêneros, a escolha do gênero pelo DJ ([ADR 0008](docs/adr/0008-lista-fechada-de-generos-e-subgeneros.md)), o motor do download em lote em TypeScript ([ADR 0009](docs/adr/README.md)) e a stack 1.7.0.
