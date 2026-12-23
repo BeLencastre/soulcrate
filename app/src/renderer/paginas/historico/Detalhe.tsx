@@ -27,8 +27,15 @@ import { corDoEstado, erroDoMotivo, formatarDuracao } from '../../lib/lote-paine
 import { useExecucao } from '../../lib/lote-store';
 import { useModoDj } from '../../lib/modo';
 
-const COLUNAS = 'minmax(215px,1fr) minmax(200px,1.8fr) minmax(230px,2fr) 140px';
+const COLUNAS = 'minmax(188px,1fr) minmax(130px,1.6fr) minmax(158px,2fr) 140px';
 const STATUS_COM_ARQUIVO = new Set(['importada', 'baixada', 'ja na biblioteca', 'ja feita']);
+
+/** O cabeçalho de "Ações", alinhado à direita como os botões da coluna. */
+const colunaDasAcoes = (rotulo: string) => (
+  <span key="acoes" className="block pr-4 text-right">
+    {rotulo}
+  </span>
+);
 
 function Cartoes({ d, dj }: { d: ExecucaoDetalhe; dj: boolean }) {
   const t = msg.historico.detalhe.cartoes;
@@ -111,7 +118,7 @@ function TabelaDasFaixas({
         <label className="relative ml-auto min-w-[180px] flex-[0_1_240px]">
           <span className="sr-only">{msg.lote.execucao.buscarRotulo}</span>
           <input
-            className="inp !h-9 !text-[13px]"
+            className="inp !h-[34px] !text-[13px]"
             value={busca}
             placeholder={msg.lote.execucao.buscar}
             onChange={(e) => setBusca(e.target.value)}
@@ -124,13 +131,13 @@ function TabelaDasFaixas({
         colunas={COLUNAS}
         cabecalho={
           dj
-            ? [tdj.colunas.status, tdj.colunas.faixa, tdj.colunas.onde, tdj.colunas.acoes]
-            : [c.status, c.faixa, c.arquivo, c.acoes]
+            ? [tdj.colunas.status, tdj.colunas.faixa, tdj.colunas.onde, colunaDasAcoes(tdj.colunas.acoes)]
+            : [c.status, c.faixa, c.arquivo, colunaDasAcoes(c.acoes)]
         }
         linhas={visiveis}
         alturaLinha={56}
         alturaMax={560}
-        larguraMinima={800}
+        larguraMinima={616}
         chave={(f) => f.key}
         vazio={t.tabelaVazia}
         testId="tabela-faixas"
@@ -248,14 +255,17 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
       </Link>
 
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <Rotulo data-testid="rotulo-execucao">
             {dj
               ? tdj.rotulo(`${rotuloDoDia(r.inicio, agora)}, ${rotuloDaHora(r.inicio)}`, duracao)
               : t.rotulo(r.id, rotuloDoMomento(r.inicio, agora), duracao)}
           </Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className={`m-0 text-[28px] font-bold ${dj ? '' : 'font-mono'}`} data-testid="nome-da-lista">
+            <h1
+              className={`m-0 min-w-0 text-[28px] font-bold break-all ${dj ? '' : 'font-mono'}`}
+              data-testid="nome-da-lista"
+            >
               {r.lista ? (dj ? semExtensao(r.lista) : r.lista) : t.listaDesconhecida}
             </h1>
             <span data-testid="fim-da-execucao" data-fim={r.fim}>
@@ -324,7 +334,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
         </Cartao>
 
         {dj ? null : (
-          <aside className="flex flex-[1_1_280px] flex-col gap-4">
+          <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
             <Cartao como="section" className="flex flex-col gap-1 px-2 py-[14px]" data-testid="relatorios">
               <Rotulo className="px-3 pb-2">{t.relatorios}</Rotulo>
               {d.arquivos.length === 0 ? (

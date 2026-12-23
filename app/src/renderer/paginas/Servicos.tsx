@@ -36,9 +36,9 @@ function CartaoCheck({ check }: { check: HealthCheckResult }) {
   const info = msg.servicos.check[check.id];
   return (
     <Cartao className="flex flex-col gap-[10px] px-[18px] py-4" data-check={check.id} data-estado={check.estado}>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Chip cor={COR_CHIP[check.estado]}>{msg.servicos.estadoCheck[check.estado]}</Chip>
-        <h3 className="m-0 text-[15px] font-bold">{info.titulo}</h3>
+        <h3 className="m-0 min-w-0 text-[15px] font-bold break-words">{info.titulo}</h3>
         <span className="ml-auto font-mono text-xs text-texto-mudo">{info.fonte}</span>
       </div>
       <ul className="m-0 flex list-none flex-wrap gap-x-[18px] gap-y-[6px] p-0">
@@ -70,7 +70,7 @@ function PainelLogs({ rodando }: { rodando: boolean }) {
     <Tabs.Root
       value={alvo}
       onValueChange={(v) => setAlvo(v as AlvoLog)}
-      className="flex min-h-[600px] flex-col overflow-hidden rounded-lg border border-borda bg-log"
+      className="flex h-[600px] flex-col overflow-hidden rounded-lg border border-borda bg-log"
       aria-label={msg.servicos.logsDosConteineres}
     >
       <div className="flex flex-wrap items-center gap-1 border-b border-borda-fraca px-3">
@@ -108,7 +108,7 @@ function PainelLogs({ rodando }: { rodando: boolean }) {
         aria-label={`${msg.servicos.logsDosConteineres}: ${alvo}`}
         tabIndex={0}
         data-testid="log-do-conteiner"
-        className="flex-1 overflow-auto px-[18px] py-[14px] font-mono text-[12.5px] leading-[1.8] whitespace-pre-wrap text-texto-claro"
+        className="flex-1 overflow-auto px-[18px] py-[14px] font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap text-texto-claro"
       >
         <div className="text-texto-mudo">$ docker compose logs -f --tail 200 {alvo === 'todos' ? '' : alvo}</div>
         {linhas.length === 0 ? <div className="text-texto-apagado">{msg.servicos.semLogs}</div> : null}

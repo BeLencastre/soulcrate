@@ -52,7 +52,7 @@ function Inicio({
       <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
         {t.corpo(semClassificacao, comConta)}
       </Dialog.Description>
-      <ol className="m-0 flex flex-col gap-1 pl-5 text-sm leading-normal text-texto-medio">
+      <ol className="m-0 flex list-decimal flex-col gap-1 pl-5 text-sm leading-normal text-texto-medio">
         {t.passos.map((p) => (
           <li key={p}>{p}</li>
         ))}

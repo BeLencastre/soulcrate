@@ -203,7 +203,7 @@ export function Configuracoes() {
 
   if (!dir) {
     return (
-      <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-6">
         <CabecalhoPagina
           rotulo={msg.configuracoes.rotulo}
           titulo={msg.configuracoes.titulo}
@@ -283,10 +283,10 @@ export function Configuracoes() {
         );
       case 'pastas':
         return (
-          <div className="flex flex-col gap-[22px]">
+          <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <div className="flex items-end gap-2">
-                <div className="fl min-w-0 flex-1">
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="fl min-w-0 flex-[1_1_240px]">
                   <label htmlFor="pasta-do-soulcrate">{msg.configuracoes.pasta}</label>
                   <input
                     id="pasta-do-soulcrate"
@@ -313,7 +313,7 @@ export function Configuracoes() {
         );
       case 'soulseek':
         return (
-          <div className="flex flex-col gap-[22px]">
+          <div className="flex flex-col gap-6">
             {propsSecao ? <SecaoSoulseek {...propsSecao} /> : null}
             <p className="hint m-0">{msg.configuracoes.senhaNuncaMostrada}</p>
           </div>
@@ -329,7 +329,7 @@ export function Configuracoes() {
         ) : null;
       case 'webui':
         return (
-          <div className="flex flex-col gap-[22px]">
+          <div className="flex flex-col gap-6">
             {propsSecao ? <SecaoWebUi {...propsSecao} /> : null}
             <div className="flex flex-col gap-3">
               <CartaoChave
@@ -427,6 +427,7 @@ export function Configuracoes() {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
+            className="shrink-0"
           >
             <path d="M12 3 2 20h20z" />
             <path d="M12 10v4" />
@@ -509,7 +510,7 @@ export function Configuracoes() {
         </nav>
 
         <section
-          className="flex min-w-0 max-w-[760px] flex-[999_1_480px] flex-col gap-6"
+          className="flex min-w-0 max-w-[760px] flex-[999_1_380px] flex-col gap-6"
           aria-label={msg.configuracoes.secoes[secaoAtual]}
         >
           <h2 className="m-0 text-[22px] font-extrabold">{msg.configuracoes.secoes[secaoAtual]}</h2>

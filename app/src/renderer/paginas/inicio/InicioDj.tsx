@@ -221,7 +221,7 @@ function UltimoDownload() {
           <Rotulo>{u.rotulo}</Rotulo>
           <Chip cor="azul">{u.baixando}</Chip>
         </div>
-        <span className="text-xl font-extrabold" style={{ fontStretch: '112%' }}>
+        <span className="min-w-0 text-xl font-extrabold break-words" style={{ fontStretch: '112%' }}>
           {semExtensao(estado.inicio?.list ?? resumo?.lista ?? '…')}
         </span>
         <p className="m-0 text-sm leading-normal text-texto-medio">{u.progresso(estado.contagem.concluidas, total)}</p>
@@ -255,7 +255,7 @@ function UltimoDownload() {
         <Chip cor={corDoEstado(ultima.fim)}>{msgDj.estadoDoDownload[ultima.fim]}</Chip>
       </div>
       <div className="flex flex-wrap items-baseline gap-[10px]">
-        <span className="text-xl font-extrabold" style={{ fontStretch: '112%' }}>
+        <span className="min-w-0 text-xl font-extrabold break-words" style={{ fontStretch: '112%' }}>
           {semExtensao(origem?.lista ?? ultima.lista ?? msg.historico.semLista)}
         </span>
         <span className="text-[13px] text-texto-suave">{rotuloDoMomento(ultima.inicio, agora)}</span>

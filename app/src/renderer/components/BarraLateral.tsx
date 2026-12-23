@@ -133,7 +133,7 @@ export function BarraLateral() {
   const dj = useModoDj();
 
   return (
-    <aside className="flex h-full w-[232px] shrink-0 flex-col gap-[26px] overflow-y-auto border-r border-borda-fraca bg-painel px-[14px] pt-[22px] pb-6">
+    <aside className="flex h-full w-[232px] shrink-0 flex-col gap-[26px] overflow-y-auto border-r border-borda-fraca bg-painel px-[14px] pt-[22px] pb-6 [@media(max-height:660px)]:gap-4 [@media(max-height:660px)]:pt-3.5 [@media(max-height:660px)]:pb-3">
       <div className="flex items-center gap-[10px] px-2 py-1">
         <Logo />
         <span className="text-[17px] font-extrabold tracking-[0.06em]" style={{ fontStretch: '125%' }}>

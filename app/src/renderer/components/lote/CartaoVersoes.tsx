@@ -337,7 +337,7 @@ export function CartaoVersoes({
             <span className="text-[13px] leading-[1.45] text-texto-suave">{t.duracao.desc}</span>
           </span>
           <select
-            className="rounded-md border border-borda-forte bg-campo px-3 py-2 text-sm"
+            className="h-10 rounded-md border border-borda-forte bg-campo px-3 py-2 text-sm"
             value={opcoes.DuracaoMinima}
             onChange={(e) => aoMudar({ DuracaoMinima: Number(e.target.value) })}
             data-testid="duracao-minima"

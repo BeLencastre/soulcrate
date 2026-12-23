@@ -95,7 +95,7 @@ function Numero({
   const nome = dj ? item.titulo.toLowerCase() : item.titulo;
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-linha py-[14px]" data-opcao={id}>
-      <span className="flex min-w-[220px] flex-1 flex-col gap-[3px]">
+      <span className="flex min-w-[150px] flex-1 flex-col gap-[3px]">
         <span className="flex flex-wrap items-center gap-[10px]">
           <span className="text-[15px] font-bold">{item.titulo}</span>
           {mudou && !dj ? <span className="dif">{tDev.padrao(String(l.padrao))}</span> : null}
@@ -199,9 +199,9 @@ export function Opcoes() {
 
   return (
     <div className="flex flex-col gap-5 pb-4" data-testid="ajustes" data-modo={dj ? 'dj' : 'dev'}>
-      <header className="flex flex-col gap-2">
+      <header className="flex min-w-0 flex-col gap-2">
         <Rotulo>{msg.lote.rotulo}</Rotulo>
-        <h1 className="m-0 font-mono text-[28px] font-bold" data-testid="nome-da-lista">
+        <h1 className="m-0 min-w-0 font-mono text-[28px] font-bold break-all" data-testid="nome-da-lista">
           {lista ? lista.nome : msg.nav.lista}
         </h1>
       </header>
@@ -244,7 +244,7 @@ export function Opcoes() {
 
           {qualidade ? (
             <Cartao como="div" className="p-0">
-              <fieldset className="m-0 flex flex-col gap-[14px] border-0 px-6 py-[22px]" data-grupo="qualidade">
+              <fieldset className="m-0 flex min-w-0 flex-col gap-[14px] border-0 px-6 py-[22px]" data-grupo="qualidade">
                 <legend className="float-left mb-1 flex w-full flex-col gap-1 p-0">
                   <span className="text-lg font-extrabold">{grupo('qualidade').nome}</span>
                   <span className="text-[13px] text-texto-suave">{grupo('qualidade').desc}</span>
@@ -322,7 +322,7 @@ export function Opcoes() {
 
         <aside
           aria-label={dj ? tDj.resumo : tDev.resumo}
-          className="flex max-w-full flex-[1_1_300px] flex-col gap-4 rounded-lg border border-borda bg-cartao p-6"
+          className="flex max-w-full min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-lg border border-borda bg-cartao p-6"
         >
           <Rotulo>{dj ? tDj.resumo : tDev.resumo}</Rotulo>
           <Resumo opcoes={opcoes} nomeDaLista={lista?.nome ?? 'lista.txt'} dj={dj} />

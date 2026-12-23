@@ -61,10 +61,11 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
         </span>
       </td>
       <td className="px-2 py-[14px]">
-        <span className="flex flex-col gap-[3px]">
+        {/* a largura mínima impede que a quebra do nome esprema a coluna até partir "lista.txt" */}
+        <span className="flex min-w-[96px] flex-col gap-[3px]">
           <Link
             to={destino}
-            className="font-mono font-bold text-texto no-underline hover:text-ambar hover:underline"
+            className="font-mono font-bold break-all text-texto no-underline hover:text-ambar hover:underline"
             title={r.id}
           >
             {r.lista ?? t.semLista}
@@ -75,7 +76,7 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
       <td className="px-2 py-[14px] font-mono whitespace-nowrap text-texto-claro">
         {r.duracaoMs === null ? t.semDuracao : formatarDuracao(r.duracaoMs)}
       </td>
-      <td className="w-[250px] px-2 py-[14px]">
+      <td className="w-[180px] px-2 py-[14px]">
         <span className="flex flex-col gap-[6px]">
           <BarraDeResultado r={r} />
           <span className="font-mono text-xs text-texto-suave">{resumoDaLinha(r)}</span>
@@ -84,8 +85,8 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
       <td className="px-2 py-[14px]">
         <Chip cor={corDoEstado(r.fim)}>{rotuloDoFim(r.fim)}</Chip>
       </td>
-      <td className="py-[14px] pr-[18px] pl-2 text-right whitespace-nowrap">
-        <span className="inline-flex gap-1">
+      <td className="py-[14px] pr-[18px] pl-2 text-right">
+        <span className="flex flex-wrap justify-end gap-1">
           {r.temFaltas && r.fim !== 'rodando' ? (
             <Link className={classeBotao('padrao', true)} to={`/historico/${r.id}/faltas`}>
               {t.verFaltas}
@@ -187,7 +188,7 @@ export function Historico() {
           </div>
 
           <section className="overflow-x-auto rounded-lg border border-borda bg-cartao">
-            <table className="w-full min-w-[900px] border-collapse text-[13.5px]" aria-label={t.tabela}>
+            <table className="w-full min-w-[630px] border-collapse text-[13.5px]" aria-label={t.tabela}>
               <thead>
                 <tr className="text-left">
                   <th scope="col" className="lbl py-3 pr-2 pl-[18px] font-medium">
@@ -199,7 +200,7 @@ export function Historico() {
                   <th scope="col" className="lbl px-2 py-3 font-medium">
                     {t.colunas.duracao}
                   </th>
-                  <th scope="col" className="lbl w-[250px] px-2 py-3 font-medium">
+                  <th scope="col" className="lbl w-[180px] px-2 py-3 font-medium">
                     {t.colunas.resultado}
                   </th>
                   <th scope="col" className="lbl px-2 py-3 font-medium">

@@ -128,7 +128,7 @@ export function CampoSenha({
 
   if (!aberto) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-borda bg-cartao px-4 py-[14px]">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-borda bg-cartao px-4 py-[14px]">
         <Chip cor="verde">{msg.configuracoes.senhaConfigurada}</Chip>
         <span className="font-semibold">{rotulo}</span>
         <Botao pequeno className="ml-auto" onClick={() => setTrocando(true)}>
@@ -196,7 +196,7 @@ export function CaixaAviso({ titulo, children, acao }: { titulo?: string; childr
       data-caixa-aviso
     >
       {titulo ? <span className="text-sm font-bold text-aviso-titulo">{titulo}</span> : null}
-      <span className="text-[13px] leading-normal text-aviso-texto">{children}</span>
+      <span className="text-[13px] leading-normal break-words text-aviso-texto">{children}</span>
       {acao}
     </div>
   );

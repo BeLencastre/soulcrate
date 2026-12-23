@@ -52,7 +52,7 @@ import {
 import { useAgora, useStackStatus } from '../lib/estado';
 import { useModoDj } from '../lib/modo';
 
-const COLUNAS = '40px minmax(110px,1.1fr) minmax(130px,1.8fr) 56px 76px minmax(164px,1.6fr) 80px 84px';
+const COLUNAS = '40px minmax(80px,1.1fr) minmax(96px,1.6fr) 44px 68px minmax(124px,1.4fr) 72px 82px';
 const FALTA = 'font-bold text-chip-laranja';
 /** a tabela nunca fica mais baixa que isto (era a altura fixa); em janela alta, cresce até o fim da página */
 const ALTURA_MINIMA_DA_TABELA = 560;
@@ -81,7 +81,7 @@ function Indicadores({
     { id: 'dl', nome: t.dl, valor: n.parados },
   ];
   return (
-    <div role="group" aria-label={t.grupo} className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-[10px]">
+    <div role="group" aria-label={t.grupo} className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-[10px]">
       {itens.map((i) => (
         <button
           key={i.id}
@@ -145,13 +145,21 @@ function BarraDaSelecao({
         {t.quantas(selecionadas.length)}
       </span>
       {pastasDaSelecao(selecionadas).map((p) => (
-        <Botao key={p} pequeno onClick={() => aoMarcar((f) => estaNaPasta(f, p))}>
-          {t.pasta(p)}
+        <Botao key={p} pequeno className="max-w-full" onClick={() => aoMarcar((f) => estaNaPasta(f, p))}>
+          <span className="truncate" title={t.pasta(p)}>
+            {t.pasta(p)}
+          </span>
         </Botao>
       ))}
       {artista ? (
-        <Botao pequeno onClick={() => aoMarcar((f) => chaveDoArtista(f.artistaPrincipal) === chaveDoArtista(artista))}>
-          {t.artista(artista)}
+        <Botao
+          pequeno
+          className="max-w-full"
+          onClick={() => aoMarcar((f) => chaveDoArtista(f.artistaPrincipal) === chaveDoArtista(artista))}
+        >
+          <span className="truncate" title={t.artista(artista)}>
+            {t.artista(artista)}
+          </span>
         </Botao>
       ) : null}
       <span className="ml-auto flex gap-2">
@@ -312,16 +320,20 @@ function TabelaDeFaixas({
             />,
             t.colunas.artista,
             t.colunas.titulo,
-            t.colunas.bpm,
+            <span key="bpm" className="block text-right">
+              {t.colunas.bpm}
+            </span>,
             t.colunas.tom,
             t.colunas.genero,
             t.colunas.formato,
-            t.colunas.acoes,
+            <span key="acoes" className="block text-right">
+              {t.colunas.acoes}
+            </span>,
           ]}
           linhas={visiveis}
           alturaLinha={46}
           alturaMax={alturaDaTabela}
-          larguraMinima={744}
+          larguraMinima={606}
           chave={(f) => String(f.id)}
           vazio={vazio}
           testId="tabela-biblioteca"
@@ -363,7 +375,7 @@ function TabelaDeFaixas({
             <span key="f" className="block font-mono text-texto-suave">
               {f.formato}
             </span>,
-            <span key="x" className="flex justify-end gap-[2px] pr-2 whitespace-nowrap">
+            <span key="x" className="flex justify-end gap-[2px] whitespace-nowrap">
               <button
                 type="button"
                 className="ico-btn !h-8 !w-8"

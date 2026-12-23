@@ -57,16 +57,16 @@ function CartaoEtapa({ etapa, status, agora }: { etapa: Etapa; status: StackStat
   return (
     <Cartao
       borda={BORDA_DO_ESTADO[etapa.estado] ?? 'normal'}
-      className="flex min-h-[172px] flex-col gap-[10px] p-4"
+      className="@container flex min-h-[172px] flex-col gap-[10px] p-4"
       data-etapa={etapa.id}
       data-estado={etapa.estado}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Rotulo>{msg.etapas.rotulo(etapa.numero)}</Rotulo>
         <Chip cor={COR_DO_ESTADO[etapa.estado]}>{rotuloEstado}</Chip>
       </div>
       <h3 className="m-0 text-base font-bold">{msg.etapas.titulo[etapa.id]}</h3>
-      {detalhe ? <p className="m-0 text-[13px] leading-[1.45] text-texto-suave">{detalhe}</p> : null}
+      {detalhe ? <p className="m-0 text-[13px] leading-[1.45] break-words text-texto-suave">{detalhe}</p> : null}
       {mostraServicos ? (
         <ul className="m-0 flex list-none flex-col gap-[6px] p-0">
           {SERVICOS.map((info) => {
@@ -83,11 +83,13 @@ function CartaoEtapa({ etapa, status, agora }: { etapa: Etapa; status: StackStat
                     ? msg.servicoSaude.starting
                     : msg.servicoSaude.unhealthy;
             return (
-              <li key={info.id} className="flex items-center gap-2 text-[13px]">
+              <li key={info.id} className="flex flex-wrap items-center gap-x-2 text-[13px]">
                 <Led cor={etapa.estado === 'aguardando' ? 'cinza' : led} brilho={led === 'verde'} />
                 <span className="font-semibold">{info.nome}</span>
                 <span className="font-mono text-xs text-texto-mudo">:{info.porta}</span>
-                <span className="ml-auto text-xs text-texto-suave">{texto}</span>
+                <span className="w-full pl-4 text-xs text-texto-suave @min-[200px]:ml-auto @min-[200px]:w-auto @min-[200px]:pl-0">
+                  {texto}
+                </span>
               </li>
             );
           })}
@@ -134,11 +136,11 @@ function PainelLog({ status }: { status: StackStatus }) {
   return (
     <Collapsible.Root open={aberto} onOpenChange={definirAberto} asChild>
       <section className="overflow-hidden rounded-lg border border-borda bg-log" aria-label={msg.inicio.logDaStack}>
-        <Collapsible.Trigger className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-5 py-[14px] text-left">
+        <Collapsible.Trigger className="flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-3 border-0 bg-transparent px-5 py-[14px] text-left">
           <IconeSeta tamanho={16} style={{ transform: `rotate(${aberto ? 90 : 0}deg)` }} />
           <Rotulo className="!text-texto-suave">{msg.inicio.logDaStack}</Rotulo>
           <span className="font-mono text-xs text-texto-mudo">{msg.inicio.logFonte}</span>
-          <span className="ml-auto flex gap-[6px]">
+          <span className="ml-auto flex flex-wrap justify-end gap-[6px]">
             {operacao?.marcadores.map((m) => (
               <Chip key={m} cor={m === 'plugins ok' ? 'verde' : 'neutro'}>
                 {m}
@@ -184,7 +186,7 @@ function CartaoDoLote() {
       <Cartao
         borda="vazio"
         como="section"
-        className="flex flex-col items-start gap-3 p-6"
+        className="flex flex-col items-start gap-3 p-5"
         data-testid="cartao-sem-lote"
       >
         <Rotulo>{msg.inicio.semLote}</Rotulo>
@@ -202,11 +204,13 @@ function CartaoDoLote() {
     <Cartao
       como="section"
       borda={rodando ? 'azul' : 'normal'}
-      className="flex flex-col items-start gap-3 p-6"
+      className="flex flex-col items-start gap-3 p-5"
       data-testid="cartao-lote-inicio"
     >
       <Rotulo>{rodando ? t.rodando : t.terminou}</Rotulo>
-      <span className="font-mono text-base font-bold">{estado.inicio?.list ?? resumo?.lista ?? '…'}</span>
+      <span className="min-w-0 font-mono text-base font-bold break-all">
+        {estado.inicio?.list ?? resumo?.lista ?? '…'}
+      </span>
       <p className="m-0 text-sm leading-normal text-texto-suave">
         {t.progresso(feitas, total)}
         {fim ? ` · ${msg.lote.notificacao.contagem(fim)}` : ''}

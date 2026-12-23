@@ -65,7 +65,9 @@ function ChipsDaPasta({
         </Chip>
       ) : null}
       {alterado ? (
-        <span className="font-mono text-xs text-texto-mudo">{msg.assistente.pastas.gravadoComo(alterado)}</span>
+        <span className="min-w-0 font-mono text-xs break-all text-texto-mudo">
+          {msg.assistente.pastas.gravadoComo(alterado)}
+        </span>
       ) : null}
     </div>
   );
@@ -92,7 +94,11 @@ function AvisosDaPasta({
           {...(a.id === 'PASTA_ONEDRIVE' ? { titulo: msg.assistente.pastas.onedriveTitulo } : {})}
           acao={
             a.id === 'PASTA_ONEDRIVE' && insp?.sugestao ? (
-              <Botao pequeno className="self-start" onClick={() => usarSugestao(insp.sugestao as string)}>
+              <Botao
+                pequeno
+                className="h-auto max-w-full self-start py-1.5 text-left leading-snug break-all whitespace-normal"
+                onClick={() => usarSugestao(insp.sugestao as string)}
+              >
                 {msg.assistente.pastas.usarSugestao(insp.sugestao)}
               </Botao>
             ) : undefined
@@ -381,9 +387,9 @@ export function CartaoChave({
   return (
     <div className="flex items-center gap-[14px] rounded-lg border border-borda bg-cartao p-4">
       <Chip cor={chip.cor}>{chip.texto}</Chip>
-      <span className="flex flex-col gap-1">
-        <span className="font-bold">{titulo}</span>
-        <span className="font-mono text-xs text-texto-mudo">{onde}</span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="font-bold break-words">{titulo}</span>
+        <span className="font-mono text-xs break-all text-texto-mudo">{onde}</span>
       </span>
     </div>
   );
@@ -487,7 +493,7 @@ export function CartaoPorta({
   const texto = !porta ? r.estado.desconhecido : r.estado[porta.estado];
   return (
     <Cartao className="flex flex-col gap-[10px] p-4" data-porta={porta?.estado ?? 'desconhecido'}>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Chip cor={cor}>{texto}</Chip>
         <span className="font-bold">{r.porta}</span>
         <Botao pequeno className="ml-auto" disabled={testando} onClick={aoTestar}>

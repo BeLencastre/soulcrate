@@ -28,7 +28,7 @@ function Aviso({ erro }: { erro: AppError }) {
       data-codigo-erro={erro.codigo}
     >
       <span className="text-sm font-bold">{erro.titulo}</span>
-      <span className="text-[13.5px] leading-normal text-erro-corpo">{erro.mensagem}</span>
+      <span className="text-[13.5px] leading-normal break-words text-erro-corpo">{erro.mensagem}</span>
     </div>
   );
 }
@@ -132,10 +132,12 @@ function Conteudo({
         <span className="self-start">
           <Chip cor="verde">{t.feito}</Chip>
         </span>
-        <Dialog.Title className="m-0 text-[22px] font-extrabold">{t.feitoTitulo(feito.removidas)}</Dialog.Title>
+        <Dialog.Title className="m-0 text-[22px] font-extrabold break-words">
+          {t.feitoTitulo(feito.removidas)}
+        </Dialog.Title>
         <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.aposRemover}</Dialog.Description>
         {erroLista ? (
-          <p role="alert" className="m-0 text-sm text-chip-vermelho">
+          <p role="alert" className="m-0 text-sm break-words text-chip-vermelho">
             {erroLista}
           </p>
         ) : null}
@@ -210,7 +212,7 @@ function Conteudo({
                 className="flex flex-col gap-1 border-t border-borda-fraca px-[14px] py-[10px] first:border-t-0"
                 data-testid="previa-faixa"
               >
-                <span className="text-sm">
+                <span className="text-sm break-words">
                   {f.artista ? (
                     <>
                       <strong>{f.artista}</strong> <span className="text-texto-apagado">–</span>{' '}
@@ -221,7 +223,7 @@ function Conteudo({
                     {[f.bpm ? `${f.bpm} BPM` : null, f.tom, f.formato].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className="font-mono text-xs text-texto-suave">music/{f.arquivo}</span>
+                <span className="font-mono text-xs break-all text-texto-suave">music/{f.arquivo}</span>
               </li>
             ))}
             {faixas.length > mostradas.length ? (
@@ -275,7 +277,7 @@ function Conteudo({
       <label className="inline-flex cursor-pointer items-center gap-[10px] text-sm">
         <input
           type="checkbox"
-          className="h-[18px] w-[18px] accent-[#c23b3b]"
+          className="h-[18px] w-[18px] shrink-0 accent-[#c23b3b]"
           checked={conferi}
           disabled={pronta === null || n === 0}
           onChange={(e) => setConferido(e.target.checked ? token : null)}
@@ -315,7 +317,7 @@ export function DialogoRemover({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(6,7,8,0.72)]" />
         <Dialog.Content
-          className="fixed top-[min(96px,8vh)] left-1/2 z-50 flex max-h-[calc(100vh-48px)] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-5 overflow-y-auto rounded-xl border border-led-cinza bg-dialogo p-7 shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+          className="fixed top-[min(96px,8vh)] left-1/2 z-50 flex max-h-[calc(100vh-min(96px,8vh)-24px)] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-5 overflow-y-auto rounded-xl border border-led-cinza bg-dialogo p-7 shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
           data-testid="dialogo-remover"
           aria-describedby={undefined}
         >

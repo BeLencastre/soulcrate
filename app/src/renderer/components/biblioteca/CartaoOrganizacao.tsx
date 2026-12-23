@@ -58,7 +58,7 @@ function Niveis({
   const t = msg.biblioteca.organizacao;
   const idExemplo = `organizacao-exemplo-${alvo}`;
   return (
-    <fieldset className="m-0 flex flex-col gap-2 border-0 p-0" data-alvo={alvo}>
+    <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0" data-alvo={alvo}>
       <legend className="mb-1 p-0 text-[12.5px] font-bold text-texto-medio">{t[alvo].legenda}</legend>
       <span className="flex items-baseline gap-2 px-1 text-sm">
         <span className="font-bold">{t.genero}</span>
@@ -76,7 +76,7 @@ function Niveis({
             disabled={travada}
             aria-describedby={idExemplo}
             onChange={(e) => aoMudar({ ...niveis, [nivel]: e.target.checked })}
-            className="mt-[3px] accent-ambar"
+            className="mt-[3px] shrink-0 accent-ambar"
           />
           <span className="flex min-w-0 flex-col gap-[2px]">
             <span className="text-sm font-bold">{t.niveis[nivel].titulo}</span>

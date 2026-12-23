@@ -74,7 +74,7 @@ export function DialogoLimpeza({
           </Dialog.Title>
           <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
 
-          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
             <legend className="lbl mb-2 p-0">{t.criterio}</legend>
             {ORDEM.map((o) => (
               <label key={o} className="rad">

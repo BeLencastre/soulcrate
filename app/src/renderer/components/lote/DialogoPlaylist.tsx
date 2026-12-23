@@ -81,7 +81,7 @@ function EtapaLink({
         if (pode) aoBuscar();
       }}
     >
-      <fieldset className="m-0 flex flex-col gap-[10px] border-0 p-0">
+      <fieldset className="m-0 flex min-w-0 flex-col gap-[10px] border-0 p-0">
         <legend className="lbl mb-[10px] p-0">{t().passoStreaming}</legend>
         <div className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-4" data-testid="escolha-streaming">
           {STREAMINGS.map((s) => {
@@ -126,7 +126,7 @@ function EtapaLink({
           onChange={(e) => aoMudarLink(e.target.value)}
           aria-invalid={erroCampo ? true : undefined}
           aria-describedby={erroCampo ? idErro : idDica}
-          className={`min-h-[44px] rounded-md border bg-campo px-[14px] font-mono text-[13px] text-texto ${
+          className={`min-h-[40px] rounded-md border bg-campo px-[14px] font-mono text-[13px] text-texto ${
             erroCampo ? 'border-led-vermelho' : 'border-borda-forte'
           }`}
           data-testid="link-playlist"
@@ -342,7 +342,7 @@ function EtapaRevisao({
             autoComplete="off"
             maxLength={110}
             aria-invalid={nomeValido ? undefined : true}
-            className="min-h-[44px] min-w-0 flex-1 border-0 bg-transparent px-[14px] font-mono text-sm text-texto outline-none"
+            className="min-h-[40px] min-w-0 flex-1 border-0 bg-transparent px-[14px] font-mono text-sm text-texto outline-none"
             data-testid="nome-lista-playlist"
           />
           <span className="inline-flex items-center border-l border-borda-forte px-[14px] font-mono text-sm text-texto-mudo">

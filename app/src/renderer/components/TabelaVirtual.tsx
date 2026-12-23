@@ -124,7 +124,7 @@ export function TabelaVirtual<T>({
       aria-rowcount={total + 1}
       tabIndex={0}
       data-testid={testId}
-      className="overflow-auto"
+      className="overflow-auto focus-visible:-outline-offset-2"
       style={{ maxHeight: alturaMax }}
       onScroll={(e) => setRolagem(e.currentTarget.scrollTop)}
     >

@@ -37,7 +37,7 @@ function GrupoDeOpcoes<T extends string>({
   desabilitado: boolean;
 }) {
   return (
-    <fieldset className="m-0 flex flex-col gap-[10px] border-0 p-0" disabled={desabilitado}>
+    <fieldset className="m-0 flex min-w-0 flex-col gap-[10px] border-0 p-0" disabled={desabilitado}>
       <legend className="pb-[10px] font-bold">{legenda}</legend>
       <div className="flex flex-wrap gap-2">
         {opcoes.map((o) => (
@@ -79,7 +79,7 @@ export function SecaoAplicativo() {
   }
   const desabilitado = !data;
   return (
-    <div className="flex flex-col gap-[22px]" data-testid="secao-aplicativo" aria-busy={desabilitado}>
+    <div className="flex flex-col gap-6" data-testid="secao-aplicativo" aria-busy={desabilitado}>
       <Interruptor
         titulo={t.iniciarComWindows.titulo}
         descricao={t.iniciarComWindows.dica}
@@ -142,7 +142,7 @@ function Linha({ rotulo, children, ultima }: { rotulo: string; children: ReactNo
   return (
     <>
       <dt className={`px-4 py-3 text-texto-suave ${borda}`}>{rotulo}</dt>
-      <dd className={`m-0 px-4 py-3 font-mono text-[13px] ${borda}`}>{children}</dd>
+      <dd className={`m-0 min-w-0 px-4 py-3 font-mono text-[13px] break-words ${borda}`}>{children}</dd>
     </>
   );
 }
@@ -188,7 +188,7 @@ function DialogoCreditos({ aberto, aoFechar }: { aberto: boolean; aoFechar(): vo
                     >
                       {c.nome}
                     </a>
-                    <span className="text-texto-suave">{c.papel}</span>
+                    <span className="min-w-0 break-words text-texto-suave">{c.papel}</span>
                   </li>
                 ))}
               </ul>
@@ -210,7 +210,7 @@ function DialogoCreditos({ aberto, aoFechar }: { aberto: boolean; aoFechar(): vo
                   <pre
                     tabIndex={0}
                     aria-label={t.licencaDoSoulcrate}
-                    className="m-0 max-h-56 overflow-auto rounded-md bg-log p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-texto-claro"
+                    className="m-0 max-h-56 overflow-auto rounded-md bg-log p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-texto-claro"
                   >
                     {data.licenca}
                   </pre>
@@ -249,7 +249,7 @@ function CartaoDeSuporte() {
   }
 
   return (
-    <Cartao como="section" className="flex flex-col gap-3 p-[18px]" aria-label={t.titulo} data-testid="cartao-suporte">
+    <Cartao como="section" className="flex flex-col gap-3 p-5" aria-label={t.titulo} data-testid="cartao-suporte">
       <span className="font-bold">{t.titulo}</span>
       <p className="hint m-0">{t.descricao}</p>
       <div className="flex flex-wrap gap-2">
@@ -261,7 +261,7 @@ function CartaoDeSuporte() {
       {resultado?.ok ? (
         <div role="status" className="flex flex-wrap items-center gap-3" data-testid="pacote-pronto">
           <Chip cor="verde">{t.pronto}</Chip>
-          <span className="text-[13px] text-texto-claro">
+          <span className="min-w-0 text-[13px] break-words text-texto-claro">
             {t.prontoCorpo(resultado.arquivos.length, formatarBytes(resultado.bytes))}
           </span>
           <Botao variante="fantasma" pequeno onClick={() => seguro(api.app.revealSupportBundle())}>
@@ -284,11 +284,11 @@ function CartaoArquivosDaStack() {
   return (
     <Cartao
       como="section"
-      className="flex flex-col gap-2 p-[18px]"
+      className="flex flex-col gap-2 p-5"
       aria-label={msg.sobre.stack}
       data-testid="arquivos-da-stack"
     >
-      <p className="m-0 text-sm text-texto-claro">
+      <p className="m-0 text-sm break-words text-texto-claro">
         {data.gerenciada
           ? t.gerenciada(data.versaoDaPasta)
           : data.motivoSemGestao === 'pasta-existente'
@@ -346,7 +346,7 @@ export function SecaoSobre() {
   }
 
   return (
-    <div className="flex flex-col gap-[22px]" data-testid="secao-sobre">
+    <div className="flex flex-col gap-6" data-testid="secao-sobre">
       {isLoading || !data ? (
         <p role="status" className="hint m-0" data-testid="sobre-carregando">
           {t.lendo}
@@ -354,7 +354,7 @@ export function SecaoSobre() {
       ) : (
         <dl
           aria-label={t.versoes}
-          className="m-0 grid grid-cols-[200px_1fr] overflow-hidden rounded-lg border border-borda text-sm"
+          className="m-0 grid grid-cols-[200px_minmax(0,1fr)] overflow-hidden rounded-lg border border-borda text-sm"
           data-testid="sobre-versoes"
         >
           <Linha rotulo={t.app}>
@@ -387,11 +387,15 @@ export function SecaoSobre() {
 
       <Cartao
         como="section"
-        className="flex flex-col gap-3 p-[18px]"
+        className="flex flex-col gap-3 p-5"
         aria-label={msg.atualizacao.procurar}
         data-testid="cartao-atualizacao"
       >
-        <p role="status" className="m-0 text-sm leading-normal text-texto-claro" data-testid="estado-atualizacao">
+        <p
+          role="status"
+          className="m-0 text-sm leading-normal break-words text-texto-claro"
+          data-testid="estado-atualizacao"
+        >
           {atualizacao ? textoDaAtualizacao(atualizacao) : msg.app.carregando}
         </p>
         <div className="flex flex-wrap gap-2">

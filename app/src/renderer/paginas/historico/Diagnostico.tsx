@@ -44,7 +44,7 @@ function ListaDeFaixas({
   return (
     <nav
       aria-label={t.nav}
-      className="flex max-w-[360px] flex-[1_1_280px] flex-col gap-1 rounded-[10px] border border-borda-fraca bg-painel p-2"
+      className="flex max-w-[360px] flex-[1_1_280px] flex-col gap-1 rounded-[10px] border border-borda-fraca bg-painel p-2 @max-[860px]:max-h-[240px] @max-[860px]:max-w-none @max-[860px]:overflow-y-auto"
       data-testid="diagnostico-nav"
     >
       {diagnosticos.map((d) => {
@@ -554,7 +554,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
         </p>
       </header>
 
-      <div className="flex flex-wrap items-start gap-5">
+      <div className="@container flex flex-wrap items-start gap-5">
         <ListaDeFaixas
           diagnosticos={diagnosticos}
           selecionada={atual.key}

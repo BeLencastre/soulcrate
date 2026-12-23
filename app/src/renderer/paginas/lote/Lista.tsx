@@ -23,7 +23,9 @@ import { dataCurta, haQuanto } from '../../lib/lote-painel';
 import { estaSujo, execucaoRodando, ultimaListaLembrada, useExecucao, useRascunho } from '../../lib/lote-store';
 
 const ALTURA_LINHA_EDITOR = 24;
-const COLUNAS_PREVIA = '44px minmax(80px,1.1fr) minmax(90px,1.4fr) minmax(70px,0.9fr) minmax(150px,1.5fr)';
+/** o espaço da barra de rolagem horizontal do editor, que aparece quando há linha longa */
+const ALTURA_DA_BARRA = 16;
+const COLUNAS_PREVIA = '40px minmax(90px,1.2fr) minmax(110px,1.6fr) minmax(72px,1fr) minmax(112px,1.1fr)';
 
 // ---------------------------------------------------------------- Editor
 
@@ -40,7 +42,7 @@ function EditorDaLista({
 }) {
   const linhas = texto.split('\n').length;
   // o textarea cresce com o texto e quem rola é a caixa: o gutter e o texto nunca saem de alinhamento
-  const altura = Math.max(linhas, 16) * ALTURA_LINHA_EDITOR + 28;
+  const altura = Math.max(linhas, 16) * ALTURA_LINHA_EDITOR + 28 + ALTURA_DA_BARRA;
   return (
     <div className="flex max-h-[560px] flex-1 overflow-auto" data-testid="editor-rolagem">
       <div
@@ -91,7 +93,7 @@ function Previa({ linhas }: { linhas: readonly LinhaAnalise[] }) {
       linhas={linhas}
       alturaLinha={40}
       alturaMax={520}
-      larguraMinima={420}
+      larguraMinima={424}
       chave={(l) => `${l.sourceLine}-${l.key}`}
       vazio={msg.lote.lista.previaVazia}
       testId="previa-lista"
@@ -99,6 +101,9 @@ function Previa({ linhas }: { linhas: readonly LinhaAnalise[] }) {
         const aviso = avisoDaLinha(l);
         const apagada = linhaPulada(l);
         const tom = apagada ? 'text-texto-mudo' : 'text-texto';
+        // aviso comprido quebra em até duas linhas dentro da coluna, em vez de criar rolagem lateral
+        const caixaDoAviso =
+          'flex [&>.st]:h-auto [&>.st]:max-w-full [&>.st]:py-0.5 [&>.st]:leading-tight [&>.st]:whitespace-normal [&>.st]:before:shrink-0';
         return [
           <span key="n" className="font-mono text-texto-apagado">
             {l.sourceLine}
@@ -122,9 +127,11 @@ function Previa({ linhas }: { linhas: readonly LinhaAnalise[] }) {
             {l.duration ? <span className="font-mono text-texto-apagado"> · {formatarDuracao(l.duration)}</span> : null}
           </span>,
           aviso ? (
-            <Chip key="w" cor={aviso.cor}>
-              {aviso.texto}
-            </Chip>
+            <span key="w" className={caixaDoAviso} title={aviso.texto}>
+              <Chip cor={aviso.cor}>
+                <span className="line-clamp-2">{aviso.texto}</span>
+              </Chip>
+            </span>
           ) : null,
         ];
       }}
@@ -367,10 +374,10 @@ export function Lista() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <Rotulo>{msg.lote.rotulo}</Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="m-0 font-mono text-[28px] font-bold" data-testid="nome-da-lista">
+            <h1 className="m-0 min-w-0 font-mono text-[28px] font-bold break-all" data-testid="nome-da-lista">
               {lista ? lista.nome : msg.nav.lista}
             </h1>
             {lista ? <EstadoDoSalvamento /> : null}
@@ -381,7 +388,9 @@ export function Lista() {
               data-testid="origem-lista"
             >
               <Chip cor="neutro">{tp.origem(streamingPorId(origem.servico).nome)}</Chip>
-              <span className="min-w-0 truncate">{origem.nome}</span>
+              <span className="min-w-0 truncate" title={origem.nome}>
+                {origem.nome}
+              </span>
               <Botao
                 pequeno
                 disabled={somenteLeitura || atualizandoPlaylist || salvando}
@@ -566,7 +575,7 @@ export function Lista() {
             </section>
           </div>
 
-          <div className="sticky bottom-0 -mx-10 mt-1 flex flex-wrap items-center gap-4 border-t border-borda-fraca bg-painel px-10 py-4">
+          <div className="sticky bottom-0 z-20 -mx-10 mt-1 -mb-12 flex flex-wrap items-center gap-4 border-t border-borda-fraca bg-painel px-10 py-4">
             <span className="text-sm" data-testid="rodape-contagem">
               <strong className="font-mono text-base">{paraBaixar}</strong> {t.rodapeFaixas(paraBaixar)}
             </span>

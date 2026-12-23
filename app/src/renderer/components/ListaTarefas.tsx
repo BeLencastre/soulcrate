@@ -97,14 +97,22 @@ export function ListaTarefas({
           className={`flex flex-wrap items-center gap-[14px] rounded-lg border bg-cartao px-4 py-[14px] ${BORDA[t.estado] ?? 'border-borda'}`}
         >
           <Chip cor={COR_DO_ESTADO[t.estado]}>{msg.assistente.fim.estado[t.estado]}</Chip>
-          <span className="font-semibold">{msg.assistente.fim.tarefa(t.id, t.estado, t.detalhe)}</span>
-          {t.detalhe ? <span className="ml-auto font-mono text-xs text-texto-mudo">{t.detalhe}</span> : null}
+          <span className="min-w-0 font-semibold break-words">
+            {msg.assistente.fim.tarefa(t.id, t.estado, t.detalhe)}
+          </span>
+          {t.detalhe ? (
+            <span className="ml-auto min-w-0 font-mono text-xs break-all text-texto-mudo">{t.detalhe}</span>
+          ) : null}
 
           {t.id === 'stack' && t.estado === 'agora' ? (
             <div className="flex w-full flex-col gap-1">
               <span className="hint">{msg.assistente.fim.construindo}</span>
               {ultimaLinha ? (
-                <code className="truncate font-mono text-xs text-texto-mudo" data-testid="ultima-linha">
+                <code
+                  className="truncate font-mono text-xs text-texto-mudo"
+                  title={ultimaLinha}
+                  data-testid="ultima-linha"
+                >
                   {ultimaLinha}
                 </code>
               ) : null}

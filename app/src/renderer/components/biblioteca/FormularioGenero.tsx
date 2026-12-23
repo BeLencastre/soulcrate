@@ -12,7 +12,7 @@ import { artistaDaSelecao, useGeneros } from '../../lib/biblioteca';
 import { CartaoErro } from '../CartaoErro';
 import { Botao } from '../ui';
 
-const CLASSE_SELECT = 'w-full rounded-md border border-borda-forte bg-campo px-3 py-2 text-sm';
+const CLASSE_SELECT = 'h-10 w-full rounded-md border border-borda-forte bg-campo px-3 py-2 text-sm';
 
 export function FormularioGenero({
   faixas,
@@ -123,7 +123,7 @@ export function FormularioGenero({
             <label className="flex cursor-pointer items-start gap-[10px] text-sm">
               <input
                 type="checkbox"
-                className="mt-[3px] accent-ambar"
+                className="mt-[3px] shrink-0 accent-ambar"
                 checked={paraOArtista}
                 onChange={(e) => setParaOArtista(e.target.checked)}
                 data-testid="genero-para-o-artista"
