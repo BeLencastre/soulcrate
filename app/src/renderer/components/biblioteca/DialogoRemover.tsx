@@ -132,9 +132,7 @@ function Conteudo({
         <span className="self-start">
           <Chip cor="verde">{t.feito}</Chip>
         </span>
-        <Dialog.Title className="m-0 text-[22px] font-extrabold break-words">
-          {t.feitoTitulo(feito.removidas)}
-        </Dialog.Title>
+        <Dialog.Title className="dlg-titulo break-words">{t.feitoTitulo(feito.removidas)}</Dialog.Title>
         <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.aposRemover}</Dialog.Description>
         {erroLista ? (
           <p role="alert" className="m-0 text-sm break-words text-chip-vermelho">
@@ -161,9 +159,7 @@ function Conteudo({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-[6px]">
         <Rotulo className="!text-erro-texto">{t.rotulo}</Rotulo>
-        <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-          {t.titulo}
-        </Dialog.Title>
+        <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       </div>
 
       <label className="flex flex-col gap-2 text-sm font-semibold">
@@ -317,7 +313,7 @@ export function DialogoRemover({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(6,7,8,0.72)]" />
         <Dialog.Content
-          className="fixed top-[min(96px,8vh)] left-1/2 z-50 flex max-h-[calc(100vh-min(96px,8vh)-24px)] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-5 overflow-y-auto rounded-xl border border-led-cinza bg-dialogo p-7 shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+          className="dlg top-[min(96px,8vh)] max-h-[calc(100vh-min(96px,8vh)-24px)] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 translate-y-0 gap-5"
           data-testid="dialogo-remover"
           aria-describedby={undefined}
         >

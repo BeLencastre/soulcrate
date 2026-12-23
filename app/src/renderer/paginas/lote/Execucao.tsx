@@ -22,7 +22,7 @@ import { CartaoErro } from '../../components/CartaoErro';
 import { IconeParar } from '../../components/icones';
 import { EtapasDoLote } from '../../components/lote/Etapas';
 import { TabelaVirtual } from '../../components/TabelaVirtual';
-import { Botao, Cartao, Chip, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, Chip, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { seguro } from '../../lib/acoes';
 import { api } from '../../lib/api';
 import { useAgora } from '../../lib/estado';
@@ -256,9 +256,7 @@ export function Execucao() {
         <div className="flex min-w-0 flex-col gap-2">
           <Rotulo>{t.rotulo(runId)}</Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="m-0 min-w-0 font-mono text-[28px] font-bold break-all" data-testid="nome-da-lista">
-              {nomeDaLista ?? '…'}
-            </h1>
+            <TituloDaLista>{nomeDaLista ?? '…'}</TituloDaLista>
             <span data-testid="estado-do-lote" data-estado={chave}>
               <Chip cor={corDoEstado(chave)}>{msgDj.estadoDoDownload[chave]}</Chip>
             </span>

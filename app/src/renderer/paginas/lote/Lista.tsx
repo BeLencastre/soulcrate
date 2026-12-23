@@ -16,7 +16,7 @@ import { DialogoPlaylist, SiglaStreaming } from '../../components/lote/DialogoPl
 import { EtapasDoLote } from '../../components/lote/Etapas';
 import { useIniciarLote } from '../../components/lote/IniciarLote';
 import { TabelaVirtual } from '../../components/TabelaVirtual';
-import { Botao, Cartao, Chip, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, Chip, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { useAgora, useStackStatus } from '../../lib/estado';
 import { avisoDaLinha, COR_DO_MARCADOR, linhaPulada, marcadoresDoEditor } from '../../lib/lote-lista';
 import { dataCurta, haQuanto } from '../../lib/lote-painel';
@@ -181,12 +181,10 @@ function DialogoRecentes({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[80vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="dlg max-h-[80vh] w-[min(520px,calc(100vw-32px))] gap-4 overflow-hidden"
           data-testid="dialogo-recentes"
         >
-          <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
-            {t.titulo}
-          </Dialog.Title>
+          <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
           <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
           <div className="min-h-0 overflow-y-auto">
             <ListaDeRecentes
@@ -377,9 +375,7 @@ export function Lista() {
         <div className="flex min-w-0 flex-col gap-2">
           <Rotulo>{msg.lote.rotulo}</Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="m-0 min-w-0 font-mono text-[28px] font-bold break-all" data-testid="nome-da-lista">
-              {lista ? lista.nome : msg.nav.lista}
-            </h1>
+            <TituloDaLista>{lista ? lista.nome : msg.nav.lista}</TituloDaLista>
             {lista ? <EstadoDoSalvamento /> : null}
           </div>
           {origem ? (

@@ -46,9 +46,7 @@ function Inicio({
   const comConta = useOrganizacao().data?.contaBeatport ?? false;
   return (
     <div className="flex flex-col gap-4" data-testid="fluxo-inicio">
-      <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-        {t.titulo}
-      </Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
         {t.corpo(semClassificacao, comConta)}
       </Dialog.Description>
@@ -132,9 +130,7 @@ function Revisao({
   const nada = previa?.ok === true && mudancas.length === 0;
   return (
     <div className="flex flex-col gap-4" data-testid="fluxo-revisao">
-      <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-        {t.titulo}
-      </Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
       {previa === null ? (
         <p role="status" className="m-0 text-sm text-texto-suave" data-testid="conferindo">

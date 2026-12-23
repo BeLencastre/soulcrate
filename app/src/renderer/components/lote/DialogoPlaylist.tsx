@@ -462,7 +462,7 @@ function FluxoPlaylist({ servicoInicial, aoFechar }: { servicoInicial: Streaming
 
   return (
     <Dialog.Content
-      className={`fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-32px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)] ${
+      className={`dlg max-h-[calc(100vh-32px)] gap-5 ${
         playlist ? 'w-[min(680px,calc(100vw-32px))]' : 'w-[min(600px,calc(100vw-32px))]'
       }`}
       data-testid="dialogo-playlist"
@@ -478,9 +478,7 @@ function FluxoPlaylist({ servicoInicial, aoFechar }: { servicoInicial: Streaming
         <>
           <div className="flex items-start gap-3">
             <div className="flex flex-1 flex-col gap-2">
-              <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
-                {t().titulo}
-              </Dialog.Title>
+              <Dialog.Title className="dlg-titulo">{t().titulo}</Dialog.Title>
               <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
                 {t().corpo}
               </Dialog.Description>

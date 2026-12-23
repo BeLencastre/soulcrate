@@ -19,7 +19,7 @@ import { Carregando, ErroDeLeitura, SemPasta, useSemPasta } from '../../componen
 import { DialogoReprocessar } from '../../components/historico/DialogoReprocessar';
 import { IconeArquivo, IconePasta, IconeVoltarPagina } from '../../components/icones';
 import { TabelaVirtual } from '../../components/TabelaVirtual';
-import { Botao, Cartao, Chip, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, Chip, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAgora } from '../../lib/estado';
 import { opcoesComoTexto, rotuloDoFim, semExtensao, useDetalheDaExecucao } from '../../lib/historico';
@@ -262,12 +262,9 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
               : t.rotulo(r.id, rotuloDoMomento(r.inicio, agora), duracao)}
           </Rotulo>
           <div className="flex flex-wrap items-center gap-3">
-            <h1
-              className={`m-0 min-w-0 text-[28px] font-bold break-all ${dj ? '' : 'font-mono'}`}
-              data-testid="nome-da-lista"
-            >
+            <TituloDaLista mono={!dj}>
               {r.lista ? (dj ? semExtensao(r.lista) : r.lista) : t.listaDesconhecida}
-            </h1>
+            </TituloDaLista>
             <span data-testid="fim-da-execucao" data-fim={r.fim}>
               <Chip cor={corDoEstado(r.fim)}>{dj ? msgDj.estadoDoDownload[r.fim] : rotuloDoFim(r.fim)}</Chip>
             </span>

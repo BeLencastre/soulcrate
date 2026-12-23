@@ -62,7 +62,7 @@ export function AndamentoDaTarefa({
         <Chip cor={!terminou ? 'azul' : operacao?.erro ? 'vermelho' : 'verde'}>
           {!terminou ? d.rodando : operacao?.erro ? msg.erro.categoria[operacao.erro.codigo] : d.concluido}
         </Chip>
-        <Dialog.Title className="m-0 min-w-0 text-xl font-extrabold break-words">{titulo}</Dialog.Title>
+        <Dialog.Title className="dlg-titulo min-w-0 break-words">{titulo}</Dialog.Title>
       </div>
       {!terminou ? (
         <Dialog.Description className="m-0 text-[13.5px] leading-normal text-texto-suave">

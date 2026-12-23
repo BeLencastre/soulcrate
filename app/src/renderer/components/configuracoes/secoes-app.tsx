@@ -159,13 +159,8 @@ function DialogoCreditos({ aberto, aoFechar }: { aberto: boolean; aoFechar(): vo
     <Dialog.Root open={aberto} onOpenChange={(o) => (o ? undefined : aoFechar())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
-          data-testid="dialogo-creditos"
-        >
-          <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
-            {t.creditosTitulo}
-          </Dialog.Title>
+        <Dialog.Content className="dlg w-[min(640px,calc(100vw-32px))] gap-4" data-testid="dialogo-creditos">
+          <Dialog.Title className="dlg-titulo">{t.creditosTitulo}</Dialog.Title>
           <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
             {t.creditosDescricao}
           </Dialog.Description>

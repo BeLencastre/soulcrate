@@ -69,7 +69,7 @@ export function FormularioGenero({
 
   return (
     <div className="flex flex-col gap-4" data-testid="formulario-genero">
-      <Dialog.Title className="m-0 text-xl font-extrabold">{t.titulo}</Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-normal text-texto-claro">
         {unica ? t.umaFaixa(unica.artista, unica.titulo) : t.variasFaixas(faixas.length)} {t.explicacao}
       </Dialog.Description>
@@ -178,10 +178,7 @@ export function DialogoGenero({
     <Dialog.Root open={faixas.length > 0} onOpenChange={(aberto) => (aberto ? undefined : aoFechar())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
-          data-testid="dialogo-genero"
-        >
+        <Dialog.Content className="dlg w-[min(520px,calc(100vw-32px))]" data-testid="dialogo-genero">
           {faixas.length > 0 ? <FormularioGenero faixas={faixas} aoFechar={aoFechar} aoMudar={aoMudar} /> : null}
         </Dialog.Content>
       </Dialog.Portal>

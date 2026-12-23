@@ -65,13 +65,8 @@ export function DialogoLimpeza({
     <Dialog.Root open={aberto} onOpenChange={(o) => (o || apagando ? undefined : aoFechar())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
-          data-testid="dialogo-limpeza"
-        >
-          <Dialog.Title className="m-0 text-xl font-extrabold" style={{ fontStretch: '110%' }}>
-            {t.titulo}
-          </Dialog.Title>
+        <Dialog.Content className="dlg w-[min(520px,calc(100vw-32px))] gap-4" data-testid="dialogo-limpeza">
+          <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
           <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">{t.corpo}</Dialog.Description>
 
           <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">

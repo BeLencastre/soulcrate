@@ -164,9 +164,7 @@ function Conteudo({
 
   return (
     <div className="flex flex-col gap-4">
-      <Dialog.Title className="m-0 text-2xl font-extrabold" style={{ fontStretch: '110%' }}>
-        {t.titulo}
-      </Dialog.Title>
+      <Dialog.Title className="dlg-titulo">{t.titulo}</Dialog.Title>
       <Dialog.Description className="m-0 text-sm leading-[1.55] break-words text-texto-claro">
         {t.corpo}
       </Dialog.Description>
@@ -243,7 +241,7 @@ export function DialogoManutencao({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(640px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[10px] border border-borda-forte bg-dialogo p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="dlg w-[min(640px,calc(100vw-32px))] gap-4"
           data-testid="dialogo-manutencao"
           aria-describedby={undefined}
         >

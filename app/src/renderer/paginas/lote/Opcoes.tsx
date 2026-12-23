@@ -30,7 +30,7 @@ import { IconePlay, IconeSeta } from '../../components/icones';
 import { CartaoVersoes } from '../../components/lote/CartaoVersoes';
 import { EtapasDoLote } from '../../components/lote/Etapas';
 import { useIniciarLote } from '../../components/lote/IniciarLote';
-import { Botao, Cartao, classeBotao, Rotulo } from '../../components/ui';
+import { Botao, Cartao, classeBotao, Rotulo, TituloDaLista } from '../../components/ui';
 import { linhasDoResumoDj, marcadoNoDj, numericosAlterados, opcaoDoDj } from '../../lib/ajustes-dj';
 import { useRascunho } from '../../lib/lote-store';
 import { useModoDj } from '../../lib/modo';
@@ -201,9 +201,7 @@ export function Opcoes() {
     <div className="flex flex-col gap-5 pb-4" data-testid="ajustes" data-modo={dj ? 'dj' : 'dev'}>
       <header className="flex min-w-0 flex-col gap-2">
         <Rotulo>{msg.lote.rotulo}</Rotulo>
-        <h1 className="m-0 min-w-0 font-mono text-[28px] font-bold break-all" data-testid="nome-da-lista">
-          {lista ? lista.nome : msg.nav.lista}
-        </h1>
+        <TituloDaLista>{lista ? lista.nome : msg.nav.lista}</TituloDaLista>
       </header>
 
       <EtapasDoLote />

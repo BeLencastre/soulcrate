@@ -120,3 +120,15 @@ export function CabecalhoPagina({
     </header>
   );
 }
+
+/** O título das telas de um download: o nome da lista, que pode ser longo e não ter espaços. */
+export function TituloDaLista({ mono = true, children }: { mono?: boolean; children: ReactNode }) {
+  return (
+    <h1
+      className={`m-0 min-w-0 text-[28px] font-bold break-all ${mono ? 'font-mono' : ''}`}
+      data-testid="nome-da-lista"
+    >
+      {children}
+    </h1>
+  );
+}
