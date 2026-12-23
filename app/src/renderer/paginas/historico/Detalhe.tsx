@@ -185,7 +185,9 @@ function TabelaDasFaixas({
                     {f.arquivo.caminho}
                   </span>
                   {f.arquivo.onde === 'downloads' ? (
-                    <span className="truncate font-sans text-[11px] text-texto-mudo">{t.emDownloads}</span>
+                    <span className="truncate font-sans text-[11px] text-texto-mudo" title={t.emDownloads}>
+                      {t.emDownloads}
+                    </span>
                   ) : null}
                 </>
               ) : STATUS_COM_ARQUIVO.has(f.status) ? (
@@ -357,7 +359,9 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                         <IconeArquivo />
                       </span>
                       <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate font-mono text-[12.5px]">{a.nome}</span>
+                        <span className="truncate font-mono text-[12.5px]" title={a.nome}>
+                          {a.nome}
+                        </span>
                         <span className="text-xs text-texto-mudo">
                           {typeof desc === 'function' ? desc(a.tipo === 'nao-baixadas' ? nTentar || null : null) : desc}
                         </span>

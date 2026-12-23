@@ -54,15 +54,15 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
   const destino = destinoDaExecucao(r, acompanhada);
   return (
     <tr className="row border-t border-linha" data-testid="linha-execucao" data-run={r.id} data-fim={r.fim}>
-      <td className="py-3.5 pr-2 pl-4.5 whitespace-nowrap">
+      <td className="py-3.5 pr-1 pl-4.5 @min-[700px]:pr-2 whitespace-nowrap">
         <span className="flex flex-col gap-0.75">
           <span className="font-semibold">{rotuloDoDia(r.inicio, agora)}</span>
           <span className="font-mono text-xs text-texto-mudo">{rotuloDaHora(r.inicio)}</span>
         </span>
       </td>
-      <td className="px-2 py-3.5">
+      <td className="px-1 @min-[700px]:px-2 py-3.5">
         {/* a largura mínima impede que a quebra do nome esprema a coluna até partir "lista.txt" */}
-        <span className="flex min-w-[96px] flex-col gap-0.75">
+        <span className="flex min-w-28 flex-col gap-0.75">
           <Link
             to={destino}
             className="font-mono font-bold break-all text-texto no-underline hover:text-ambar hover:underline"
@@ -73,19 +73,19 @@ function LinhaDaExecucao({ r, agora, acompanhada }: { r: ExecucaoResumo; agora: 
           <span className="text-xs text-texto-mudo">{t.faixas(r.contagem.total)}</span>
         </span>
       </td>
-      <td className="px-2 py-3.5 font-mono whitespace-nowrap text-texto-claro">
+      <td className="px-1 @min-[700px]:px-2 py-3.5 font-mono whitespace-nowrap text-texto-claro">
         {r.duracaoMs === null ? t.semDuracao : formatarDuracao(r.duracaoMs)}
       </td>
-      <td className="w-[180px] px-2 py-3.5">
+      <td className="w-[180px] px-1 @min-[700px]:px-2 py-3.5">
         <span className="flex flex-col gap-1.5">
           <BarraDeResultado r={r} />
           <span className="font-mono text-xs text-texto-suave">{resumoDaLinha(r)}</span>
         </span>
       </td>
-      <td className="px-2 py-3.5">
+      <td className="px-1 @min-[700px]:px-2 py-3.5">
         <Chip cor={corDoEstado(r.fim)}>{rotuloDoFim(r.fim)}</Chip>
       </td>
-      <td className="py-3.5 pr-4.5 pl-2 text-right">
+      <td className="py-3.5 pr-4.5 pl-1 @min-[700px]:pl-2 text-right">
         <span className="flex flex-wrap justify-end gap-1">
           {r.temFaltas && r.fim !== 'rodando' ? (
             <Link className={classeBotao('padrao', true)} to={`/historico/${r.id}/faltas`}>
@@ -187,26 +187,26 @@ export function Historico() {
             ))}
           </div>
 
-          <section className="overflow-x-auto rounded-lg border border-borda bg-cartao">
+          <section className="@container overflow-x-auto rounded-lg border border-borda bg-cartao">
             <table className="w-full min-w-[630px] border-collapse text-[13.5px]" aria-label={t.tabela}>
               <thead>
                 <tr className="text-left">
-                  <th scope="col" className="lbl py-3 pr-2 pl-4.5 font-medium">
+                  <th scope="col" className="lbl py-3 pr-1 pl-4.5 @min-[700px]:pr-2 font-medium">
                     {t.colunas.quando}
                   </th>
-                  <th scope="col" className="lbl px-2 py-3 font-medium">
+                  <th scope="col" className="lbl px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.lista}
                   </th>
-                  <th scope="col" className="lbl px-2 py-3 font-medium">
+                  <th scope="col" className="lbl px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.duracao}
                   </th>
-                  <th scope="col" className="lbl w-[180px] px-2 py-3 font-medium">
+                  <th scope="col" className="lbl w-[180px] px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.resultado}
                   </th>
-                  <th scope="col" className="lbl px-2 py-3 font-medium">
+                  <th scope="col" className="lbl px-1 @min-[700px]:px-2 py-3 font-medium">
                     {t.colunas.fim}
                   </th>
-                  <th scope="col" className="lbl py-3 pr-4.5 pl-2 text-right font-medium">
+                  <th scope="col" className="lbl py-3 pr-4.5 pl-1 @min-[700px]:pl-2 text-right font-medium">
                     {t.colunas.acoes}
                   </th>
                 </tr>

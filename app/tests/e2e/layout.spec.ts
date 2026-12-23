@@ -1,6 +1,6 @@
 // Layout (ADR 0010): nada vaza da própria caixa nem fica escondido no tamanho padrão da janela (1280×840) e no mínimo
 // (960×620). Mede a geometria no app de verdade, sem comparar imagens.
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 import { abrirApp, criarAmbiente, fecharApp, TODOS_NO_AR, type Ambiente, type AppAberto } from './ajudantes';
@@ -106,15 +106,26 @@ test('a tabela da biblioteca cabe sem rolagem lateral e o diálogo de remover ca
 test('no tamanho mínimo, o histórico e o detalhe mostram as ações sem rolagem lateral', async () => {
   amb = criarAmbiente({ mundo: { containers: TODOS_NO_AR } });
   mkdirSync(join(amb.projeto, 'lotes'), { recursive: true });
-  copyFileSync(FIXTURE, join(amb.projeto, 'lotes', 'eventos-exemplo.jsonl'));
+  // histórico longo (a tela ganha barra de rolagem e perde largura) e um nome que não pode ser partido no meio
+  const eventos = readFileSync(FIXTURE, 'utf8').replaceAll('"lista.txt"', '"set-sexta.txt"');
+  for (let i = 0; i < 8; i++) {
+    const id = `20261007-15480${i}`;
+    writeFileSync(
+      join(amb.projeto, 'lotes', `eventos-${id}.jsonl`),
+      eventos.replaceAll('"id":"exemplo"', `"id":"${id}"`),
+    );
+  }
   const { app, janela } = await abrir();
   await tamanho(app, janela, MINIMO);
 
   await menu(janela, 'Histórico').click();
-  await expect(janela.getByTestId('linha-execucao')).toHaveCount(1);
+  await expect(janela.getByTestId('linha-execucao')).toHaveCount(8);
   await expect.poll(() => sobraX(janela.locator('section:has(table)')), 'lista de execuções').toBe(0);
 
-  await janela.getByTestId('linha-execucao').getByRole('link', { name: 'Abrir' }).click();
+  const nome = janela.getByTestId('linha-execucao').first().getByRole('link', { name: 'set-sexta.txt' });
+  expect(await altura(nome), 'o nome fica numa linha só').toBeLessThan(28);
+
+  await janela.getByTestId('linha-execucao').first().getByRole('link', { name: 'Abrir' }).click();
   const tabela = janela.getByTestId('tabela-faixas');
   await expect(tabela).toBeVisible();
   await expect.poll(() => sobraX(tabela), 'faixas da execução').toBe(0);
