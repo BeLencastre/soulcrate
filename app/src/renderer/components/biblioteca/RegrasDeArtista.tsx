@@ -30,7 +30,7 @@ export function RegrasDeArtista({ travada }: { travada: boolean }) {
 
   if (regras.length === 0 && !erro) return null;
   return (
-    <div className="flex flex-col gap-2 border-t border-borda-fraca pt-[10px]" data-testid="regras-de-artista">
+    <div className="flex flex-col gap-2 border-t border-borda-fraca pt-2.5" data-testid="regras-de-artista">
       <span className="text-[12.5px] font-bold text-texto-medio">{t.titulo}</span>
       <span className="text-[12.5px] leading-normal text-texto-suave">{t.explicacao}</span>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">

@@ -72,7 +72,7 @@ export function PassoRevisao({
       ) : null}
 
       {existentes ? (
-        <div className="flex flex-wrap items-center gap-[10px] text-[13px] text-texto-suave" data-testid="backup">
+        <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-texto-suave" data-testid="backup">
           <Chip cor="neutro">{m.backup}</Chip>
           <span className="min-w-0 font-mono break-all">
             {[config.envExiste ? `.env.bak-${data}` : null, config.ymlExiste ? `slskd.yml.bak-${data}` : null]

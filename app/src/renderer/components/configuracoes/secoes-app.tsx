@@ -37,8 +37,8 @@ function GrupoDeOpcoes<T extends string>({
   desabilitado: boolean;
 }) {
   return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-[10px] border-0 p-0" disabled={desabilitado}>
-      <legend className="pb-[10px] font-bold">{legenda}</legend>
+    <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 border-0 p-0" disabled={desabilitado}>
+      <legend className="pb-2.5 font-bold">{legenda}</legend>
       <div className="flex flex-wrap gap-2">
         {opcoes.map((o) => (
           <label key={o.valor} className="rad">

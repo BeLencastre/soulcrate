@@ -215,7 +215,7 @@ export function Execucao() {
         <EtapasDoLote />
         <Cartao
           borda="vazio"
-          className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]"
+          className="flex max-w-[520px] flex-col items-start gap-3 p-5.5"
           data-testid="execucao-vazia"
         >
           <Rotulo>{t.vazio.titulo}</Rotulo>
@@ -251,7 +251,7 @@ export function Execucao() {
   }
 
   return (
-    <div className="flex flex-col gap-[18px] pb-4" data-testid="tela-download">
+    <div className="flex flex-col gap-4.5 pb-4" data-testid="tela-download">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div className="flex min-w-0 flex-col gap-2">
           <Rotulo>{t.rotulo(runId)}</Rotulo>
@@ -296,8 +296,8 @@ export function Execucao() {
       {erro ? <CartaoErro erro={erro} /> : null}
       {faixa ? <FaixaDeAviso {...faixa} /> : null}
 
-      <Cartao como="section" className="@container flex flex-col gap-[14px] p-5" aria-label={t.progresso}>
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-[10px]">
+      <Cartao como="section" className="@container flex flex-col gap-3.5 p-5" aria-label={t.progresso}>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2.5">
           <span className="font-mono text-[40px] leading-none font-bold" data-testid="progresso-numero">
             {c.concluidas}
             <span className="text-2xl text-texto-apagado">/{total}</span>
@@ -327,7 +327,7 @@ export function Execucao() {
             andamento,
             aguardando: c.aguardando,
           })}
-          className="flex h-[30px] gap-[3px]"
+          className="flex h-[30px] gap-0.75"
           data-testid="barra-progresso"
         >
           {segmentos.map((s, i) => (
@@ -342,10 +342,10 @@ export function Execucao() {
           {(Object.keys(COR_DOS_CONTADORES) as (keyof typeof COR_DOS_CONTADORES)[]).map((k) => (
             <div
               key={k}
-              className="flex flex-col gap-[6px] rounded-md border border-linha bg-log px-[14px] py-3"
+              className="flex flex-col gap-1.5 rounded-md border border-linha bg-log px-3.5 py-3"
               data-contador={k}
             >
-              <span className="lbl flex items-center gap-[6px]">
+              <span className="lbl flex items-center gap-1.5">
                 <span className="size-[7px] shrink-0 rounded-[2px]" style={{ background: COR_DOS_CONTADORES[k] }} />
                 {t.contadores[k]}
               </span>

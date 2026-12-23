@@ -20,7 +20,7 @@ export function CartaoErro({
     <Cartao
       role="alert"
       borda={inesperado ? 'normal' : 'erro'}
-      className="flex flex-col gap-3 p-[22px]"
+      className="flex flex-col gap-3 p-5.5"
       data-codigo-erro={erro.codigo}
     >
       <Rotulo className={inesperado ? '' : '!text-erro-texto'}>{msg.erro.categoria[erro.codigo]}</Rotulo>

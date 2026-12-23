@@ -57,7 +57,7 @@ function ListaDeFaixas({
             aria-label={t.selecionar(d.linha)}
             data-faixa={d.key}
             onClick={() => aoEscolher(d.key)}
-            className="flex w-full cursor-pointer flex-col gap-[6px] rounded-lg border border-transparent bg-transparent px-4 py-[14px] text-left hover:bg-elevado aria-[current=true]:border-led-cinza aria-[current=true]:bg-campo"
+            className="flex w-full cursor-pointer flex-col gap-1.5 rounded-lg border border-transparent bg-transparent px-4 py-3.5 text-left hover:bg-elevado aria-[current=true]:border-led-cinza aria-[current=true]:bg-campo"
           >
             <span className="flex w-full items-center justify-between gap-2">
               <Chip cor={d.corStatus}>{d.rotuloStatus}</Chip>
@@ -78,12 +78,12 @@ function LinhaDeMotivo({ m, aoReceita }: { m: MotivoTraduzido; aoReceita(): void
   const t = msg.historico.diagnostico;
   return (
     <div
-      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-[18px] border-t border-linha px-[22px] py-[14px]"
+      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-4.5 border-t border-linha px-5.5 py-3.5"
       data-motivo={m.tipo}
     >
-      <div className="flex items-center gap-[10px]">
+      <div className="flex items-center gap-2.5">
         {m.n > 0 ? (
-          <span className="inline-flex h-6 min-w-[30px] items-center justify-center rounded-[4px] bg-borda-fraca px-[6px] font-mono text-xs font-bold">
+          <span className="inline-flex h-6 min-w-[30px] items-center justify-center rounded-[4px] bg-borda-fraca px-1.5 font-mono text-xs font-bold">
             ×{m.n}
           </span>
         ) : null}
@@ -121,17 +121,14 @@ function CartaoDoCatalogo({
   const linhas = todos ? d.catalogo : d.catalogo.slice(0, CATALOGO_VISIVEL);
   return (
     <Cartao className="flex flex-col py-2" data-testid="catalogo">
-      <Rotulo className="px-[18px] pt-3 pb-[6px]">{t.catalogo(d.artista)}</Rotulo>
+      <Rotulo className="px-4.5 pt-3 pb-1.5">{t.catalogo(d.artista)}</Rotulo>
       {d.catalogo.length === 0 ? (
-        <p className="m-0 border-t border-linha px-[18px] py-[10px] text-[13px] text-texto-suave">
+        <p className="m-0 border-t border-linha px-4.5 py-2.5 text-[13px] text-texto-suave">
           {d.artistaBuscado ? t.catalogoVazio : t.catalogoNaoBuscado}
         </p>
       ) : (
         linhas.map((c) => (
-          <div
-            key={c.titulo}
-            className="flex items-center gap-3 border-t border-linha px-[18px] py-[9px] text-[13.5px]"
-          >
+          <div key={c.titulo} className="flex items-center gap-3 border-t border-linha px-4.5 py-2.25 text-[13.5px]">
             {d.status === 'nao encontrada' ? (
               <button
                 type="button"
@@ -154,7 +151,7 @@ function CartaoDoCatalogo({
         ))
       )}
       {d.catalogo.length > CATALOGO_VISIVEL ? (
-        <div className="border-t border-linha px-[18px] py-2">
+        <div className="border-t border-linha px-4.5 py-2">
           <Botao variante="fantasma" pequeno onClick={() => setTodos((v) => !v)}>
             {todos ? t.mostrarMenos : t.mostrarTodos(d.catalogoTotal || d.catalogo.length)}
           </Botao>
@@ -173,7 +170,7 @@ function PorQueNaoVeio({ d, lista, aoReceita }: { d: DiagnosticoFaixa; lista: st
     if (lista && (await useRascunho.getState().abrir(lista))) navegar('/lista');
   }
   return (
-    <Cartao className="flex flex-col gap-3 !rounded-[10px] p-[22px]" data-testid="motivos">
+    <Cartao className="flex flex-col gap-3 !rounded-[10px] p-5.5" data-testid="motivos">
       <Rotulo>{t.porQueNaoVeio}</Rotulo>
       {d.motivos.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -212,7 +209,7 @@ function Parecidos({ d }: { d: DiagnosticoFaixa }) {
   const t = msgDj.historico.diagnostico;
   if (d.status === 'falhou') {
     return (
-      <Cartao className="flex flex-col gap-2 !rounded-[10px] p-[22px]" data-testid="arquivos-parecidos">
+      <Cartao className="flex flex-col gap-2 !rounded-[10px] p-5.5" data-testid="arquivos-parecidos">
         <Rotulo>{t.deuErrado}</Rotulo>
         {d.tentativas.length === 0 ? (
           <p className="m-0 text-[13.5px] text-texto-suave">{t.semTentativas}</p>
@@ -229,7 +226,7 @@ function Parecidos({ d }: { d: DiagnosticoFaixa }) {
     );
   }
   return (
-    <Cartao className="flex flex-col gap-2 !rounded-[10px] p-[22px]" data-testid="arquivos-parecidos">
+    <Cartao className="flex flex-col gap-2 !rounded-[10px] p-5.5" data-testid="arquivos-parecidos">
       <Rotulo>{t.parecidos}</Rotulo>
       {d.arquivos.length === 0 ? (
         <p className="m-0 text-[13.5px] text-texto-suave">{t.semParecidos}</p>
@@ -240,7 +237,7 @@ function Parecidos({ d }: { d: DiagnosticoFaixa }) {
             return (
               <li
                 key={i}
-                className="flex flex-wrap items-center justify-between gap-3 border-t border-linha py-[10px] first:border-t-0"
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-linha py-2.5 first:border-t-0"
               >
                 <span className="min-w-0 flex-1 truncate text-[14px]" title={a.arquivo}>
                   {nome}
@@ -291,8 +288,8 @@ function PainelDaFaixa({
       data-testid="diagnostico-faixa"
       data-key={d.key}
     >
-      <Cartao className="flex flex-col gap-3 !rounded-[10px] p-[22px]">
-        <div className="flex flex-wrap items-center gap-[10px]">
+      <Cartao className="flex flex-col gap-3 !rounded-[10px] p-5.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Chip cor={d.corStatus}>{d.rotuloStatus}</Chip>
           {d.musicbrainz && !dj ? <Chip cor={d.musicbrainz.cor}>{t.musicbrainz(d.musicbrainz.rotulo)}</Chip> : null}
           {linhaNaLista !== null && lista ? (
@@ -311,12 +308,12 @@ function PainelDaFaixa({
 
       {d.sugestoes.length > 0 || d.correcao ? (
         <div
-          className="flex flex-col gap-3 rounded-[10px] border border-ambar-borda-2 bg-ambar-fundo-2 px-[22px] py-5"
+          className="flex flex-col gap-3 rounded-[10px] border border-ambar-borda-2 bg-ambar-fundo-2 px-5.5 py-5"
           data-testid="talvez-seja"
         >
           {d.sugestoes.length > 0 ? (
             <>
-              <div className="flex flex-wrap items-baseline gap-[10px]">
+              <div className="flex flex-wrap items-baseline gap-2.5">
                 <span className="text-base font-extrabold text-ambar-vivo">{t.talvezSeja}</span>
                 <span className="text-[13px] text-ambar-texto-suave">{t.cliquePara}</span>
               </div>
@@ -325,7 +322,7 @@ function PainelDaFaixa({
                   <button
                     key={s}
                     type="button"
-                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-ambar-borda bg-ambar-fundo px-[14px] text-sm font-bold text-ambar-vivo hover:border-ambar-borda-hover hover:bg-ambar-fundo-hover disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-ambar-borda bg-ambar-fundo px-3.5 text-sm font-bold text-ambar-vivo hover:border-ambar-borda-hover hover:bg-ambar-fundo-hover disabled:cursor-not-allowed disabled:opacity-60"
                     disabled={ocupado}
                     onClick={() => aoEscolherTitulo(s)}
                     data-sugestao={s}
@@ -349,10 +346,10 @@ function PainelDaFaixa({
           {d.correcao ? (
             <div
               role="status"
-              className="flex flex-col gap-2 rounded-md border border-verde-borda bg-verde-fundo px-3 py-[10px] text-[13.5px]"
+              className="flex flex-col gap-2 rounded-md border border-verde-borda bg-verde-fundo px-3 py-2.5 text-[13.5px]"
               data-testid="corrigida"
             >
-              <span className="flex flex-wrap items-center gap-[10px]">
+              <span className="flex flex-wrap items-center gap-2.5">
                 <Chip cor="verde">{t.corrigida}</Chip>
                 <span className="font-mono" data-testid="nova-linha">
                   {d.correcao.linha}
@@ -380,11 +377,11 @@ function PainelDaFaixa({
       ) : (
         <>
           <Cartao className="flex flex-col !rounded-[10px] py-2" data-testid="motivos">
-            <Rotulo className="px-[22px] pt-3 pb-[6px]">{t.porQueRecusada}</Rotulo>
+            <Rotulo className="px-5.5 pt-3 pb-1.5">{t.porQueRecusada}</Rotulo>
             {comMotivos ? (
               d.motivos.map((m) => <LinhaDeMotivo key={m.bruto} m={m} aoReceita={aoReceita} />)
             ) : (
-              <div className="border-t border-linha px-[22px] py-[14px]">
+              <div className="border-t border-linha px-5.5 py-3.5">
                 <div className="font-bold">{t.semMotivos.rotulo}</div>
                 <p className="m-0 mt-1 text-sm text-texto-medio">{d.nota || t.semMotivos.acao}</p>
               </div>
@@ -393,28 +390,26 @@ function PainelDaFaixa({
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-4">
             <Cartao className="flex flex-col !rounded-[10px] py-2" data-testid="arquivos-parecidos">
-              <Rotulo className="px-[18px] pt-3 pb-[6px]">
+              <Rotulo className="px-4.5 pt-3 pb-1.5">
                 {d.status === 'falhou' ? t.tentativasFalhas : t.maisParecidos}
               </Rotulo>
               {d.status === 'falhou' ? (
                 d.tentativas.length === 0 ? (
-                  <p className="m-0 border-t border-linha px-[18px] py-[10px] text-[13px] text-texto-suave">
+                  <p className="m-0 border-t border-linha px-4.5 py-2.5 text-[13px] text-texto-suave">
                     {t.semTentativas}
                   </p>
                 ) : (
                   d.tentativas.map((r, i) => (
-                    <div key={i} className="border-t border-linha px-[18px] py-[10px]">
+                    <div key={i} className="border-t border-linha px-4.5 py-2.5">
                       <span className="font-mono text-xs break-all text-chip-laranja">{r}</span>
                     </div>
                   ))
                 )
               ) : d.arquivos.length === 0 ? (
-                <p className="m-0 border-t border-linha px-[18px] py-[10px] text-[13px] text-texto-suave">
-                  {t.semArquivos}
-                </p>
+                <p className="m-0 border-t border-linha px-4.5 py-2.5 text-[13px] text-texto-suave">{t.semArquivos}</p>
               ) : (
                 d.arquivos.map((a, i) => (
-                  <div key={i} className="flex flex-col gap-1 border-t border-linha px-[18px] py-[10px]">
+                  <div key={i} className="flex flex-col gap-1 border-t border-linha px-4.5 py-2.5">
                     <span className="text-[12.5px] font-bold text-chip-laranja">{a.motivo}</span>
                     <span className="font-mono text-xs break-all text-texto-claro">{a.arquivo}</span>
                   </div>
@@ -513,7 +508,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
   const voltar = (
     <Link
       to={`/historico/${d.resumo.id}`}
-      className="inline-flex items-center gap-[6px] self-start text-[13px] font-semibold text-texto-suave no-underline hover:text-texto"
+      className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-texto-suave no-underline hover:text-texto"
     >
       <IconeVoltarPagina tamanho={14} />
       {t.voltar(d.resumo.lista ?? d.resumo.id, rotuloDoMomento(d.resumo.inicio, agora))}
@@ -522,13 +517,9 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
 
   if (!atual) {
     return (
-      <div className="flex flex-col gap-[22px]">
+      <div className="flex flex-col gap-5.5">
         {voltar}
-        <Cartao
-          borda="vazio"
-          className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]"
-          data-testid="sem-faltas"
-        >
+        <Cartao borda="vazio" className="flex max-w-[520px] flex-col items-start gap-3 p-5.5" data-testid="sem-faltas">
           <h2 className="m-0 text-lg font-extrabold">{t.semFaltas.titulo}</h2>
           <p className="m-0 text-sm leading-normal text-texto-claro">{t.semFaltas.corpo}</p>
           <Link className={classeBotao('primario')} to={`/historico/${d.resumo.id}`}>
@@ -542,7 +533,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
   const re = d.retentativa;
   const flags = re ? opcoesComoTexto(re.opcoes) : '';
   return (
-    <div className="flex flex-col gap-[22px]">
+    <div className="flex flex-col gap-5.5">
       {voltar}
       <header className="flex flex-col gap-2">
         <Rotulo>{dj ? tdj.rotulo : t.rotulo}</Rotulo>
@@ -578,10 +569,10 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
 
       {re ? (
         <Cartao
-          className="flex flex-wrap items-center gap-4 !rounded-[10px] !border-borda bg-painel px-[22px] py-[18px]"
+          className="flex flex-wrap items-center gap-4 !rounded-[10px] !border-borda bg-painel px-5.5 py-4.5"
           data-testid="rodape-tentar-de-novo"
         >
-          <div className="flex min-w-[320px] flex-[1_1_420px] flex-col gap-[6px]">
+          <div className="flex min-w-[320px] flex-[1_1_420px] flex-col gap-1.5">
             <span className="text-base font-extrabold">{(dj ? tdj : t).rodape.titulo(re.faixas)}</span>
             {dj ? (
               <span className="text-[13.5px] leading-normal text-texto-suave">{tdj.rodape.corpo}</span>
@@ -626,11 +617,11 @@ export function DiagnosticoDasFaltas() {
   if (q.data === null) {
     return (
       <div className="flex flex-col gap-5">
-        <Link to="/historico" className="inline-flex items-center gap-[6px] self-start text-[13px] font-semibold">
+        <Link to="/historico" className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold">
           <IconeVoltarPagina tamanho={14} />
           {msg.historico.detalhe.voltar}
         </Link>
-        <Cartao borda="vazio" className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]">
+        <Cartao borda="vazio" className="flex max-w-[520px] flex-col items-start gap-3 p-5.5">
           <h2 className="m-0 text-lg font-extrabold">{msg.historico.detalhe.naoExiste.titulo}</h2>
           <p className="m-0 text-sm leading-normal text-texto-claro">{msg.historico.detalhe.naoExiste.corpo}</p>
         </Cartao>

@@ -157,7 +157,7 @@ function Revisao({
               const f = porId.get(m.id);
               return (
                 <li key={m.id} className="flex items-center gap-3 border-t border-linha px-3 py-2 first:border-t-0">
-                  <span className="flex min-w-0 flex-1 flex-col gap-[2px] text-[13px]">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-[13px]">
                     {f ? (
                       <span className="truncate font-semibold">
                         {f.artista ? `${f.artista} – ` : ''}

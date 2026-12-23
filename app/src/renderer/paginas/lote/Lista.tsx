@@ -47,13 +47,13 @@ function EditorDaLista({
     <div className="flex max-h-[560px] flex-1 overflow-auto" data-testid="editor-rolagem">
       <div
         aria-hidden="true"
-        className="w-[52px] shrink-0 self-stretch border-r border-linha-fraca py-[14px] text-right font-mono text-xs leading-6 text-texto-gutter"
+        className="w-[52px] shrink-0 self-stretch border-r border-linha-fraca py-3.5 text-right font-mono text-xs leading-6 text-texto-gutter"
         data-testid="editor-gutter"
       >
         {Array.from({ length: linhas }, (_, i) => {
           const cor = marcadores?.get(i + 1);
           return (
-            <div key={i} className="flex h-6 items-center justify-end gap-[6px] pr-[10px]">
+            <div key={i} className="flex h-6 items-center justify-end gap-1.5 pr-2.5">
               {cor ? (
                 <span
                   className="size-[6px] rounded-[2px]"
@@ -208,7 +208,7 @@ function GradeDeStreamings({ aoEscolher }: { aoEscolher(s: StreamingId): void })
   const t = msg.lote.lista.playlist;
   return (
     <div className="flex flex-col gap-3 border-t border-borda-fraca pt-5" data-testid="grade-streamings">
-      <div className="flex flex-wrap items-baseline gap-[10px]">
+      <div className="flex flex-wrap items-baseline gap-2.5">
         <h3 className="m-0 text-[15px] font-extrabold">{t.ouImporte}</h3>
         <span className="text-[13px] text-texto-suave">{t.ouImporteDica}</span>
       </div>
@@ -221,7 +221,7 @@ function GradeDeStreamings({ aoEscolher }: { aoEscolher(s: StreamingId): void })
             onClick={() => aoEscolher(s.id)}
           >
             <SiglaStreaming servico={s.id} />
-            <span className="flex min-w-0 flex-col gap-[2px]">
+            <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-sm font-bold">{s.nome}</span>
               <span className="text-xs text-texto-mudo">{t.peloLink}</span>
             </span>
@@ -241,7 +241,7 @@ function ListaVazia({ aoImportarPlaylist }: { aoImportarPlaylist(s: StreamingId)
   return (
     <div className="flex flex-col gap-6">
       <Cartao borda="vazio" className="flex max-w-[880px] flex-col gap-5 p-6" data-testid="lista-vazia">
-        <div className="flex flex-col items-start gap-[10px]">
+        <div className="flex flex-col items-start gap-2.5">
           <Rotulo>{msg.lote.rotulo}</Rotulo>
           <h2 className="m-0 text-lg font-extrabold">{vazio.titulo}</h2>
           <p className="m-0 max-w-[640px] text-sm leading-normal text-texto-claro">{vazio.corpo}</p>
@@ -380,7 +380,7 @@ export function Lista() {
           </div>
           {origem ? (
             <div
-              className="flex flex-wrap items-center gap-[10px] text-[13px] text-texto-suave"
+              className="flex flex-wrap items-center gap-2.5 text-[13px] text-texto-suave"
               data-testid="origem-lista"
             >
               <Chip cor="neutro">{tp.origem(streamingPorId(origem.servico).nome)}</Chip>
@@ -472,7 +472,7 @@ export function Lista() {
           {ultimaExecucao !== null && analiseOk ? (
             <div
               role="status"
-              className="flex flex-wrap items-center gap-[14px] rounded-lg border border-borda bg-cartao px-4 py-3"
+              className="flex flex-wrap items-center gap-3.5 rounded-lg border border-borda bg-cartao px-4 py-3"
               data-testid="faixa-retomada"
             >
               <span className="min-w-[320px] flex-1 text-sm leading-normal">
@@ -509,7 +509,7 @@ export function Lista() {
               className="flex flex-col overflow-hidden rounded-lg border border-borda bg-log"
               data-testid="editor"
             >
-              <div className="flex items-center gap-3 border-b border-borda-fraca px-4 py-[10px]">
+              <div className="flex items-center gap-3 border-b border-borda-fraca px-4 py-2.5">
                 <span className="lbl">{t.cabecalhoEditor}</span>
                 <span className="ml-auto font-mono text-xs text-texto-mudo">{t.linhas(texto.split('\n').length)}</span>
               </div>
@@ -519,7 +519,7 @@ export function Lista() {
                 somenteLeitura={somenteLeitura}
                 marcadores={marcadores}
               />
-              <div className="flex items-center gap-[10px] border-t border-dashed border-borda-forte px-4 py-3 text-[13px] text-texto-suave">
+              <div className="flex items-center gap-2.5 border-t border-dashed border-borda-forte px-4 py-3 text-[13px] text-texto-suave">
                 {somenteLeitura ? t.somenteLeitura : origem ? tp.dicaOrigem : t.dica}
               </div>
             </section>
@@ -529,8 +529,8 @@ export function Lista() {
               className="flex flex-col overflow-hidden rounded-lg border border-borda bg-cartao"
               aria-busy={analisando || !fresca}
             >
-              <div className="flex flex-wrap items-center gap-2 border-b border-borda-fraca px-4 py-[10px]">
-                <span className="lbl mr-[6px]">{t.comoVaiLer}</span>
+              <div className="flex flex-wrap items-center gap-2 border-b border-borda-fraca px-4 py-2.5">
+                <span className="lbl mr-1.5">{t.comoVaiLer}</span>
                 {analiseOk ? (
                   <>
                     <Chip cor="verde">{t.paraBaixar(paraBaixar)}</Chip>

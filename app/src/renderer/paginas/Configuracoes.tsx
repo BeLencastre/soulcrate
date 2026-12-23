@@ -46,11 +46,11 @@ const CHAVE_CONFIG = ['config', 'read'] as const;
 
 function LinhaAchado({ a }: { a: AchadoConfig }) {
   return (
-    <li className="flex items-start gap-3 border-t border-linha py-[10px] text-[13px]" data-achado={a.id}>
+    <li className="flex items-start gap-3 border-t border-linha py-2.5 text-[13px]" data-achado={a.id}>
       <Chip cor={a.nivel === 'erro' ? 'vermelho' : 'laranja'}>
         {a.nivel === 'erro' ? msg.configuracoes.erro : msg.configuracoes.aviso}
       </Chip>
-      <div className="flex min-w-0 flex-col gap-[2px]">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <span className="leading-normal text-texto-claro">{a.mensagem}</span>
         <span className="font-mono text-xs text-texto-mudo">
           {a.arquivo}
@@ -379,10 +379,10 @@ export function Configuracoes() {
         <Cartao
           borda="erro"
           role="alert"
-          className="flex flex-wrap items-center gap-3 px-[18px] py-[14px]"
+          className="flex flex-wrap items-center gap-3 px-4.5 py-3.5"
           data-testid="configuracao-incompleta"
         >
-          <span className="flex min-w-[260px] flex-1 flex-col gap-[2px]">
+          <span className="flex min-w-[260px] flex-1 flex-col gap-0.5">
             <span className="font-bold">{msgDj.configuracoes.incompleta.titulo}</span>
             <span className="text-[13px] text-texto-claro">{msgDj.configuracoes.incompleta.corpo}</span>
           </span>
@@ -415,7 +415,7 @@ export function Configuracoes() {
         <div
           role="status"
           data-testid="alteracoes-pendentes"
-          className="flex flex-wrap items-center gap-[14px] rounded-lg border border-ambar-borda bg-ambar-fundo px-[18px] py-[14px]"
+          className="flex flex-wrap items-center gap-3.5 rounded-lg border border-ambar-borda bg-ambar-fundo px-4.5 py-3.5"
         >
           <svg
             width="18"
@@ -433,7 +433,7 @@ export function Configuracoes() {
             <path d="M12 10v4" />
             <path d="M12 17h.01" />
           </svg>
-          <span className="flex min-w-[260px] flex-1 flex-col gap-[2px]">
+          <span className="flex min-w-[260px] flex-1 flex-col gap-0.5">
             <span className="font-bold">{msg.configuracoes.pendente.titulo}</span>
             <span className="text-[13px] text-aviso-texto">
               {invalido
@@ -479,7 +479,7 @@ export function Configuracoes() {
       <div className="flex flex-wrap items-start gap-8">
         <nav
           aria-label={msg.configuracoes.secoes.aria}
-          className="flex max-w-[240px] min-w-[200px] flex-1 flex-col gap-[2px]"
+          className="flex max-w-[240px] min-w-[200px] flex-1 flex-col gap-0.5"
         >
           <span className="lbl px-3 pb-2">
             {dj ? msgDj.configuracoes.grupoSuasCoisas : msg.configuracoes.secoes.grupoStack}

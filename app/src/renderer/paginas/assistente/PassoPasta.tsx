@@ -45,11 +45,11 @@ export function PassoPasta({
           <input
             type="radio"
             name="modo-pasta"
-            className="mt-[2px] size-[18px] shrink-0 accent-ambar"
+            className="mt-0.5 size-[18px] shrink-0 accent-ambar"
             checked={modo === 'nova'}
             onChange={() => aoMudarModo('nova')}
           />
-          <span className="flex flex-col gap-[6px]">
+          <span className="flex flex-col gap-1.5">
             <span className="text-[15px] font-bold">{m.nova}</span>
             <span className="hint">{m.novaDica}</span>
           </span>
@@ -58,11 +58,11 @@ export function PassoPasta({
           <input
             type="radio"
             name="modo-pasta"
-            className="mt-[2px] size-[18px] shrink-0 accent-ambar"
+            className="mt-0.5 size-[18px] shrink-0 accent-ambar"
             checked={modo === 'existente'}
             onChange={() => aoMudarModo('existente')}
           />
-          <span className="flex flex-col gap-[6px]">
+          <span className="flex flex-col gap-1.5">
             <span className="text-[15px] font-bold">{m.existente}</span>
             <span className="hint">{m.existenteDica}</span>
           </span>

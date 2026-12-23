@@ -385,7 +385,7 @@ export function CartaoChave({
   chip: { cor: 'verde' | 'neutro' | 'laranja' | 'vermelho'; texto: string };
 }) {
   return (
-    <div className="flex items-center gap-[14px] rounded-lg border border-borda bg-cartao p-4">
+    <div className="flex items-center gap-3.5 rounded-lg border border-borda bg-cartao p-4">
       <Chip cor={chip.cor}>{chip.texto}</Chip>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="font-bold break-words">{titulo}</span>
@@ -492,7 +492,7 @@ export function CartaoPorta({
   const cor = !porta ? 'neutro' : porta.estado === 'escutando' ? 'verde' : 'laranja';
   const texto = !porta ? r.estado.desconhecido : r.estado[porta.estado];
   return (
-    <Cartao className="flex flex-col gap-[10px] p-4" data-porta={porta?.estado ?? 'desconhecido'}>
+    <Cartao className="flex flex-col gap-2.5 p-4" data-porta={porta?.estado ?? 'desconhecido'}>
       <div className="flex flex-wrap items-center gap-3">
         <Chip cor={cor}>{texto}</Chip>
         <span className="font-bold">{r.porta}</span>

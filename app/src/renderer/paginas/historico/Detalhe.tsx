@@ -66,9 +66,9 @@ function Cartoes({ d, dj }: { d: ExecucaoDetalhe; dj: boolean }) {
       cor: 'var(--color-texto-claro)',
     });
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[10px]">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
       {itens.map((i) => (
-        <Cartao key={i.id} className="flex flex-col gap-[6px] p-4" data-cartao={i.id}>
+        <Cartao key={i.id} className="flex flex-col gap-1.5 p-4" data-cartao={i.id}>
           <Rotulo>{i.rotulo}</Rotulo>
           <span className="font-mono text-[30px] font-bold" style={{ color: i.cor }} data-valor={i.id}>
             {i.valor}
@@ -145,7 +145,7 @@ function TabelaDasFaixas({
           <Chip key="s" cor={f.corStatus}>
             {f.rotuloStatus}
           </Chip>,
-          <span key="f" className="flex min-w-0 flex-col gap-[3px]">
+          <span key="f" className="flex min-w-0 flex-col gap-0.75">
             <span className="truncate" title={f.linha}>
               {f.artista ? (
                 <>
@@ -163,7 +163,7 @@ function TabelaDasFaixas({
             ) : null}
           </span>,
           dj ? (
-            <span key="a" className="flex min-w-0 flex-col gap-[2px] text-[13px] text-texto-claro">
+            <span key="a" className="flex min-w-0 flex-col gap-0.5 text-[13px] text-texto-claro">
               {f.arquivo ? (
                 <>
                   <span>{f.arquivo.onde === 'downloads' ? tdj.onde.downloads : tdj.onde.biblioteca}</span>
@@ -178,7 +178,7 @@ function TabelaDasFaixas({
               )}
             </span>
           ) : (
-            <span key="a" className="flex min-w-0 flex-col gap-[2px] font-mono text-xs text-texto-suave">
+            <span key="a" className="flex min-w-0 flex-col gap-0.5 font-mono text-xs text-texto-suave">
               {f.arquivo ? (
                 <>
                   <span className="truncate" title={f.arquivo.caminho}>
@@ -245,10 +245,10 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
   const nTentar = d.retentativa?.faixas ?? 0;
 
   return (
-    <div className="flex flex-col gap-[22px]">
+    <div className="flex flex-col gap-5.5">
       <Link
         to="/historico"
-        className="inline-flex items-center gap-[6px] self-start text-[13px] font-semibold text-texto-suave no-underline hover:text-texto"
+        className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-texto-suave no-underline hover:text-texto"
       >
         <IconeVoltarPagina tamanho={14} />
         {dj ? tdj.voltar : t.voltar}
@@ -332,7 +332,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
 
         {dj ? null : (
           <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
-            <Cartao como="section" className="flex flex-col gap-1 px-2 py-[14px]" data-testid="relatorios">
+            <Cartao como="section" className="flex flex-col gap-1 px-2 py-3.5" data-testid="relatorios">
               <Rotulo className="px-3 pb-2">{t.relatorios}</Rotulo>
               {d.arquivos.length === 0 ? (
                 <p className="m-0 px-3 text-[13px] text-texto-suave">{t.relatoriosVazio}</p>
@@ -343,7 +343,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                     <button
                       key={a.tipo}
                       type="button"
-                      className="flex w-full cursor-pointer items-center gap-[10px] rounded-md border-0 bg-transparent px-3 py-[10px] text-left text-texto hover:bg-campo hover:text-white"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-texto hover:bg-campo hover:text-white"
                       aria-label={t.abrirArquivo(a.nome)}
                       data-arquivo={a.tipo}
                       onClick={() =>
@@ -356,7 +356,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                       <span className="text-texto-mudo">
                         <IconeArquivo />
                       </span>
-                      <span className="flex min-w-0 flex-col gap-[2px]">
+                      <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate font-mono text-[12.5px]">{a.nome}</span>
                         <span className="text-xs text-texto-mudo">
                           {typeof desc === 'function' ? desc(a.tipo === 'nao-baixadas' ? nTentar || null : null) : desc}
@@ -367,7 +367,7 @@ function Corpo({ d }: { d: ExecucaoDetalhe }) {
                 })
               )}
             </Cartao>
-            <Cartao como="section" className="flex flex-col gap-[10px] p-4">
+            <Cartao como="section" className="flex flex-col gap-2.5 p-4">
               <Rotulo>{t.opcoesUsadas}</Rotulo>
               {d.opcoes === null ? (
                 <span className="text-[13px] text-texto-suave" data-testid="opcoes-usadas">
@@ -410,13 +410,13 @@ export function DetalheDaExecucao() {
     const t = msg.historico.detalhe.naoExiste;
     return (
       <div className="flex flex-col gap-5">
-        <Link to="/historico" className="inline-flex items-center gap-[6px] self-start text-[13px] font-semibold">
+        <Link to="/historico" className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold">
           <IconeVoltarPagina tamanho={14} />
           {dj ? msgDj.historico.detalhe.voltar : msg.historico.detalhe.voltar}
         </Link>
         <Cartao
           borda="vazio"
-          className="flex max-w-[520px] flex-col items-start gap-3 p-[22px]"
+          className="flex max-w-[520px] flex-col items-start gap-3 p-5.5"
           data-testid="execucao-inexistente"
         >
           <h2 className="m-0 text-lg font-extrabold">{t.titulo}</h2>

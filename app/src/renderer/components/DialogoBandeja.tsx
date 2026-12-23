@@ -29,7 +29,7 @@ export function DialogoBandeja() {
           <Dialog.Description className="m-0 text-sm leading-[1.55] text-texto-claro">
             {msg.bandeja.dicaFechar.corpo}
           </Dialog.Description>
-          <label className="inline-flex cursor-pointer items-center gap-[10px] text-[13px] text-texto-suave">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 text-[13px] text-texto-suave">
             <input
               type="checkbox"
               checked={naoMostrar}

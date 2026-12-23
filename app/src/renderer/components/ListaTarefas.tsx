@@ -85,7 +85,7 @@ export function ListaTarefas({
 
   return (
     <ul
-      className="m-0 flex list-none flex-col gap-[10px] p-0"
+      className="m-0 flex list-none flex-col gap-2.5 p-0"
       aria-label={msg.assistente.fim.tarefasAria}
       data-testid="tarefas-setup"
     >
@@ -94,7 +94,7 @@ export function ListaTarefas({
           key={t.id}
           data-tarefa={t.id}
           data-estado={t.estado}
-          className={`flex flex-wrap items-center gap-[14px] rounded-lg border bg-cartao px-4 py-[14px] ${BORDA[t.estado] ?? 'border-borda'}`}
+          className={`flex flex-wrap items-center gap-3.5 rounded-lg border bg-cartao px-4 py-3.5 ${BORDA[t.estado] ?? 'border-borda'}`}
         >
           <Chip cor={COR_DO_ESTADO[t.estado]}>{msg.assistente.fim.estado[t.estado]}</Chip>
           <span className="min-w-0 font-semibold break-words">

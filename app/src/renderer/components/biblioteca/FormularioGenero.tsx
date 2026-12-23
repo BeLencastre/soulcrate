@@ -120,15 +120,15 @@ export function FormularioGenero({
             </select>
           </label>
           {artista ? (
-            <label className="flex cursor-pointer items-start gap-[10px] text-sm">
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
               <input
                 type="checkbox"
-                className="mt-[3px] shrink-0 accent-ambar"
+                className="mt-0.75 shrink-0 accent-ambar"
                 checked={paraOArtista}
                 onChange={(e) => setParaOArtista(e.target.checked)}
                 data-testid="genero-para-o-artista"
               />
-              <span className="flex flex-col gap-[2px]">
+              <span className="flex flex-col gap-0.5">
                 <span className="font-bold">{t.paraOArtista(artista)}</span>
                 <span className="text-[12.5px] text-texto-suave">{t.paraOArtistaDica}</span>
               </span>

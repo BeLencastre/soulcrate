@@ -81,7 +81,7 @@ function Indicadores({
     { id: 'dl', nome: t.dl, valor: n.parados },
   ];
   return (
-    <div role="group" aria-label={t.grupo} className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-[10px]">
+    <div role="group" aria-label={t.grupo} className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
       {itens.map((i) => (
         <button
           key={i.id}
@@ -113,7 +113,7 @@ function Tom({ tom }: { tom: string | null }) {
   const camelot = tomCamelot(tom);
   if (!camelot) return <span className="block font-mono">{tom}</span>;
   return (
-    <span className="flex items-baseline gap-[6px] font-mono" title={tom}>
+    <span className="flex items-baseline gap-1.5 font-mono" title={tom}>
       <b>{camelot}</b>
       <span className="text-xs text-texto-mudo">{tom}</span>
     </span>
@@ -247,7 +247,7 @@ function TabelaDeFaixas({
   return (
     <section className="min-w-0 flex-[999_1_560px] overflow-hidden rounded-lg border border-borda bg-cartao">
       <div className="flex flex-wrap items-center gap-3 border-b border-borda-fraca px-4 py-3">
-        <label className="flex h-10 min-w-[280px] flex-[1_1_280px] items-center gap-[10px] rounded-md border border-borda-forte bg-fundo px-3 focus-within:border-ambar focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ambar">
+        <label className="flex h-10 min-w-[280px] flex-[1_1_280px] items-center gap-2.5 rounded-md border border-borda-forte bg-fundo px-3 focus-within:border-ambar focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ambar">
           <svg
             width="16"
             height="16"
@@ -375,7 +375,7 @@ function TabelaDeFaixas({
             <span key="f" className="block font-mono text-texto-suave">
               {f.formato}
             </span>,
-            <span key="x" className="flex justify-end gap-[2px] whitespace-nowrap">
+            <span key="x" className="flex justify-end gap-0.5 whitespace-nowrap">
               <button
                 type="button"
                 className="ico-btn !h-8 !w-8"
@@ -438,8 +438,8 @@ function CartaoManutencao({
     { id: 'move', ...t.move },
   ];
   return (
-    <Cartao como="section" className="flex flex-col gap-[2px] px-[6px] py-3" data-testid="cartao-manutencao">
-      <span className="flex items-center gap-3 px-[14px] pt-1 pb-2">
+    <Cartao como="section" className="flex flex-col gap-0.5 px-1.5 py-3" data-testid="cartao-manutencao">
+      <span className="flex items-center gap-3 px-3.5 pt-1 pb-2">
         <Rotulo>{t.titulo}</Rotulo>
         {rodando && operacao ? (
           <button
@@ -462,7 +462,7 @@ function CartaoManutencao({
           onClick={() => aoEscolher(x.id)}
           data-tarefa={x.id}
         >
-          <span className="flex flex-col gap-[2px]">
+          <span className="flex flex-col gap-0.5">
             <span className="text-sm font-bold">{x.titulo}</span>
             <span className="text-[12.5px] text-texto-suave">{x.descricao}</span>
           </span>
@@ -496,7 +496,7 @@ export function Biblioteca() {
   const recarregar = () => void qc.invalidateQueries({ queryKey: CHAVE_BIBLIOTECA });
 
   return (
-    <div className="flex flex-col gap-[22px]">
+    <div className="flex flex-col gap-5.5">
       <CabecalhoPagina
         rotulo={t.rotulo}
         titulo={t.titulo}

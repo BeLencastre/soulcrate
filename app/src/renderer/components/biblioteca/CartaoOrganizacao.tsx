@@ -67,7 +67,7 @@ function Niveis({
       {(['subgenero', 'artista'] as const).map((nivel) => (
         <label
           key={nivel}
-          className="flex cursor-pointer items-start gap-[10px] rounded-md border border-borda-forte px-3 py-[10px] hover:border-borda-hover has-checked:border-ambar has-disabled:cursor-default has-disabled:opacity-60"
+          className="flex cursor-pointer items-start gap-2.5 rounded-md border border-borda-forte px-3 py-2.5 hover:border-borda-hover has-checked:border-ambar has-disabled:cursor-default has-disabled:opacity-60"
           data-nivel={nivel}
         >
           <input
@@ -76,15 +76,15 @@ function Niveis({
             disabled={travada}
             aria-describedby={idExemplo}
             onChange={(e) => aoMudar({ ...niveis, [nivel]: e.target.checked })}
-            className="mt-[3px] shrink-0 accent-ambar"
+            className="mt-0.75 shrink-0 accent-ambar"
           />
-          <span className="flex min-w-0 flex-col gap-[2px]">
+          <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-sm font-bold">{t.niveis[nivel].titulo}</span>
             <span className="text-[12.5px] leading-normal text-texto-suave">{t.niveis[nivel].descricao}</span>
           </span>
         </label>
       ))}
-      <span id={idExemplo} aria-live="polite" className="flex flex-col gap-[2px] px-1" data-testid={idExemplo}>
+      <span id={idExemplo} aria-live="polite" className="flex flex-col gap-0.5 px-1" data-testid={idExemplo}>
         <span className="text-[12px] text-texto-suave">
           {t.exemploRotulo}
           {dj ? ` ${t.combinacao(niveis)}` : null}
@@ -164,7 +164,7 @@ export function CartaoOrganizacao({
   const algumSubgenero = (o: Organizacoes) => o.disco.subgenero || o.rekordbox.subgenero;
 
   return (
-    <Cartao como="section" className="flex flex-col gap-[10px] p-4" data-testid="cartao-organizacao">
+    <Cartao como="section" className="flex flex-col gap-2.5 p-4" data-testid="cartao-organizacao">
       <Rotulo>{t.titulo}</Rotulo>
       {estado === null || disco === null || rekordbox === null ? (
         q.isPending ? (
@@ -175,7 +175,7 @@ export function CartaoOrganizacao({
           <span className="text-[13.5px] leading-normal text-texto-medio">{t.explicacao}</span>
           {novidade ? (
             <div
-              className="flex flex-col gap-2 rounded-md border border-ambar px-3 py-[10px]"
+              className="flex flex-col gap-2 rounded-md border border-ambar px-3 py-2.5"
               data-testid="organizacao-novidade"
             >
               <span className="text-sm font-bold">{t.novidade.titulo}</span>
@@ -245,7 +245,7 @@ export function CartaoOrganizacao({
             <div
               role="alertdialog"
               aria-labelledby="organizacao-sem-conta-titulo"
-              className="flex flex-col gap-2 rounded-md border border-borda-forte px-3 py-[10px]"
+              className="flex flex-col gap-2 rounded-md border border-borda-forte px-3 py-2.5"
               data-testid="organizacao-sem-conta"
             >
               <span id="organizacao-sem-conta-titulo" className="text-sm font-bold">
@@ -272,7 +272,7 @@ export function CartaoOrganizacao({
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-2 border-t border-borda-fraca pt-[10px]" data-testid="organizacao-conta">
+          <div className="flex flex-col gap-2 border-t border-borda-fraca pt-2.5" data-testid="organizacao-conta">
             <span className="text-[12.5px] leading-normal text-texto-medio">
               {estado.contaBeatport ? t.conta.conectada : t.conta.semConta}
             </span>

@@ -40,7 +40,7 @@ const tDj = msgDj.lote.ajustes;
 
 /** O parâmetro do script, à direita do ajuste (só no Modo Dev). */
 function Parametro({ id }: { id: string }) {
-  return <span className="pt-[3px] font-mono text-xs text-texto-apagado">-{id}</span>;
+  return <span className="pt-0.75 font-mono text-xs text-texto-apagado">-{id}</span>;
 }
 
 function Interruptor({
@@ -61,12 +61,12 @@ function Interruptor({
       <input
         type="checkbox"
         role="switch"
-        className="sw mt-[2px]"
+        className="sw mt-0.5"
         checked={dj ? marcadoNoDj(id, opcoes) : opcoes[id]}
         onChange={(e) => aoMudar(dj ? opcaoDoDj(id, e.target.checked) : { [id]: e.target.checked })}
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-[10px]">
+        <span className="flex flex-wrap items-center gap-2.5">
           <span className="text-[15px] font-bold">{item.titulo}</span>
           {mudou ? <span className="dif">{dj ? tDj.mudou : tDev.diferente}</span> : null}
         </span>
@@ -94,9 +94,9 @@ function Numero({
   const mudou = v !== l.padrao;
   const nome = dj ? item.titulo.toLowerCase() : item.titulo;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-linha py-[14px]" data-opcao={id}>
-      <span className="flex min-w-[150px] flex-1 flex-col gap-[3px]">
-        <span className="flex flex-wrap items-center gap-[10px]">
+    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-linha py-3.5" data-opcao={id}>
+      <span className="flex min-w-[150px] flex-1 flex-col gap-0.75">
+        <span className="flex flex-wrap items-center gap-2.5">
           <span className="text-[15px] font-bold">{item.titulo}</span>
           {mudou && !dj ? <span className="dif">{tDev.padrao(String(l.padrao))}</span> : null}
         </span>
@@ -165,7 +165,7 @@ function Resumo({ opcoes, nomeDaLista, dj }: { opcoes: OpcoesLote; nomeDaLista: 
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-1.5">
           <span className="text-xs text-texto-mudo">{tDev.equivale}</span>
           <code
             className="block rounded-md border border-borda-fraca bg-fundo p-3 font-mono text-xs leading-relaxed break-words text-texto-codigo"
@@ -242,7 +242,7 @@ export function Opcoes() {
 
           {qualidade ? (
             <Cartao como="div" className="p-0">
-              <fieldset className="m-0 flex min-w-0 flex-col gap-[14px] border-0 px-6 py-[22px]" data-grupo="qualidade">
+              <fieldset className="m-0 flex min-w-0 flex-col gap-3.5 border-0 px-6 py-5.5" data-grupo="qualidade">
                 <legend className="float-left mb-1 flex w-full flex-col gap-1 p-0">
                   <span className="text-lg font-extrabold">{grupo('qualidade').nome}</span>
                   <span className="text-[13px] text-texto-suave">{grupo('qualidade').desc}</span>
@@ -253,7 +253,7 @@ export function Opcoes() {
                     <label key={id} className="ql" data-opcao={id}>
                       <input type="checkbox" checked={opcoes[id]} onChange={(e) => mudar({ [id]: e.target.checked })} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="flex flex-wrap items-center gap-[10px]">
+                        <span className="flex flex-wrap items-center gap-2.5">
                           <span className="text-[15px] font-bold">{item.titulo}</span>
                           {!dj && opcoes[id] !== OPCOES_PADRAO[id] ? (
                             <span className="dif">{tDev.diferente}</span>
@@ -275,7 +275,7 @@ export function Opcoes() {
             <Cartao
               como="section"
               key={g.id}
-              className="flex flex-col gap-5 px-6 py-[22px]"
+              className="flex flex-col gap-5 px-6 py-5.5"
               aria-labelledby={`ajustes-${g.id}`}
             >
               <div className="flex flex-col gap-1">

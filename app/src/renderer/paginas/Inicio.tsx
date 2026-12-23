@@ -57,7 +57,7 @@ function CartaoEtapa({ etapa, status, agora }: { etapa: Etapa; status: StackStat
   return (
     <Cartao
       borda={BORDA_DO_ESTADO[etapa.estado] ?? 'normal'}
-      className="@container flex min-h-[172px] flex-col gap-[10px] p-4"
+      className="@container flex min-h-[172px] flex-col gap-2.5 p-4"
       data-etapa={etapa.id}
       data-estado={etapa.estado}
     >
@@ -68,7 +68,7 @@ function CartaoEtapa({ etapa, status, agora }: { etapa: Etapa; status: StackStat
       <h3 className="m-0 text-base font-bold">{msg.etapas.titulo[etapa.id]}</h3>
       {detalhe ? <p className="m-0 text-[13px] leading-[1.45] break-words text-texto-suave">{detalhe}</p> : null}
       {mostraServicos ? (
-        <ul className="m-0 flex list-none flex-col gap-[6px] p-0">
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {SERVICOS.map((info) => {
             const s = status.servicos.find((x) => x.id === info.id);
             const led = s ? ledDoServico(s) : 'cinza';
@@ -136,11 +136,11 @@ function PainelLog({ status }: { status: StackStatus }) {
   return (
     <Collapsible.Root open={aberto} onOpenChange={definirAberto} asChild>
       <section className="overflow-hidden rounded-lg border border-borda bg-log" aria-label={msg.inicio.logDaStack}>
-        <Collapsible.Trigger className="flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-3 border-0 bg-transparent px-5 py-[14px] text-left">
+        <Collapsible.Trigger className="flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-3 border-0 bg-transparent px-5 py-3.5 text-left">
           <IconeSeta tamanho={16} style={{ transform: `rotate(${aberto ? 90 : 0}deg)` }} />
           <Rotulo className="!text-texto-suave">{msg.inicio.logDaStack}</Rotulo>
           <span className="font-mono text-xs text-texto-mudo">{msg.inicio.logFonte}</span>
-          <span className="ml-auto flex flex-wrap justify-end gap-[6px]">
+          <span className="ml-auto flex flex-wrap justify-end gap-1.5">
             {operacao?.marcadores.map((m) => (
               <Chip key={m} cor={m === 'plugins ok' ? 'verde' : 'neutro'}>
                 {m}
@@ -150,7 +150,7 @@ function PainelLog({ status }: { status: StackStatus }) {
         </Collapsible.Trigger>
         <Collapsible.Content>
           <div
-            className="max-h-[360px] overflow-auto py-1 pr-5 pb-[18px] pl-12 font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap"
+            className="max-h-[360px] overflow-auto py-1 pr-5 pb-4.5 pl-12 font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap"
             data-testid="log-da-stack"
             tabIndex={0}
             role="log"
@@ -270,9 +270,9 @@ function InicioDev() {
             const info = servicoPorId(id);
             const s = status.servicos.find((x) => x.id === id);
             return (
-              <div key={id} className="flex flex-wrap items-center gap-3 border-t border-linha py-[10px]">
+              <div key={id} className="flex flex-wrap items-center gap-3 border-t border-linha py-2.5">
                 <Led cor={s ? ledDoServico(s) : 'cinza'} />
-                <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-[2px]">
+                <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-0.5">
                   <span className="text-sm font-bold">
                     {info.nome} <span className="font-mono text-xs font-normal text-texto-mudo">:{info.porta}</span>
                   </span>

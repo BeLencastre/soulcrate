@@ -128,7 +128,7 @@ export function CampoSenha({
 
   if (!aberto) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-borda bg-cartao px-4 py-[14px]">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-borda bg-cartao px-4 py-3.5">
         <Chip cor="verde">{msg.configuracoes.senhaConfigurada}</Chip>
         <span className="font-semibold">{rotulo}</span>
         <Botao pequeno className="ml-auto" onClick={() => setTrocando(true)}>
@@ -171,7 +171,7 @@ export function Interruptor({
   desabilitado?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-[14px]">
+    <label className="flex cursor-pointer items-start gap-3.5">
       <input
         type="checkbox"
         role="switch"
@@ -192,7 +192,7 @@ export function Interruptor({
 export function CaixaAviso({ titulo, children, acao }: { titulo?: string; children: ReactNode; acao?: ReactNode }) {
   return (
     <div
-      className="flex flex-col gap-[6px] rounded-md border border-aviso-borda bg-aviso-fundo px-[14px] py-3"
+      className="flex flex-col gap-1.5 rounded-md border border-aviso-borda bg-aviso-fundo px-3.5 py-3"
       data-caixa-aviso
     >
       {titulo ? <span className="text-sm font-bold text-aviso-titulo">{titulo}</span> : null}

@@ -80,7 +80,7 @@ export function WebUi() {
         <div
           role="tablist"
           aria-label={msg.webUi.interface}
-          className="inline-flex gap-[2px] rounded-lg border border-borda bg-hover p-[3px]"
+          className="inline-flex gap-0.5 rounded-lg border border-borda bg-hover p-0.75"
         >
           {ORDEM_WEBUI.map((id) => {
             const s = servicoDe(status, id);
@@ -100,7 +100,7 @@ export function WebUi() {
             );
           })}
         </div>
-        <div className="flex items-center gap-[2px]">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
             className="ico-btn"
